@@ -107,7 +107,7 @@
   .badge{position:absolute;top:-5px;right:-5px;background:#ff5a3a;color:#fff;font-style:normal;font-size:11px;font-weight:900;border-radius:9px;min-width:18px;height:18px;line-height:18px;padding:0 4px;display:none}
   #xpBar>i{background:linear-gradient(90deg,#d99a1a,#ffe28a)}
   #lvlTxt{min-width:42px;font-size:11px;color:#ffd27a}
-  .tree-card{max-width:940px;max-height:94vh;display:flex;flex-direction:column;text-align:left;padding:18px}
+  .tree-card{max-width:940px;max-height:100%;display:flex;flex-direction:column;text-align:left;padding:18px}
   .tabs{display:flex;gap:6px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}
   .tab{cursor:pointer;border:1px solid var(--glass-b);background:rgba(255,255,255,.06);color:#fff;border-radius:10px;padding:9px 14px;font-weight:800;font-size:14px;min-height:40px}
   .tab.on{background:linear-gradient(180deg,#ffe39a,#ff9a3a);color:#3a1500;border-color:transparent}
@@ -208,7 +208,9 @@
   /* Zusätzlicher Rand, wenn iOS die sicheren Bereiche nicht meldet (z. B. eingebettet in der Claude-App) */
   body.safepad #top,body.safepad #btns{top:max(var(--padTop,80px),env(safe-area-inset-top))}
   body.safepad #mini{top:calc(max(var(--padTop,80px),env(safe-area-inset-top)) + 54px)}
-  .ver{position:fixed;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font-size:10px;opacity:.45;pointer-events:none;z-index:70}
+  .screen{padding-top:max(20px,env(safe-area-inset-top));padding-bottom:max(20px,env(safe-area-inset-bottom));padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+  body.safepad .screen{padding-top:max(calc(var(--padTop,80px) + 4px),env(safe-area-inset-top))}
+  .ver{font-size:11px;opacity:.5;margin-top:10px}
   body.safepad #vitals{bottom:max(34px,env(safe-area-inset-bottom))}
   @media (max-width:700px){ body.safepad #btns{top:auto;bottom:max(34px,env(safe-area-inset-bottom))} body.safepad #mini{top:auto;bottom:calc(max(34px,env(safe-area-inset-bottom)) + 112px)} }
   @media (orientation:landscape) and (max-height:520px){
@@ -222,7 +224,6 @@
 <body>
 <canvas id="c"></canvas>
 
-<div class="ver" id="ver">Version 30.11. 20:55</div>
 <div id="hud">
   <div id="top">
     <div class="chip panel"><img data-icon="wood" alt=""><span id="rWood">0</span></div>
@@ -311,6 +312,7 @@
   <h2>Pause</h2><p>Das Eis wartet.</p>
   <button class="go" id="bResume">WEITER</button><button class="go alt" id="bRestart1">MENÜ</button>
   <div class="startBtns small"><button class="go alt" id="bCoop">SPIELER 2 BEITRETEN</button><button class="go alt" id="bShareP">ZWISCHENSTAND TEILEN</button><button class="go alt" id="bExport">SPIELSTAND-CODE</button><button class="go alt" id="bSkin">GRAFIK: KENNEY</button><button class="go alt" id="bPad">ABSTAND OBEN: AUTO</button><button class="go alt lbOnly" id="bLbPause">IN BESTENLISTE EINTRAGEN</button></div>
+  <div class="ver">Version 30.11. 21:05 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
 </div></div>
 
 <div class="screen" id="sOver"><div class="card panel">
