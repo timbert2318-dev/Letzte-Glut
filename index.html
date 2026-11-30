@@ -11,6 +11,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Letzte Glut">
+<script>
+  // Nur die installierte App nutzt den ganzen Bildschirm; im Browser bleibt das Spiel neben Statusleiste und Symbolleisten
+  (function(){ var app = window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    if (!app){ var m = document.querySelector('meta[name=viewport]'); if (m) m.setAttribute('content', 'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no'); } })();
+</script>
 <title>Letzte Glut</title>
 <style>
   :root{
@@ -26,7 +31,7 @@
   canvas{display:block;position:fixed;inset:0}
   #hud{position:fixed;inset:0;pointer-events:none}
   .panel{background:var(--glass);border:1px solid var(--glass-b);border-radius:14px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 6px 20px rgba(0,0,0,.35)}
-  #top{position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:stretch;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100vw - 420px)}
+  #top{position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:stretch;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100vw - 420px - env(safe-area-inset-left) - env(safe-area-inset-right))}
   .chip{display:flex;align-items:center;gap:6px;padding:6px 11px;font-weight:700;font-size:16px;white-space:nowrap}
   .chip img{width:22px;height:22px}
   .chip small{font-weight:600;opacity:.75;font-size:12px}
@@ -36,7 +41,7 @@
   .bar>i{display:block;height:100%;width:50%;border-radius:8px;transition:width .15s linear}
   #fuelBar>i{background:linear-gradient(90deg,#ff5a1f,#ffb347,#ffe28a)}
   #fuelTxt{font-size:12px;font-weight:700;min-width:64px;text-align:right}
-  #quest{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 84px);left:10px;max-width:min(330px,60vw);padding:9px 13px}
+  #quest{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 84px);left:max(10px,env(safe-area-inset-left));max-width:min(330px,60vw);padding:9px 13px}
   #quest .h{font-size:11px;letter-spacing:.12em;color:var(--ember);font-weight:800;display:flex;justify-content:space-between;gap:10px;align-items:center}
   #quest{pointer-events:auto;cursor:pointer;user-select:none}
   #qTog{font-size:13px;letter-spacing:0;opacity:.85}
@@ -45,15 +50,15 @@
   #quest .p{font-size:12px;opacity:.8;margin-top:3px}
   #quest.flash{animation:qflash .8s ease}
   @keyframes qflash{0%{transform:scale(1.08);box-shadow:0 0 0 3px var(--ember)}100%{transform:scale(1)}}
-  #vitals{position:absolute;left:10px;bottom:max(12px,env(safe-area-inset-bottom));width:min(260px,55vw);padding:9px 12px;display:grid;gap:6px}
+  #vitals{position:absolute;left:max(10px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));width:min(260px,55vw);padding:9px 12px;display:grid;gap:6px}
   .vrow{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700}
   .vrow img{width:18px;height:18px}
   .gearRow{gap:4px;font-size:10.5px;font-weight:800;flex-wrap:wrap}.gearRow span{display:flex;align-items:center;gap:1px;padding:1px 4px;border-radius:6px;background:rgba(255,255,255,.07)}.gearRow img{width:19px;height:19px}
   #hpBar>i{background:linear-gradient(90deg,#c62f3a,#ff6b6b)}
   #warmBar>i{background:linear-gradient(90deg,#3b8fe0,#ffb347)}
-  #zoomBtns{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;pointer-events:auto}
+  #zoomBtns{position:absolute;right:max(10px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;pointer-events:auto}
   #zoomBtns .btn{width:40px;height:40px;font-size:22px;font-weight:900}
-  #btns{position:absolute;top:max(10px,env(safe-area-inset-top));right:10px;display:flex;gap:6px;pointer-events:auto}
+  #btns{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));display:flex;gap:6px;pointer-events:auto}
   .btn{pointer-events:auto;cursor:pointer;border:1px solid var(--glass-b);background:var(--glass);color:#fff;border-radius:12px;width:42px;height:42px;font-size:19px;display:grid;place-items:center}
   #toasts{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 86px);left:50%;transform:translateX(-50%);width:min(420px,calc(100vw - 20px));display:flex;flex-direction:column;align-items:center;gap:4px}
   .toast{padding:5px 12px;border-radius:10px;font-weight:700;font-size:13px;line-height:1.3;text-align:center;max-width:100%;animation:tin .25s ease, tout .4s ease forwards;animation-delay:0s, var(--d,2.2s);text-shadow:0 1px 2px rgba(0,0,0,.5)}
@@ -102,7 +107,7 @@
   #store small.resv{color:#ffd27a;opacity:1}
   #store .srow small.fl{display:inline;margin:0;font-size:12px;font-style:normal}#store .srow em{font-style:normal}
   #store small{display:block;font-size:11.5px;opacity:.8;margin-top:6px;line-height:1.35}
-  #mini{position:absolute;inset:auto;right:10px;top:calc(max(10px,env(safe-area-inset-top)) + 54px);width:130px;height:130px;border-radius:50%;box-shadow:0 4px 14px rgba(0,0,0,.4);border:2px solid rgba(160,205,255,.35);pointer-events:none}
+  #mini{position:absolute;inset:auto;right:max(10px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 54px);width:130px;height:130px;border-radius:50%;box-shadow:0 4px 14px rgba(0,0,0,.4);border:2px solid rgba(160,205,255,.35);pointer-events:none}
   .badge{position:absolute;top:-5px;right:-5px;background:#ff5a3a;color:#fff;font-style:normal;font-size:11px;font-weight:900;border-radius:9px;min-width:18px;height:18px;line-height:18px;padding:0 4px;display:none}
   #xpBar>i{background:linear-gradient(90deg,#d99a1a,#ffe28a)}
   #lvlTxt{min-width:42px;font-size:11px;color:#ffd27a}
@@ -182,7 +187,7 @@
     #fuelWrap{top:calc(max(10px,env(safe-area-inset-top)) + 40px)}
     #quest{top:calc(max(10px,env(safe-area-inset-top)) + 76px);padding:7px 10px}
     #quest .t{font-size:13px}
-    #warn{right:10px;font-size:11.5px;max-width:calc(44vw - 14px)}
+    #warn{right:max(10px,env(safe-area-inset-right));font-size:11.5px;max-width:calc(44vw - 14px)}
     #toasts{top:auto;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 140px);flex-direction:column-reverse;width:calc(100vw - 20px)}
     .toast{font-size:12px;padding:4px 10px}
     #mini{top:auto;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 112px);width:92px;height:92px}
@@ -203,6 +208,17 @@
     .toast{font-size:11.5px;padding:3px 9px}
     .screen{padding:10px}.card{padding:14px 18px 14px}#sStart h1{font-size:34px}#sStart .card p{font-size:13px;margin:6px 0}#sStart .keys{display:none}
     .startBtns{margin-top:10px}.startBtns .go{font-size:16px;padding:10px 22px}.startBtns.small .go{font-size:13px;padding:8px 14px}
+  }
+  /* Zusätzlicher Rand, wenn iOS die sicheren Bereiche nicht meldet (z. B. eingebettet in der Claude-App) */
+  body.safepad #top,body.safepad #btns{top:max(52px,env(safe-area-inset-top))}
+  body.safepad #mini{top:calc(max(52px,env(safe-area-inset-top)) + 54px)}
+  body.safepad #vitals{bottom:max(34px,env(safe-area-inset-bottom))}
+  @media (max-width:700px){ body.safepad #btns{top:auto;bottom:max(34px,env(safe-area-inset-bottom))} body.safepad #mini{top:auto;bottom:calc(max(34px,env(safe-area-inset-bottom)) + 112px)} }
+  @media (orientation:landscape) and (max-height:520px){
+    body.safepad #top,body.safepad #btns{top:max(10px,env(safe-area-inset-top))} body.safepad #mini{top:calc(max(8px,env(safe-area-inset-top)) + 44px)}
+    body.safepad #vitals{bottom:max(16px,env(safe-area-inset-bottom))}
+    body.safepad #quest,body.safepad #vitals{left:max(56px,env(safe-area-inset-left))}
+    body.safepad #btns,body.safepad #mini,body.safepad #zoomBtns{right:max(56px,env(safe-area-inset-right))}
   }
 </style>
 </head>
@@ -296,7 +312,7 @@
 <div class="screen" id="sPause"><div class="card panel">
   <h2>Pause</h2><p>Das Eis wartet.</p>
   <button class="go" id="bResume">WEITER</button><button class="go alt" id="bRestart1">MENÜ</button>
-  <div class="startBtns small"><button class="go alt" id="bCoop">SPIELER 2 BEITRETEN</button><button class="go alt" id="bShareP">ZWISCHENSTAND TEILEN</button><button class="go alt" id="bExport">SPIELSTAND-CODE</button><button class="go alt" id="bSkin">GRAFIK: KENNEY</button><button class="go alt lbOnly" id="bLbPause">IN BESTENLISTE EINTRAGEN</button></div>
+  <div class="startBtns small"><button class="go alt" id="bCoop">SPIELER 2 BEITRETEN</button><button class="go alt" id="bShareP">ZWISCHENSTAND TEILEN</button><button class="go alt" id="bExport">SPIELSTAND-CODE</button><button class="go alt" id="bSkin">GRAFIK: KENNEY</button><button class="go alt" id="bPad">RAND: AUTO</button><button class="go alt lbOnly" id="bLbPause">IN BESTENLISTE EINTRAGEN</button></div>
 </div></div>
 
 <div class="screen" id="sOver"><div class="card panel">
@@ -3885,7 +3901,7 @@ function hud(){
     $('store').innerHTML = `<div class="srow" style="opacity:.7;font-size:11.5px"><span>Rohstoff · Lager</span>pro Minute rein / raus</div>` + ALL.map(k => { const [p, c] = flowRate(k); return `<div class="srow"><img src="${ICON_URL[k === 'coins' ? 'coin' : k]}" alt=""><span>${RES_NAME[k]} · ${G.stock[k]}</span><small class="fl"><em style="color:#9fe09a">+${p}</em> / <em style="color:${c > p ? '#ff9a8a' : '#cfd6e8'}">−${c}</em></small></div>`; }).join('')
       + (convs.length ? `<div class="sconv"><b>Betriebe</b> <i>(antippen: bis Lagerziel → ohne Grenze → angehalten)</i>${convs.map(id => { const m = convMode(id), out = Object.keys(CONV[G.buildings[id].kind].out)[0]; return `<button class="cbtn ${m === 2 ? 'off' : m === 1 ? 'free' : 'on'}" data-conv="${id}">${MODE_TXT[m].split(' ')[0]} ${bName(id)} <i>${MODE_TXT[m].slice(2)}</i><small>${CONV_DESC[G.buildings[id].kind]}${m === 0 ? ` · Lagerziel ${convGoal(out) >= 1e9 ? '–' : convGoal(out)} ${RES_NAME[out]}` : ''}</small></button>`; }).join('')}${resTxt ? `<small class="resv">🔒 Für angefangene Bauten zurückgelegt: ${resTxt}</small>` : ''}</div>` : '')
       + `<small>Werkzeug: +${Math.min(20, G.stock.tools)} % Arbeitstempo (max. 20)<br>Pelzmäntel: ${G.stock.coat >= cc && cc ? 'alle versorgt, Siedler frieren halb so schnell' : `${G.stock.coat} von ${cc} Leuten versorgt`}<br>Welt: Radius ${Math.round(G.worldR / 10)} m · Ofen Stufe ${lvl('furnace')}</small>`;
-    if (innerWidth > 600){ const mb = miniCv.getBoundingClientRect().bottom; Object.assign($('store').style, { top: (mb + 10) + 'px', left: 'auto', right: '10px', transform: 'none' }); }
+    if (innerWidth > 600){ const mb = miniCv.getBoundingClientRect().bottom; Object.assign($('store').style, { top: (mb + 10) + 'px', left: 'auto', right: 'max(10px, env(safe-area-inset-right))', transform: 'none' }); }
     else Object.assign($('store').style, { top: ($('fuelWrap').getBoundingClientRect().bottom + 8) + 'px', left: '', right: '', transform: '' });
   }
   drawMini();
@@ -4277,6 +4293,12 @@ $('bGo').onclick = () => { try { localStorage.setItem('letzteGlut.mode', JSON.st
 $('bModeBack').onclick = () => { $('sMode').classList.remove('on'); $('sStart').classList.add('on'); };
 $('bStoryOk').onclick = () => { $('sStory').classList.remove('on'); if (!['sWin', 'sPause', 'sTree', 'sTrade'].some(id => $(id).classList.contains('on'))) G.paused = false; const cb = storyCb; storyCb = null; if (cb) cb(); };
 $('bPlotClose').onclick = closePlot;
+// Sicherer Rand: automatisch auf iPhone/iPad, wenn das Spiel eingebettet läuft; im Pausenmenü umschaltbar
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let padMode = 'auto'; try { padMode = localStorage.getItem('letzteGlut.pad') || 'auto'; } catch (e) {}
+function applyPad(){ const on = padMode === 'on' || (padMode === 'auto' && isIOS && window.top !== window); document.body.classList.toggle('safepad', on); $('bPad').textContent = 'RAND: ' + ({ auto: on ? 'AUTO (AN)' : 'AUTO (AUS)', on: 'EXTRA', off: 'NORMAL' })[padMode]; }
+$('bPad').onclick = () => { padMode = { auto: 'on', on: 'off', off: 'auto' }[padMode]; try { localStorage.setItem('letzteGlut.pad', padMode); } catch (e) {} applyPad(); hud(); };
+applyPad();
 const skinLabel = () => { $('bSkin').textContent = skinKenney ? 'GRAFIK: KENNEY' : 'GRAFIK: GEZEICHNET'; };
 $('bSkin').onclick = () => { skinKenney = !skinKenney; try { localStorage.setItem('letzteGlut.skin', skinKenney ? 'kenney' : 'drawn'); } catch (e) {} skinLabel(); };
 skinLabel();
