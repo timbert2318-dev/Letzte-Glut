@@ -206,8 +206,8 @@
     .startBtns{margin-top:10px}.startBtns .go{font-size:16px;padding:10px 22px}.startBtns.small .go{font-size:13px;padding:8px 14px}
   }
   /* Zusätzlicher Rand, wenn iOS die sicheren Bereiche nicht meldet (z. B. eingebettet in der Claude-App) */
-  body.safepad #top,body.safepad #btns{top:max(var(--padTop,64px),env(safe-area-inset-top))}
-  body.safepad #mini{top:calc(max(var(--padTop,64px),env(safe-area-inset-top)) + 54px)}
+  body.safepad #top,body.safepad #btns{top:max(var(--padTop,80px),env(safe-area-inset-top))}
+  body.safepad #mini{top:calc(max(var(--padTop,80px),env(safe-area-inset-top)) + 54px)}
   .ver{position:fixed;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font-size:10px;opacity:.45;pointer-events:none;z-index:70}
   body.safepad #vitals{bottom:max(34px,env(safe-area-inset-bottom))}
   @media (max-width:700px){ body.safepad #btns{top:auto;bottom:max(34px,env(safe-area-inset-bottom))} body.safepad #mini{top:auto;bottom:calc(max(34px,env(safe-area-inset-bottom)) + 112px)} }
@@ -222,7 +222,7 @@
 <body>
 <canvas id="c"></canvas>
 
-<div class="ver" id="ver">Version 30.11. 20:45</div>
+<div class="ver" id="ver">Version 30.11. 20:55</div>
 <div id="hud">
   <div id="top">
     <div class="chip panel"><img data-icon="wood" alt=""><span id="rWood">0</span></div>
@@ -4300,8 +4300,8 @@ $('bPlotClose').onclick = closePlot;
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 let padMode = 'auto'; try { padMode = localStorage.getItem('letzteGlut.pad') || 'auto'; } catch (e) {}
 const iosApp = window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
-// Stufen für den Abstand oben: auto (64 px auf iPhone/iPad im Browser), 90, 120, 150 px oder normal
-const PAD_STEPS = { auto: 64, on: 90, big: 120, huge: 150 };
+// Stufen für den Abstand oben: auto (80 px auf iPhone/iPad im Browser), 90, 120, 150 px oder normal
+const PAD_STEPS = { auto: 80, on: 100, big: 125, huge: 150 };
 function applyPad(){
   if (!PAD_STEPS[padMode] && padMode !== 'off') padMode = 'auto';
   const on = padMode !== 'off' && (padMode !== 'auto' || (isIOS && (!iosApp || window.top !== window)));
@@ -4360,7 +4360,7 @@ function frame(now){
 }
 requestAnimationFrame(frame);
 // Als App installierbar und offline spielbar, wenn die Seite öffentlich über https läuft
-if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
 // Zugriff für automatische Tests
 window.LG = { applyMode, onHumanDown, spawnRaider, updateRaids, toggleGuard, showStory, openTrade, get modeSel(){ return modeSel; }, joinP2, leaveP2, resultTag, parseResult, resultText, encodeSave, decodeSave, saveData, viaGate, WR, get G(){ return G; }, update, start, completeBuilding, QUESTS, BDEFS, getCost, padPos, buySkill, buyTech, SKILLS, TECHS, FZ, saveGame, loadGame, openPanel, closePanel };
 window.__BDEFS = BDEFS;
