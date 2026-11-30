@@ -206,8 +206,9 @@
     .startBtns{margin-top:10px}.startBtns .go{font-size:16px;padding:10px 22px}.startBtns.small .go{font-size:13px;padding:8px 14px}
   }
   /* Zusätzlicher Rand, wenn iOS die sicheren Bereiche nicht meldet (z. B. eingebettet in der Claude-App) */
-  body.safepad #top,body.safepad #btns{top:max(60px,env(safe-area-inset-top))}
-  body.safepad #mini{top:calc(max(60px,env(safe-area-inset-top)) + 54px)}
+  body.safepad #top,body.safepad #btns{top:max(var(--padTop,64px),env(safe-area-inset-top))}
+  body.safepad #mini{top:calc(max(var(--padTop,64px),env(safe-area-inset-top)) + 54px)}
+  .ver{position:fixed;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font-size:10px;opacity:.45;pointer-events:none;z-index:70}
   body.safepad #vitals{bottom:max(34px,env(safe-area-inset-bottom))}
   @media (max-width:700px){ body.safepad #btns{top:auto;bottom:max(34px,env(safe-area-inset-bottom))} body.safepad #mini{top:auto;bottom:calc(max(34px,env(safe-area-inset-bottom)) + 112px)} }
   @media (orientation:landscape) and (max-height:520px){
@@ -221,6 +222,7 @@
 <body>
 <canvas id="c"></canvas>
 
+<div class="ver" id="ver">Version 30.11. 20:45</div>
 <div id="hud">
   <div id="top">
     <div class="chip panel"><img data-icon="wood" alt=""><span id="rWood">0</span></div>
@@ -308,7 +310,7 @@
 <div class="screen" id="sPause"><div class="card panel">
   <h2>Pause</h2><p>Das Eis wartet.</p>
   <button class="go" id="bResume">WEITER</button><button class="go alt" id="bRestart1">MENÜ</button>
-  <div class="startBtns small"><button class="go alt" id="bCoop">SPIELER 2 BEITRETEN</button><button class="go alt" id="bShareP">ZWISCHENSTAND TEILEN</button><button class="go alt" id="bExport">SPIELSTAND-CODE</button><button class="go alt" id="bSkin">GRAFIK: KENNEY</button><button class="go alt" id="bPad">RAND: AUTO</button><button class="go alt lbOnly" id="bLbPause">IN BESTENLISTE EINTRAGEN</button></div>
+  <div class="startBtns small"><button class="go alt" id="bCoop">SPIELER 2 BEITRETEN</button><button class="go alt" id="bShareP">ZWISCHENSTAND TEILEN</button><button class="go alt" id="bExport">SPIELSTAND-CODE</button><button class="go alt" id="bSkin">GRAFIK: KENNEY</button><button class="go alt" id="bPad">ABSTAND OBEN: AUTO</button><button class="go alt lbOnly" id="bLbPause">IN BESTENLISTE EINTRAGEN</button></div>
 </div></div>
 
 <div class="screen" id="sOver"><div class="card panel">
@@ -4298,8 +4300,15 @@ $('bPlotClose').onclick = closePlot;
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 let padMode = 'auto'; try { padMode = localStorage.getItem('letzteGlut.pad') || 'auto'; } catch (e) {}
 const iosApp = window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
-function applyPad(){ const on = padMode === 'on' || (padMode === 'auto' && isIOS && (!iosApp || window.top !== window)); document.body.classList.toggle('safepad', on); $('bPad').textContent = 'RAND: ' + ({ auto: on ? 'AUTO (AN)' : 'AUTO (AUS)', on: 'EXTRA', off: 'NORMAL' })[padMode]; }
-$('bPad').onclick = () => { padMode = { auto: 'on', on: 'off', off: 'auto' }[padMode]; try { localStorage.setItem('letzteGlut.pad', padMode); } catch (e) {} applyPad(); hud(); };
+// Stufen für den Abstand oben: auto (64 px auf iPhone/iPad im Browser), 90, 120, 150 px oder normal
+const PAD_STEPS = { auto: 64, on: 90, big: 120, huge: 150 };
+function applyPad(){
+  if (!PAD_STEPS[padMode] && padMode !== 'off') padMode = 'auto';
+  const on = padMode !== 'off' && (padMode !== 'auto' || (isIOS && (!iosApp || window.top !== window)));
+  document.body.classList.toggle('safepad', on); document.documentElement.style.setProperty('--padTop', (PAD_STEPS[padMode] || 64) + 'px');
+  $('bPad').textContent = 'ABSTAND OBEN: ' + (padMode === 'off' ? 'NORMAL' : padMode === 'auto' ? (on ? 'AUTO' : 'AUTO (AUS)') : '+' + PAD_STEPS[padMode]);
+}
+$('bPad').onclick = () => { padMode = { auto: 'on', on: 'big', big: 'huge', huge: 'off', off: 'auto' }[padMode] || 'auto'; try { localStorage.setItem('letzteGlut.pad', padMode); } catch (e) {} applyPad(); hud(); };
 applyPad();
 const skinLabel = () => { $('bSkin').textContent = skinKenney ? 'GRAFIK: KENNEY' : 'GRAFIK: GEZEICHNET'; };
 $('bSkin').onclick = () => { skinKenney = !skinKenney; try { localStorage.setItem('letzteGlut.skin', skinKenney ? 'kenney' : 'drawn'); } catch (e) {} skinLabel(); };
