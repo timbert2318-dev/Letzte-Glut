@@ -152,6 +152,13 @@
   .story .chap{font-size:13px;letter-spacing:.12em;color:#ffb347;font-weight:800;text-transform:uppercase}
   .story p{font-size:15.5px;line-height:1.5;white-space:pre-line}
   #tradeList{display:grid;gap:8px;margin:10px 0}
+  .lbOnly{display:none!important}body.lb .lbOnly{display:inline-block!important}body.lb .lbForm.lbOnly{display:block!important}
+  .lbForm{margin:10px auto 0;max-width:360px}.lbForm input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:2px solid #9cc8ff;background:#0e1b2e;color:#e8f2ff;font:inherit;font-size:16px}
+  .lbForm .go{margin-top:8px;font-size:15px;padding:9px 18px}.lbMsg{min-height:1.2em;font-size:13px;color:#ffd27a;margin:6px 0 0}
+  #sBoard{z-index:65}.boardcard{max-width:680px}.board{width:100%;border-collapse:collapse;margin-top:10px;font-size:13.5px}
+  .board th{font-size:11.5px;opacity:.75;text-align:left;padding:4px 6px}.board td{padding:6px;border-top:1px solid rgba(255,255,255,.08);text-align:left}.board tr.me td{color:#ffd27a;font-weight:800}
+  .board td:nth-child(2){max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  @media (max-width:560px){.board th:nth-child(6),.board td:nth-child(6),.board th:nth-child(7),.board td:nth-child(7){display:none}}
   #sPlot{z-index:60}.plotcard{max-width:640px}#plList{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;max-height:52vh;overflow-y:auto}
   .pbtn{cursor:pointer;text-align:left;border:2px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 10px;font:inherit;background:#22385a;color:#eaf3ff}
   .pbtn b{display:block;font-size:14px}.pbtn small{display:block;font-size:11.5px;opacity:.85;margin-top:2px}.pbtn .pc{margin-top:4px;font-size:12px;font-weight:700}
@@ -237,7 +244,7 @@
   <p>Die Welt ist erfroren. Nur ein alter Ofen glimmt noch. Fälle Holz, entfache das Feuer, rette Erfrorene aus dem Eis und baue eine Siedlung, die den Nächten trotzt.</p>
   <p><b>Halte den Ofen am Brennen.</b> Erlischt er zu lange, erfriert alles.</p>
   <div class="startBtns"><button class="go" id="bContinue" style="display:none">WEITERSPIELEN</button><button class="go" id="bStart">NEUES SPIEL</button><button class="go alt" id="bErbe">ERBE</button></div>
-  <div class="startBtns small"><button class="go alt" id="bStart2">ZU ZWEIT SPIELEN</button><button class="go alt" id="bImport">SPIELSTAND-CODE LADEN</button></div>
+  <div class="startBtns small"><button class="go alt" id="bStart2">ZU ZWEIT SPIELEN</button><button class="go alt" id="bImport">SPIELSTAND-CODE LADEN</button><button class="go alt lbOnly" id="bBoard">🏆 BESTENLISTE</button></div>
   <div id="challenge" class="challenge"></div>
   <div class="keys">Bewegen: WASD / Pfeiltasten · zu zweit: Rot WASD, Blau Pfeiltasten, am Handy linke und rechte Bildschirmhälfte · am Handy: irgendwo ziehen · K Fertigkeiten · T Forschung · M Meilensteine<br>Sammeln, Kämpfen und Retten passieren automatisch, wenn du nah dran bist.<br>Stell dich auf leuchtende Bauplätze, um zu bauen.</div>
 </div></div>
@@ -261,6 +268,13 @@
   <button class="go" id="bStoryOk">WEITER</button>
 </div></div>
 
+<div class="screen" id="sBoard"><div class="card panel boardcard">
+  <h2>🏆 Bestenliste</h2><p class="thead" id="boardInfo">Die besten Siedlungen aller Spieler.</p>
+  <div class="opts"><button class="opt" data-bf="all">Alle</button><button class="opt" data-bf="story">Geschichte</button><button class="opt" data-bf="free">Freies Spiel</button></div>
+  <table class="board"><thead><tr><th>#</th><th>Name</th><th>Punkte</th><th>Nächte</th><th>Ofen</th><th>Gefüttert</th><th>Zeit</th></tr></thead><tbody id="boardBody"></tbody></table>
+  <div class="startBtns"><button class="go alt" id="bBoardClose">ZURÜCK</button></div>
+</div></div>
+
 <div class="screen" id="sPlot"><div class="card panel plotcard">
   <h2 id="plTitle">Bauplatz</h2><p id="plText"></p>
   <div id="plList"></div>
@@ -282,13 +296,14 @@
 <div class="screen" id="sPause"><div class="card panel">
   <h2>Pause</h2><p>Das Eis wartet.</p>
   <button class="go" id="bResume">WEITER</button><button class="go alt" id="bRestart1">MENÜ</button>
-  <div class="startBtns small"><button class="go alt" id="bCoop">SPIELER 2 BEITRETEN</button><button class="go alt" id="bShareP">ZWISCHENSTAND TEILEN</button><button class="go alt" id="bExport">SPIELSTAND-CODE</button><button class="go alt" id="bSkin">GRAFIK: KENNEY</button></div>
+  <div class="startBtns small"><button class="go alt" id="bCoop">SPIELER 2 BEITRETEN</button><button class="go alt" id="bShareP">ZWISCHENSTAND TEILEN</button><button class="go alt" id="bExport">SPIELSTAND-CODE</button><button class="go alt" id="bSkin">GRAFIK: KENNEY</button><button class="go alt lbOnly" id="bLbPause">IN BESTENLISTE EINTRAGEN</button></div>
 </div></div>
 
 <div class="screen" id="sOver"><div class="card panel">
   <h2 id="overTitle">Die Glut ist erloschen</h2><p id="overText"></p>
   <div class="stats" id="overStats"></div>
   <p class="shards" id="overShards"></p>
+  <div class="lbForm lbOnly" id="lbFormO"><input id="lbNameO" maxlength="16" placeholder="Dein Spitzname" autocomplete="off"><button class="go" id="lbSendO">EINTRAGEN</button><p class="lbMsg" id="lbMsgO"></p></div>
   <button class="go" id="bShareO">ERGEBNIS TEILEN</button><button class="go alt" id="bRestart2">ZUM MENÜ</button>
 </div></div>
 
@@ -297,6 +312,7 @@
   <p id="winText">Sieben Nächte. Dein Feuer brennt, und die Siedlung lebt.</p>
   <div class="stats" id="winStats"></div>
   <p class="shards" id="winShards"></p>
+  <div class="lbForm lbOnly" id="lbFormW"><input id="lbNameW" maxlength="16" placeholder="Dein Spitzname" autocomplete="off"><button class="go" id="lbSendW">EINTRAGEN</button><p class="lbMsg" id="lbMsgW"></p></div>
   <button class="go" id="bEndless">ENDLOS WEITER</button><button class="go alt" id="bShareW">ERGEBNIS TEILEN</button><button class="go alt" id="bRestart3">MENÜ</button>
 </div></div>
 
@@ -2647,7 +2663,7 @@ function saveData(){
   const h = G.hero, F = G.fish, h2 = G.hero2;
   return { v: 2, savedAt: Date.now(), t: G.t, clock: G.clock, cycleOn: G.cycleOn, phase: G.phase, isNight: G.isNight, nightNo: G.nightNo, nightsSurvived: G.nightsSurvived, blizzard: G.blizzard,
     stock: G.stock, fuel: G.fuel, heat: G.heat, hungry: G.hungry, questIdx: G.questIdx, rescued: G.rescued, kills: G.kills, coalCollected: G.coalCollected, woodTotal: G.woodTotal,
-    epoch: G.epoch || 0, convMode: G.convMode || {}, mode: G.mode, set: G.set, camps: G.camps.map(c => [c.alive ? 1 : 0, Math.round(c.hp)]), campsDestroyed: G.campsDestroyed, chiefKilled: G.chiefKilled, storyDone: G.storyDone, raidT: Math.round(G.raidT), raidsSeen: G.raidsSeen, revenge: G.revenge, guardFollow: G.guardFollow, evT: Math.round(G.evT), loreIdx: G.loreIdx, flags: G.flags,
+    runId: G.runId || '', epoch: G.epoch || 0, convMode: G.convMode || {}, mode: G.mode, set: G.set, camps: G.camps.map(c => [c.alive ? 1 : 0, Math.round(c.hp)]), campsDestroyed: G.campsDestroyed, chiefKilled: G.chiefKilled, storyDone: G.storyDone, raidT: Math.round(G.raidT), raidsSeen: G.raidsSeen, revenge: G.revenge, guardFollow: G.guardFollow, evT: Math.round(G.evT), loreIdx: G.loreIdx, flags: G.flags,
     convOff: G.convOff || {}, ruinsDone: G.ruins.map((r, i) => r.looted ? i : -1).filter(i => i >= 0), ruinsLooted: G.ruinsLooted || 0, emiles: G.emiles || {}, wonderDone: !!G.wonderDone, gear: G.gear, made: G.made, chapter: G.chapter, planksMade: G.planksMade, rationsMade: G.rationsMade, endless: G.endless, won: G.won, shardsGiven: G.shardsGiven || 0, skills: G.skills, tech: G.tech, miles: G.miles, wallHp: G.wall.hp.map(Math.round),
     hero: { x: h.x, y: h.y, hp: h.hp, warmth: h.warmth, carry: h.carry, xp: h.xp, level: h.level, sp: h.sp },
     coop: h2 ? { x: h2.x, y: h2.y, hp: h2.hp, warmth: h2.warmth, carry: h2.carry } : null,
@@ -2662,7 +2678,7 @@ function loadGame(){
   let d; try { d = JSON.parse(localStorage.getItem('letzteGlut.save') || 'null'); } catch (e) { return false; }
   if (!d || d.v !== 2) return false;
   newGame();
-  for (const k of ['t', 'clock', 'cycleOn', 'phase', 'isNight', 'nightNo', 'nightsSurvived', 'blizzard', 'stock', 'fuel', 'heat', 'hungry', 'questIdx', 'rescued', 'kills', 'coalCollected', 'woodTotal', 'endless', 'won', 'shardsGiven', 'skills', 'tech', 'miles', 'chapter', 'planksMade', 'rationsMade', 'made', 'gear', 'emiles', 'wonderDone', 'convOff', 'mode', 'set', 'campsDestroyed', 'chiefKilled', 'storyDone', 'raidT', 'raidsSeen', 'revenge', 'guardFollow', 'evT', 'loreIdx', 'flags', 'epoch', 'convMode']) if (d[k] !== undefined) G[k] = d[k];
+  for (const k of ['t', 'clock', 'cycleOn', 'phase', 'isNight', 'nightNo', 'nightsSurvived', 'blizzard', 'stock', 'fuel', 'heat', 'hungry', 'questIdx', 'rescued', 'kills', 'coalCollected', 'woodTotal', 'endless', 'won', 'shardsGiven', 'skills', 'tech', 'miles', 'chapter', 'planksMade', 'rationsMade', 'made', 'gear', 'emiles', 'wonderDone', 'convOff', 'mode', 'set', 'campsDestroyed', 'chiefKilled', 'storyDone', 'raidT', 'raidsSeen', 'revenge', 'guardFollow', 'evT', 'loreIdx', 'flags', 'epoch', 'convMode', 'runId']) if (d[k] !== undefined) G[k] = d[k];
   G.stock = Object.assign({ steel: 0, parts: 0, wood: 0, coal: 0, meat: 0, coins: 0, plank: 0, ration: 0, stone: 0, ore: 0, iron: 0, tools: 0, fur: 0, coat: 0, ammo: 0 }, G.stock);
   Object.assign(G.hero, d.hero);
   if (d.coop) joinP2(d.coop);
@@ -3922,6 +3938,7 @@ function statsHtml(){
 }
 const fmtTime = s => { const m = Math.round(s / 60); return m >= 60 ? `${Math.floor(m / 60)} Std. ${m % 60} Min.` : `${m} Min.`; };
 function gameOver(title, text){
+  G.lbFromPause = false; $('bRestart2').textContent = 'ZUM MENÜ';
   if (G.over) return; G.over = true; clearSave(); const n = awardShards();
   $('overTitle').textContent = title; $('overText').textContent = text; $('overStats').innerHTML = statsHtml();
   $('overShards').textContent = `+${n} Glutsplitter fürs Erbe (jetzt ${META.shards})`; $('sOver').classList.add('on');
@@ -4186,6 +4203,60 @@ function showChallenge(){
   el.textContent = `🔥 Herausforderung: Jemand ${v.p === 2 ? '(zu zweit) ' : ''}${sieg} – ${extra.join(', ')}. Schaffst du mehr?`.replace('.. ', '. '); el.classList.add('on');
 }
 addEventListener('hashchange', showChallenge);
+// =====================================================================
+//  Gemeinsame Bestenliste (Online-Speicher: Supabase). Ohne Zugangsdaten bleibt sie ausgeblendet.
+// =====================================================================
+const LB = { url: '', key: '' };
+const lbOn = () => !!(LB.url && LB.key);
+if (lbOn()) document.body.classList.add('lb');
+function lbScore(){
+  const s = G.nightsSurvived * 100 + lvl('furnace') * 60 + G.fish.fedTotal + G.rescued * 15 + lvl('wonder') * 250 + (G.campsDestroyed || 0) * 150 + (G.chiefKilled ? 600 : 0) + (G.won ? 1000 : 0) + (G.epoch || 0) * 500;
+  return Math.round(s * DIFFS[(G.set || DEF_SET).diff].mult);
+}
+const lbHeaders = () => ({ apikey: LB.key, Authorization: 'Bearer ' + LB.key, 'Content-Type': 'application/json' });
+const cleanName = n => (n || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 16);
+async function lbSend(k){
+  const name = cleanName($('lbName' + k).value), msg = $('lbMsg' + k);
+  if (!name){ msg.textContent = 'Bitte einen Spitznamen eingeben.'; return; }
+  try { localStorage.setItem('letzteGlut.lbName', name); } catch (e) {}
+  if (!G.runId) G.runId = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  const row = { run_id: G.runId, name, score: lbScore(), nights: G.nightsSurvived, furnace: lvl('furnace'), fed: G.fish.fedTotal, minutes: Math.round(G.t / 60), mode: G.mode === 'free' ? 'free' : 'story', players: G.hero2 ? 2 : 1 };
+  msg.textContent = 'Wird eingetragen …';
+  try {
+    const r = await fetch(LB.url + '/rest/v1/scores', { method: 'POST', headers: Object.assign(lbHeaders(), { Prefer: 'return=minimal' }), body: JSON.stringify(row) });
+    if (!r.ok) throw new Error(r.status);
+    G.lbLast = row.score; msg.textContent = `✓ Eingetragen mit ${row.score} Punkten!`; setTimeout(() => openBoard(), 700);
+  } catch (e) { msg.textContent = 'Das hat nicht geklappt (keine Verbindung?). Bitte später noch einmal.'; }
+}
+let boardFilter = 'all';
+async function openBoard(){
+  for (const sc of ['sOver', 'sWin', 'sPause', 'sStart']) if ($(sc).classList.contains('on')) boardBack = sc;
+  for (const sc of document.querySelectorAll('.screen')) sc.classList.remove('on'); $('sBoard').classList.add('on'); renderBoard();
+}
+let boardBack = 'sStart';
+async function renderBoard(){
+  for (const b of document.querySelectorAll('[data-bf]')) b.style.background = b.dataset.bf === boardFilter ? '#b8862e' : '';
+  const body = $('boardBody'); body.innerHTML = ''; $('boardInfo').textContent = 'Lade …';
+  try {
+    const q = `select=run_id,name,score,nights,furnace,fed,minutes,mode,players&order=score.desc&limit=200${boardFilter === 'all' ? '' : '&mode=eq.' + boardFilter}`;
+    const r = await fetch(LB.url + '/rest/v1/scores?' + q, { headers: lbHeaders() }); if (!r.ok) throw new Error(r.status);
+    const rows = await r.json(), seen = new Set(), top = [];
+    for (const x of rows){ if (seen.has(x.run_id)) continue; seen.add(x.run_id); top.push(x); if (top.length >= 25) break; }
+    $('boardInfo').textContent = top.length ? 'Die besten Siedlungen aller Spieler (je Spiel der beste Eintrag).' : 'Noch keine Einträge – sei die erste Person!';
+    top.forEach((x, i) => {
+      const tr = document.createElement('tr'); if (G && x.run_id === G.runId) tr.className = 'me';
+      for (const v of [i + 1, (x.players === 2 ? '👥 ' : '') + x.name, x.score, x.nights, x.furnace, x.fed, x.minutes + ' Min.']){ const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); }
+      body.appendChild(tr);
+    });
+  } catch (e) { $('boardInfo').textContent = 'Die Bestenliste ist gerade nicht erreichbar.'; }
+}
+if (lbOn()){
+  for (const k of ['O', 'W']){ $('lbSend' + k).onclick = () => lbSend(k); try { $('lbName' + k).value = localStorage.getItem('letzteGlut.lbName') || ''; } catch (e) {} }
+  $('bBoard').onclick = openBoard;
+  $('bLbPause').onclick = () => { $('bRestart2').textContent = 'ZURÜCK INS SPIEL'; $('sPause').classList.remove('on'); $('sOver').classList.add('on'); $('overTitle').textContent = 'Zwischenstand eintragen'; $('overText').textContent = 'Das Spiel läuft danach weiter.'; $('overStats').innerHTML = statsHtml(); $('overShards').textContent = `${lbScore()} Punkte`; G.lbFromPause = true; };
+  $('bBoardClose').onclick = () => { $('sBoard').classList.remove('on'); $(boardBack).classList.add('on'); };
+  document.querySelectorAll('[data-bf]').forEach(b => b.onclick = () => { boardFilter = b.dataset.bf; renderBoard(); });
+}
 // ---------- Moduswahl, Geschichte, Händler, Wache ----------
 let modeSel = { mode: 'story', diff: 1, raid: 2, rich: 0, coop: false };
 try { Object.assign(modeSel, JSON.parse(localStorage.getItem('letzteGlut.mode') || '{}'), { coop: false }); } catch (e) {}
@@ -4228,7 +4299,7 @@ function updateStartScreen(){
 $('bStart').onclick = () => openMode(false); $('bContinue').onclick = () => start(true);
 $('bErbe').onclick = () => openPanel('erbe', 'menu');
 const toMenu = () => { setZoom(zoomMul); G.started = false; G.over = false; G.paused = false; for (const s of document.querySelectorAll('.screen')) s.classList.remove('on'); $('sStart').classList.add('on'); updateStartScreen(); };
-$('bRestart1').onclick = () => { saveGame(); toMenu(); }; $('bRestart2').onclick = toMenu; $('bRestart3').onclick = () => { saveGame(); toMenu(); };
+$('bRestart1').onclick = () => { saveGame(); toMenu(); }; $('bRestart2').onclick = () => { if (G.lbFromPause && !G.over){ G.lbFromPause = false; $('sOver').classList.remove('on'); setPause(true); return; } toMenu(); }; $('bRestart3').onclick = () => { saveGame(); toMenu(); };
 $('bResume').onclick = () => setPause(false);
 $('bEndless').onclick = () => { G.paused = false; $('sWin').classList.remove('on'); if (G.won && G.mode === 'story' && !G.storyDone && G.chapter < 3){ G.endless = true; G.chapter = 3; showStory('Kapitel 3', 'Die Frostklingen', STORY.ch3); } else if (G.won){ G.endless = true; toast('Endlos-Modus: Wie lange hältst du durch?', 'big'); } else toast('Kapitel 2: Die große Kälte beginnt.', 'big'); };
 $('bPause').onclick = togglePause;

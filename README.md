@@ -156,6 +156,21 @@ leuchtenden Bauplatz stellt. Dann wandern die Rohstoffe aus Rucksack und Lager h
 * **Ziel:** Kapitel 1 endet nach sieben Nächten, Kapitel 2 nach vierzehn Nächten mit dem Eisbärenkönig.
   Danach geht es endlos weiter: Die letzte Aufgabe ist immer die nächste Ofenstufe.
 
+## Gemeinsame Bestenliste
+
+Am Spielende (oder im Pausenmenü als Zwischenstand) trägt man sich mit einem Spitznamen ein; im
+Startmenü zeigt „🏆 Bestenliste“ die besten 25 Siedlungen (je Spiel der beste Eintrag, Filter Geschichte/frei).
+Punkte: Nächte × 100, Ofenstufe × 60, Gefütterte, Gerettete × 15, Weltwunder × 250, zerstörte Lager × 150,
+Häuptling 600, Sieg 1000, Epoche × 500, mal Schwierigkeitsfaktor. Gespeichert wird nur Spitzname, Punkte
+und Spielwerte, keine Geräte- oder Personendaten.
+
+Einrichtung (einmalig, kostenlos): Projekt bei supabase.com anlegen, im SQL Editor `bestenliste.sql`
+ausführen, dann Project URL und den öffentlichen Schlüssel (anon/publishable key) oben im Spiel bei
+`const LB = { url: '', key: '' }` eintragen. Der Schlüssel ist für die Veröffentlichung gedacht; die
+Tabellenregeln erlauben nur Lesen und neue Einträge. Ohne Eintrag bleibt die Bestenliste ausgeblendet.
+Hinweis: Da das Spiel im Browser läuft, lassen sich Punkte grundsätzlich fälschen; die Liste ist für
+den Spaß unter Bekannten gedacht.
+
 ## Grafik: Kenney-Paket
 
 Standard ist die gezeichnete Grafik. Gebäude und Natur können wahlweise das *RTS Pack: Medieval* von Kenney (CC0, kenney.nl), nutzen, abgelegt in
