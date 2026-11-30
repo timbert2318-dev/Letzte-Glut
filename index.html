@@ -11,11 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Letzte Glut">
-<script>
-  // Nur die installierte App nutzt den ganzen Bildschirm; im Browser bleibt das Spiel neben Statusleiste und Symbolleisten
-  (function(){ var app = window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
-    if (!app){ var m = document.querySelector('meta[name=viewport]'); if (m) m.setAttribute('content', 'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no'); } })();
-</script>
+
 <title>Letzte Glut</title>
 <style>
   :root{
@@ -210,8 +206,8 @@
     .startBtns{margin-top:10px}.startBtns .go{font-size:16px;padding:10px 22px}.startBtns.small .go{font-size:13px;padding:8px 14px}
   }
   /* Zusätzlicher Rand, wenn iOS die sicheren Bereiche nicht meldet (z. B. eingebettet in der Claude-App) */
-  body.safepad #top,body.safepad #btns{top:max(52px,env(safe-area-inset-top))}
-  body.safepad #mini{top:calc(max(52px,env(safe-area-inset-top)) + 54px)}
+  body.safepad #top,body.safepad #btns{top:max(60px,env(safe-area-inset-top))}
+  body.safepad #mini{top:calc(max(60px,env(safe-area-inset-top)) + 54px)}
   body.safepad #vitals{bottom:max(34px,env(safe-area-inset-bottom))}
   @media (max-width:700px){ body.safepad #btns{top:auto;bottom:max(34px,env(safe-area-inset-bottom))} body.safepad #mini{top:auto;bottom:calc(max(34px,env(safe-area-inset-bottom)) + 112px)} }
   @media (orientation:landscape) and (max-height:520px){
@@ -365,14 +361,19 @@ function setZoom(m){ zoomMul = clamp(m, .5, 2.4); ZOOM = ZOOM_BASE * zoomMul; }
 addEventListener('wheel', e => { if (e.target && e.target.closest && e.target.closest('.screen, #store, #jobs')) return; setZoom(zoomMul * (e.deltaY > 0 ? .9 : 1.1)); }, { passive: true });
 addEventListener('keydown', e => { if (e.target && /^(TEXTAREA|INPUT)$/.test(e.target.tagName)) return; if (e.key === '+' || e.code === 'NumpadAdd' || e.code === 'Equal') setZoom(zoomMul * 1.1); if (e.key === '-' || e.code === 'NumpadSubtract' || e.code === 'Minus') setZoom(zoomMul / 1.1); });
 const cam = { x: 0, y: 60, shake: 0 };
+// Größter sichtbarer Bereich (auch unter ein- und ausblendenden Browserleisten am Handy)
+const vpProbe = document.createElement('div'); vpProbe.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:100vh;height:100lvh;visibility:hidden;pointer-events:none'; document.documentElement.appendChild(vpProbe);
 function resize(){
   DPR = Math.min(2, window.devicePixelRatio || 1);
-  VW = innerWidth; VH = innerHeight;
+  VW = innerWidth; VH = Math.max(innerHeight, document.documentElement.clientHeight, Math.round(vpProbe.getBoundingClientRect().height) || 0);
   for (const c of [cv, snowCv, lightCv]) { c.width = Math.round(VW * DPR); c.height = Math.round(VH * DPR); }
   cv.style.width = VW + 'px'; cv.style.height = VH + 'px';
   ZOOM_BASE = clamp(Math.min(VW, VH) / 720, 0.6, 1.25); ZOOM = ZOOM_BASE * zoomMul;
 }
-addEventListener('resize', resize); resize();
+addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 300));
+if (window.visualViewport) visualViewport.addEventListener('resize', resize);
+setInterval(() => { const h = Math.max(innerHeight, document.documentElement.clientHeight, Math.round(vpProbe.getBoundingClientRect().height) || 0); if (innerWidth !== VW || h !== VH) resize(); }, 1000);
+resize();
 function worldTf(g){
   const sx = cam.sx || 0, sy = cam.sy || 0;
   g.setTransform(DPR * ZOOM, 0, 0, DPR * ZOOM, DPR * (VW / 2 - cam.x * ZOOM + sx), DPR * (VH / 2 - cam.y * ZOOM + sy));
@@ -4296,7 +4297,8 @@ $('bPlotClose').onclick = closePlot;
 // Sicherer Rand: automatisch auf iPhone/iPad, wenn das Spiel eingebettet läuft; im Pausenmenü umschaltbar
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 let padMode = 'auto'; try { padMode = localStorage.getItem('letzteGlut.pad') || 'auto'; } catch (e) {}
-function applyPad(){ const on = padMode === 'on' || (padMode === 'auto' && isIOS && window.top !== window); document.body.classList.toggle('safepad', on); $('bPad').textContent = 'RAND: ' + ({ auto: on ? 'AUTO (AN)' : 'AUTO (AUS)', on: 'EXTRA', off: 'NORMAL' })[padMode]; }
+const iosApp = window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+function applyPad(){ const on = padMode === 'on' || (padMode === 'auto' && isIOS && (!iosApp || window.top !== window)); document.body.classList.toggle('safepad', on); $('bPad').textContent = 'RAND: ' + ({ auto: on ? 'AUTO (AN)' : 'AUTO (AUS)', on: 'EXTRA', off: 'NORMAL' })[padMode]; }
 $('bPad').onclick = () => { padMode = { auto: 'on', on: 'off', off: 'auto' }[padMode]; try { localStorage.setItem('letzteGlut.pad', padMode); } catch (e) {} applyPad(); hud(); };
 applyPad();
 const skinLabel = () => { $('bSkin').textContent = skinKenney ? 'GRAFIK: KENNEY' : 'GRAFIK: GEZEICHNET'; };
