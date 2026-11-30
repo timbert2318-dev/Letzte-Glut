@@ -1,2 +1,335 @@
-# Letzte-Glut
+# Letzte Glut
+
 Mini Game by TO
+
+**Jetzt spielen:** https://timbert2318-dev.github.io/Letzte-Glut/ (am PC und am Handy, als App auf den Startbildschirm legbar)
+
+Kleines Überlebens- und Aufbauspiel im ewigen Eis, angelehnt an das Genre von
+Mobile-Spielen wie *Whiteout Survival*. Figuren, Grafik, Name und Ablauf sind eigene Entwürfe.
+
+**Starten:** `index.html` im Browser öffnen (Doppelklick). Keine Installation, keine Internetverbindung,
+alles steckt in einer einzigen Datei. Läuft am PC und am Handy.
+
+**Als App aufs Handy:** Das Spiel ist eine installierbare Web-App mit eigenem Symbol (`icon-*.png`),
+`manifest.webmanifest` und Offline-Speicher (`sw.js`). Dafür muss der Ordner öffentlich über https erreichbar
+sein, z. B. per GitHub Pages. Seite dann am Handy öffnen und „Zum Home-Bildschirm“ wählen.
+
+## Steuerung
+
+| Gerät | Bewegen |
+|---|---|
+| PC | WASD oder Pfeiltasten · `P`/`Esc` = Pause · `G` Wache folgt/bewacht · `E` Ausrüstung · `K` Fertigkeiten · `T` Forschung · `M` Meilensteine · Mausrad oder `+`/`−` = Zoom |
+| Handy/Tablet | irgendwo auf den Bildschirm tippen und ziehen (virtueller Joystick) |
+| Zu zweit am PC | Spieler 1 (rot) mit WASD, Spieler 2 (blau) mit den Pfeiltasten |
+| Zu zweit am Handy/Tablet | linke Bildschirmhälfte steuert Rot, rechte Hälfte Blau (Zoom dann nur über ＋/−) |
+
+Alles andere läuft automatisch, sobald man nah genug dran ist: Bäume fällen, Kohle schlagen,
+Tiere bekämpfen, Erfrorene auftauen, Beute einsammeln. Gebaut wird, indem man sich auf einen
+leuchtenden Bauplatz stellt. Dann wandern die Rohstoffe aus Rucksack und Lager hinein.
+
+## Spielprinzip
+
+* **Der Ofen ist alles.** Er verbrennt automatisch Kohle aus dem Lager, und wenn sie knapp wird, auch Holz.
+  Sein Wärmekreis schmilzt den Schnee weg. Außerhalb davon sinkt deine Körperwärme.
+  Brennt er 45 Sekunden lang nicht, ist das Spiel verloren.
+* **Tag und Nacht.** Nachts verbraucht der Ofen doppelt so viel und Wölfe greifen an.
+  In Nacht 3 und 6 tobt ein Schneesturm (vierfacher Verbrauch, die Leute drängen sich ans Feuer).
+  In Nacht 5 kommt ein Eisbär.
+* **Überlebende retten.** Im Eis eingefrorene Menschen auftauen. Sie folgen dir ans Feuer,
+  brauchen einen Schlafplatz im Zelt und arbeiten dann selbstständig als Holzfäller, Bergleute oder Jäger.
+  Bei jedem Morgengrauen isst jede Person ein Fleisch. Fehlt es, arbeiten sie langsamer.
+  Wer zu lange in der Kälte arbeitet, unterbricht die Arbeit und wärmt sich am Ofen auf.
+* **Ausbauen.** Ofen (4 Stufen, jede vergrößert den Wärmekreis), Zelte, Holzfällerhütte, Kohlemine,
+  Jagdhütte, Wachtürme (schießen auf Wölfe), Schmiede (stärkere Axt, mehr Tragplatz, wärmere Kleidung).
+* **Futterstelle am Zaun (Norden).** Nach der ersten Nacht stürmen Hungrige an einen Zaun.
+  Man angelt Fische an Eislöchern, zerlegt sie an der Schneidebank zu Portionen und füttert die Menge
+  an der Ausgabe. Das bringt Münzen, und jeder 8. Gefütterte bleibt in der Siedlung. Wer zu lange wartet,
+  wird wütend und drückt gegen den Zaun. Bricht er, plündert die Menge die Futterstelle.
+* **Automatisierung in Stufen:** erst den Angler einstellen, dann den Koch (zerlegt), dann den Ausgeber
+  (trägt und füttert). Danach wird skaliert: Jede Kraft bis Stufe 3, dazu der Zaun mit mehr Andrang
+  und mehr Münzen pro Mahlzeit.
+* **Fertigkeitenbaum** (Taste K): Erfahrung aus Sammeln, Angeln, Retten, Bauen, Füttern und Kämpfen bringt
+  Heldenstufen und Punkte. Drei Äste: Kraft, Ausdauer und Geschick, jeweils mit Voraussetzungen
+  (z. B. Wirbelhieb, Unbeugsam, Magnet).
+* **Technologiebaum** (Taste T, ab Forschungszentrum): Siedlung, Fischerei und Verteidigung,
+  bezahlt mit Münzen und Rohstoffen.
+* **Meilensteine** (Taste M): dauerhafte Boni für den Durchgang, etwa ab 100 Gefütterten +15 % Münzen.
+* **Erbe (Prestige):** Am Ende jedes Durchgangs gibt es Glutsplitter, gerechnet mit der Wurzel aus der Leistung
+  (früher Tod etwa 7, Durchgang bis Nacht 14 etwa 24). Im Startmenü gibt es 12 Erbe-Boni mit kleinen Wirkungen
+  und je Stufe stark steigenden Kosten.
+* **Speichern und Offline-Ertrag:** Das Spiel speichert automatisch. Mit „Weiterspielen“ geht es weiter.
+  Läuft die Fischerei-Kette vollautomatisch, verdient sie in der Abwesenheit mit halber Rate weiter (höchstens 2 Stunden).
+* **Lagerzaun:** Ein Ring um das ganze Lager mit vier Toren. Stufe 1 ist ein Holzzaun, Stufe 2 ein verstärkter
+  Zaun, Stufe 3 eine Steinmauer. Wölfe und Bären müssen sich durchbeißen. Durchbrüche reparierst du mit Holz,
+  ein roter Pfeil zeigt die nächste Lücke. Für dich und deine Leute öffnen sich die Tore immer, Siedler finden
+  den Weg durchs nächste Tor selbst.
+* **Kapitel 2 – aufeinander aufbauende Ketten:**
+
+  | Grundstoff | Verarbeitung | Nächste Stufe |
+  |---|---|---|
+  | Holzfäller → Holz | Sägewerk: 2 Holz → 1 Brett | Bretter für Zelte St. 3, Ofen St. 5, Steinmauer, Bauhütte |
+  | Jagdhütte → Fleisch | Räucherei: 2 Fleisch → 3 Vorräte | 1 Vorrat macht beim Frühstück 2 Leute satt |
+  | Fischerei → Münzen | Handelsposten: kauft knappes Holz und Kohle, verkauft Überschuss | Münzen fließen zurück in den Ausbau |
+  | Mine → Kohle | Kohlelore: +60 % Kohle | Ofen Stufe 5 mit größter Wärme |
+  | Bretter + Lagerzaun | Bauhütte: Baumeister reparieren den Zaun automatisch | Stufe 2 flickt auch den Futterzaun |
+
+* **Weitere Rohstoffe und Waren:**
+
+  | Rohstoff (wer sammelt) | Verarbeitung | Ware und Nutzen |
+  |---|---|---|
+  | Stein (Steinbruch, Felder im Südwesten) | wird direkt verbaut | Steinmauer, Schmelzhütte, Ofenstufen ab 6 |
+  | Eisenerz (Erzmine, weit im Osten) | Schmelzhütte: 2 Erz + 1 Kohle | Eisen für Türme, Werkzeug und Ofenstufen ab 7 |
+  | Eisen + Bretter | Werkzeugmacher | Werkzeug: jedes Stück +1 % Arbeitstempo (bis 20 %) |
+  | Felle (Wölfe, Bären, Hasen, Jäger) | Gerberei: 3 Felle | Pelzmantel: reicht es für alle, frieren Siedler halb so schnell |
+
+  Seltene Waren stehen im aufklappbaren **Lager** in der Rohstoffleiste. Eine **Minikarte** zeigt Welt,
+  Wärmekreis, Zaun, Vorkommen, Erfrorene, Gegner und das aktuelle Ziel.
+* **Werkzeuge und Waffen** (Taste E, hergestellt in der Schmiede, jede Linie in vier Stufen von Stein bis Stahl):
+  Axt (Fälltempo), Spitzhacke (Abbautempo, Erz erst ab der geschmiedeten Hacke), Angel (Angeltempo),
+  Nahkampf (Kurzschwert, Langschwert und Stahlklinge, die beiden letzten treffen im Umkreis) und Fernkampf
+  (Armbrust, Flinte, Repetiergewehr). Fernwaffen schießen selbstständig auf Wölfe und Bären, auch während
+  du arbeitest. Gewehre brauchen Munition aus der Munitionswerkstatt (2 Kohle + 1 Eisen → 6 Patronen).
+  Die Figur hält jeweils das passende Werkzeug, Farbe je Stufe.
+* **Wohnraum und Holz:** Ab Ofen Stufe 3 bringt jede Ofenstufe zwei neue Zeltplätze (bis zu 19 Zelte), Zelte haben
+  vier Stufen (2 bis 8 Betten). Eine zweite Holzfällerhütte steht im Westwald, beide Hütten gehen bis Stufe 4
+  (5 Arbeiter), Holzfäller liefern an ihrer Hütte ab. Die Kohlemine geht bis Stufe 3.
+* **Weltwunder „Die Ewige Glut“:** Ab Ofen Stufe 6 im zweiten Kapitel entsteht vor dem Osttor ein monumentaler
+  Turm in 10 Abschnitten, die große Mengen aller Materialien verschlingen. Jeder Abschnitt gibt +4 % Arbeitstempo,
+  +5 % Münzen und +3 % Wärmekreis; die Vollendung bringt 60 Glutsplitter.
+* **Endlose Meilensteine:** sieben Kategorien mit Stufen ohne Ende (z. B. 1.000, 2.000, 4.000 Gefütterte),
+  jede Stufe bringt einen Fertigkeitspunkt und einen kleinen Bonus.
+* **Rohstoffe in Gruppen:** Bäume stehen in Wäldchen, Kohle, Stein und Erz in eigenen Feldern. Zwischen
+  den Gruppen bleiben mindestens 120 Einheiten freie Wege, damit man durch die Welt laufen kann, ohne
+  im Vorbeigehen ungewollt Holz oder Kohle einzusammeln. Auch neue Weltringe werden so angelegt.
+* **Rotwild:** Auf Lichtungen außerhalb des Lagers grasen Herden mit 4 bis 6 Hirschen (braune Punkte
+  auf der Minikarte, mit jeder Ofenstufe kommen in den neuen Gebieten weitere dazu). Sie fliehen, wenn
+  man näher als etwa 150 kommt, sind aber etwas langsamer als die Spielfigur. Ein Hirsch bringt 4 Fleisch
+  und 1 Fell. Herden wachsen langsam nach, solange niemand in der Nähe ist.
+* **Zweite Jagdhütte (Rotwild):** Ab Ofenstufe 3, sobald die erste Jagdhütte steht, östlich des Lagers.
+  Beide Jagdhütten schicken ihre Jäger zur nächsten Herde (4 + 2 × Stufe Fleisch und 2 Felle pro Gang).
+  Ist keine Herde in Reichweite, jagen sie wie bisher Kleinwild. Mit beiden Hütten auf Stufe 2 kommen
+  rund 60 Fleisch pro Minute zusammen, mit einer etwa 30.
+* **Mehrere Ausgabestellen am Zaun:** Mit „Ausgabestellen“ (ab Zaun Stufe 2, Ausgeber nötig) kommen eine
+  zweite und dritte Ausgabe dazu. Jede Ausgabe hat ihre eigene Warteschlange und zieht eigene Kundschaft an;
+  jede neue Stelle bringt einen weiteren Angler und Koch mit (zwei zusätzliche Eislöcher). Gemessen:
+  1 Ausgabe 76, 2 Ausgaben 116, 3 Ausgaben 158 Gefütterte pro Minute.
+* **Versorgungs-LKWs:** Die Verladestation östlich der Futterstelle (ab Nacht 6, nach der zweiten Ausgabe)
+  lockt tagsüber LKWs an, die große Ladungen Essen kaufen (25 bis 160, wächst mit jeder Lieferung). Verlader
+  bringen Portionen vom Schneidetisch zur Station, Vorräte (zählen doppelt) kommen automatisch aus dem
+  Lager, wobei das Frühstück für alle zurückbleibt. Der Held kann Portionen auch direkt am LKW abladen.
+  Voll beladen zahlt der LKW 1,6 × den Münzwert, fährt er nach Ablauf der Zeit halb leer ab, nur 0,8 ×.
+* **Anzeige Bewohner und Arbeitsplätze:** Ein Tipp auf die Personen-Anzeige oben zeigt Bewohner, Betten,
+  Arbeitsplätze (besetzt/frei), Helfer und Leute ohne Zelt, dazu jede Werkstatt mit Belegung und einen
+  Hinweis, was als Nächstes fehlt. Das kleine Abzeichen ⚒ besetzt/gesamt wird rot, wenn es weniger
+  Arbeitsplätze als Leute mit Zelt gibt.
+* **Größere Welt mit Ruinen:** Die Welt ist von Anfang an deutlich größer (Radius 299 m statt 221 m, jede
+  Ofenstufe +68 m). Draußen stehen Ruinen (orange Quadrate auf der Minikarte). Kurz davor stehen bleiben
+  durchsucht sie: drei zufällige Funde (Holz, Kohle, Fleisch, Stein, Felle, Münzen, Bretter, Vorräte, später
+  Eisen, Erz, Werkzeug, Munition), je weiter draußen, desto mehr, manchmal ein altes Tagebuch mit
+  +1 Fertigkeitspunkt. Jede Ruine einmal; mit jedem neuen Weltring kommen neue dazu.
+* **Ofen-Magnet (Fertigkeit, 5 Stufen):** St. 1 Tierbeute fliegt ins Lager · St. 2 voller Rucksack leert
+  sich selbst · St. 3 Rucksack leert sich laufend, Fische und Portionen fliegen zur Futterstelle ·
+  St. 4 Holzfäller, Steinbrecher, Bergleute der Erzmine und Helfer schicken ihre Ladung sofort ins Lager
+  statt zurückzulaufen · St. 5 auch die Jäger. Im Test brachte Stufe 5 gegenüber Stufe 3 rund 70 % mehr
+  Holz und Fleisch.
+* **Helfer statt Herumstehen:** Wer keinen freien Platz in einem Betrieb findet, wird automatisch Helfer
+  und sammelt den gerade knappsten Rohstoff (Holz, Kohle, später Stein und Erz) und bringt ihn zum Lager
+  am Ofen. Wird ein Platz frei oder ein Betrieb ausgebaut, wechseln Helfer dorthin. Arbeiten (auch als
+  Helfer) darf nur, wer einen Schlafplatz im Zelt hat.
+* **Material für Bauten zurücklegen:** Sobald ein Bau angezahlt ist (oder man auf seinem Bauplatz steht),
+  verarbeiten Betriebe die noch fehlenden Rohstoffe nicht mehr weiter. Der Werkzeugmacher frisst also
+  kein Eisen mehr weg, auf das ein Bau wartet. Das Lagerfenster zeigt, was zurückgelegt ist.
+* **Betriebe anhalten:** Im Lagerfenster lässt sich jeder Betrieb (Sägewerk, Räucherei, Schmelzhütte,
+  Werkzeugmacher, Gerberei, Munitionswerkstatt) per Antippen anhalten und wieder starten. Die Einstellung
+  wird mitgespeichert.
+* **Erz-Gleichgewicht:** Eine Erzader trägt 8 Erz und wächst nach 50 s nach, Bergleute der Erzmine
+  bringen 4 Erz pro Gang, nördlich der Erzmine liegt eine zweite Ader, und die Erzmine hat eine dritte
+  Stufe mit 5 Bergleuten. Rund 32 Erz pro Minute auf Stufe 2 und 51 auf Stufe 3 (vorher 12).
+* **Holz-Gleichgewicht:** Holz wird weit mehr gebraucht als Kohle (fast jedes Gebäude, Bretter, Ofen,
+  Zaunreparatur). Deshalb trägt ein Baum 8 Holz, Holzfäller bringen 6 Holz pro Gang, und beide
+  Holzfällerhütten haben ein eigenes Wäldchen direkt nebenan. Ein Holzfäller schafft so rund 26 Holz pro
+  Minute, ein Bergmann 12 Kohle. Der Rucksack fasst von Anfang an 12 statt 10 Teile.
+* **Endlos skalieren:** Der Ofen hat keine Höchststufe. Ab Stufe 5 bringt jede weitere Stufe mehr Wärme,
+  einen neuen Ring Welt (Radius +42 m, mit Bäumen, Kohle, Stein, Erz und neuen Erfrorenen), +2 Betten und
+  +3 % Arbeitstempo. Die Kosten steigen mit jeder Stufe und verlangen nach und nach Stein, Eisen, Werkzeug
+  und Pelzmäntel. Die Rudel wachsen mit.
+* **Ziel:** Kapitel 1 endet nach sieben Nächten, Kapitel 2 nach vierzehn Nächten mit dem Eisbärenkönig.
+  Danach geht es endlos weiter: Die letzte Aufgabe ist immer die nächste Ofenstufe.
+
+## Grafik: Kenney-Paket
+
+Standard ist die gezeichnete Grafik. Gebäude und Natur können wahlweise das *RTS Pack: Medieval* von Kenney (CC0, kenney.nl), nutzen, abgelegt in
+`assets/kenney/` (mit Lizenzdatei). Dächer, Bäume und Felsen bekommen beim Laden automatisch eine
+Schneekappe, Kohlefelsen werden dunkel eingefärbt. Ofen, Zäune, Futterstelle, Weltwunder und Figuren bleiben
+gezeichnet. Im Pausenmenü schaltet „Grafik: Kenney / Gezeichnet“ um; fehlen die Bilddateien, nutzt das
+Spiel automatisch die gezeichnete Grafik.
+
+## Bauen: freie Bauplätze, Baumenü, Epochen
+
+* **Freie Bauplätze:** Jede Ofenstufe schaltet Bauplätze frei (16 im Lager ab Stufe 2, weitere 18 vor dem
+  Zaun ab Stufe 5, je zwei pro Stufe). Stellt man sich auf einen freien Platz, wählt man, was entsteht:
+  Zelt, Holzfällerhütte, Kohlemine, Jagdhütte, Steinbruch, Erzmine, Sägewerk, Räucherei, Schmelzhütte,
+  Werkzeugmacher, Gerberei, Munitionswerkstatt, Wachturm, ab dem Dampfzeitalter Stahlwerk, ab dem
+  Zeitalter des Stroms Maschinenfabrik. So balanciert man die Ketten selbst.
+* **Abreißen und Umbauen:** Neben einem Gebäude auf einem Bauplatz erscheint 🔨. Abreißen gibt die Hälfte
+  der Baukosten zurück (bereits Angezahltes ganz), direktes Umbauen geht im selben Fenster.
+* **Baumenü (Taste B, Reiter „Bauen“):** alle Gebäude nach Ketten gruppiert mit Stufe, Aufgabe, nächsten
+  Kosten oder Voraussetzung; 📍 zeigt mit einem blauen Pfeil den Weg zum Bauplatz.
+* **Lagerziele:** Betriebe arbeiten nur, bis ihr Lagerziel erreicht ist (Werkzeug 40, Munition 250 mit
+  Schusswaffe sonst 40, Pelzmäntel = Bewohner + 10, Vorräte = 40 + 2 je Bewohner + LKW-Ladung, Bretter
+  400, Eisen 600, Stahl 400, Maschinenteile 200). Im Lagerfenster schaltet ein Tipp je Betrieb um:
+  bis Lagerziel → ohne Grenze → angehalten.
+* **Bilanz:** Das Lagerfenster zeigt für jeden Rohstoff, was in der letzten Minute hinein- und hinausging.
+* **Abgestimmte Ketten (gemessen):** Werkzeugmacher und Munitionswerkstatt arbeiten langsamer
+  (vorher 50 Werkzeug bzw. 300 Patronen pro Minute auf Kosten von Eisen und Kohle); der Steinbruch bringt
+  5 statt 3 Stein pro Gang.
+* **Epochen (Reiter „Epochen“), wie in *Anno*:**
+  * *Dampfzeitalter* (Ofen 6, 15 Bewohner, 60 Eisen hergestellt, Wachhaus oder 2 Türme; 250 Bretter,
+    200 Stein, 100 Eisen, 20 Werkzeug, 1500 Münzen): Backstein, Blechdächer, Schornsteine, Dampfkessel am
+    Ofen; Stahlwerk; jedes Wohn-, Produktions- und Verteidigungsgebäude +1 Stufe (mehr Arbeitsplätze,
+    schneller); +10 % Arbeit, +8 % Wärme; ab Ofen 7 kostet der Ofen auch Stahl.
+  * *Zeitalter des Stroms* (Ofen 9, 28 Bewohner, 100 Stahl, 3 Gebäude auf Dampf-Stufe; 400 Bretter,
+    150 Stahl, 60 Werkzeug, 5000 Münzen): Beton, Flachdächer mit Solarfeld, Straßenlaternen, Generatorspulen;
+    Maschinenfabrik; nochmals +1 Stufe; +25 % Arbeit, +16 % Wärme; ab Ofen 10 auch Maschinenteile.
+
+## Spielarten
+
+* **Geschichte:** Drei Kapitel mit kurzen Erzähltexten. Kapitel 1 (7 Nächte) das erste Feuer,
+  Kapitel 2 (bis Nacht 14) die große Kälte mit dem Eisbärenkönig. Ab Nacht 5 tauchen die Frostklingen auf.
+  Kapitel 3: Wachhaus bauen, drei Lager der Frostklingen zerstören und Häuptling Rauhreif besiegen
+  (Epilog, +40 Glutsplitter). Danach geht es endlos weiter. In Ruinen finden sich sechs Tagebuchseiten.
+* **Freies Spiel:** Endlos von Anfang an, alle Gebäude über ihre Voraussetzungen erreichbar. Einstellbar:
+  Plünderer (aus, selten, normal, häufig) und Startvorräte (normal, reichlich).
+* **Für beide:** Schwierigkeit (Entspannt, Normal, Hart, Eiszeit: Stärke der Gegner und Kälte) und
+  1 oder 2 Spieler. Die Glutsplitter fürs Erbe werden mit einem Faktor verrechnet (z. B. Entspannt × 0,6,
+  Eiszeit × 1,9; Plünderer aus und reichliche Vorräte senken ihn), wie die Punktefaktoren in
+  *They Are Billions*.
+
+## Die Frostklingen (feindlicher Stamm)
+
+* **Lager:** Drei Lager weit draußen (rote Kreuze auf der Minikarte), eines davon das des Häuptlings. Jeder
+  neue Weltring ab Ofenstufe 6 bringt ein weiteres, stärkeres Lager. Nähert man sich, erscheinen Wachen.
+  Zerstört man das Totem, gibt es reiche Beute (Münzen, Eisen, Werkzeug, Pelzmäntel, Munition, Bretter,
+  1 Fertigkeitspunkt). Danach schwört der Stamm Rache und greift bald mit größerer Truppe an (wie die Portale in
+  *Kingdom Two Crowns*).
+* **Überfälle:** Ab Nacht 5 (Geschichte) bzw. 3 (frei) und ab Ofenstufe 3 kommen tagsüber Plünderer aus der
+  Richtung ihres nächsten Lagers. Ihre Zahl wächst mit dem Wohlstand der Siedlung (wie bei *RimWorld*).
+  Sie greifen Zaun und Leute an, die im Weg stehen, und wollen ans Lager: Wer es bis zum Ofen schafft, stiehlt
+  den größten Vorrat und flieht. Wer ihn erwischt, bekommt die Beute zurück.
+* **Wachhaus und Wachen:** Ab Ofenstufe 3. Bis zu 6 Bewohner werden Wachen (zählen als Arbeitsplätze),
+  verteidigen das Lager gegen Plünderer, Wölfe und Bären und nehmen nur halben Schaden.
+  Mit 🛡 oder Taste G folgen sie dem Helden, z. B. zum Angriff auf ein Lager.
+
+## Ereignisse am Tag
+
+Alle drei bis vier Minuten passiert tagsüber etwas, ähnlich dem Erzähler in *RimWorld*:
+* **Wandernder Händler** südlich vom Ofen, etwa 2 Minuten lang, mit drei Tauschangeboten (z. B. Münzen gegen
+  Eisen, Felle gegen Pelzmäntel, 250 Münzen gegen einen Fertigkeitspunkt). Die Preise wachsen mit der Ofenstufe.
+* **Polarlicht:** 90 Sekunden lang arbeiten alle 30 % schneller.
+* **Kältewelle:** Die nächste Nacht wird bitterkalt (40 % mehr Wärmeverlust).
+* **Flüchtlinge:** Drei Erfrorene liegen zusammen im Eis.
+* **Versorgungsabwurf:** eine Kiste mit Fallschirm (gelb auf der Karte), wie eine Ruine durchsuchbar.
+* **Rudel am Tag:** Wölfe streifen auch tagsüber umher.
+
+## Vergleich mit ähnlichen Spielen: was ein Spiel lange trägt
+
+| Spiel | Was es langlebig macht | Umgesetzt in Letzte Glut |
+|---|---|---|
+| *Factorio* | Endlose Forschung, Weltgenerator, Gegner, die mit dem Fortschritt mitwachsen | endloser Ofen, Meisterschaften, Freies Spiel mit Einstellungen, Überfälle wachsen mit dem Wohlstand |
+| *Terraria* | Bosse als Meilensteine, Ereignisse und Invasionen, Spielwelt verändert sich | Eisbär, Eisbärenkönig, Häuptling Rauhreif, Lager zerstören, Überfälle, Ereignisse |
+| *Frostpunk* | Geschichte mit Szenarien und Endlosmodus mit Voreinstellungen | Moduswahl Geschichte oder Freies Spiel, Schwierigkeitsgrade |
+| *RimWorld* | Erzähler, der Ereignisse und Überfälle passend zum Wohlstand schickt | Ereignisse am Tag, Überfallgröße nach Wohlstand, Händler |
+| *Kingdom Two Crowns* | Feindliche Quellen zerstören, danach ein großer Rachezug | Totems der Frostklingen, Rache-Angriff |
+| *Don't Starve* | Abenteuer- und Sandkastenmodus, Weltoptionen | Geschichte und Freies Spiel, Startvorräte, Plünderer-Häufigkeit |
+| *Northgard* | Winter frisst Vorräte, Überfälle auf Gebiete | Frühstück, Kältewellen, Plünderer stehlen Vorräte |
+| *Whiteout Survival* | Bärenjagd, Verteidigungs-Ereignisse, Allianz | Eisbären, Plünderer-Überfälle, Zwei-Spieler-Modus |
+
+Noch offen für später: Jahreszeiten mit eigenen Bossen (*Don't Starve*), Erkundungsexpeditionen von Bewohnern
+(Idle-Survival-Spiele), Online-Zusammenspiel.
+
+## Zu zweit spielen und teilen
+
+* **Zu zweit an einem Gerät:** „Zu zweit spielen“ im Startmenü, oder im Pausenmenü „Spieler 2 beitreten“
+  (geht auch mitten im Spiel, auch wieder verlassen). Beide sammeln, kämpfen, retten, fischen und bauen mit
+  denselben Regeln, Lager, Fertigkeiten und Heldenstufe sind gemeinsam. Die Kamera folgt beiden und zoomt
+  heraus, wenn sie auseinanderlaufen. Weiter als ein Bildschirm voneinander weg geht es nicht.
+  Wölfe greifen den nächsten Spieler an, wer fällt, erwacht nach kurzer Zeit am Ofen.
+  Der Spielstand merkt sich, dass zu zweit gespielt wird.
+* **Ergebnis teilen:** Auf dem Sieg- und dem Endbildschirm (und im Pausenmenü als Zwischenstand) gibt es
+  „Ergebnis teilen“. Das kopiert einen Text wie „Ich habe 14 Nächte überlebt, Ofen Stufe 9, … 52 Min.
+  gespielt. Schaffst du mehr?“ mit Link in die Zwischenablage, auf dem Handy auch über das Teilen-Menü.
+  Der Link trägt das Ergebnis hinter dem `#` (z. B. `#lg1-n14-o9-f950-…`). Wer ihn öffnet, sieht
+  im Startmenü die Herausforderung.
+* **Spielstand als Code:** Im Pausenmenü erzeugt „Spielstand-Code“ einen kurzen Text (komprimiert,
+  etwa 1–3 KB). Im Startmenü lädt „Spielstand-Code laden“ ihn wieder ein. So kann jemand anderes genau
+  diesen Stand weiterspielen, oder man selbst wechselt vom PC aufs Handy. Offline-Ertrag gibt es dabei nicht.
+* **Link-Adresse:** Läuft das Spiel öffentlich über https (z. B. GitHub Pages), zeigt der Link auf
+  diese Adresse, sonst auf die Claude-Artefakt-Seite. Damit andere den Link öffnen können, muss die
+  Seite für sie freigegeben sein.
+* **Noch nicht enthalten:** Online-Zusammenspiel über zwei Geräte. Dafür bräuchte es einen Server,
+  der die Spielwelt zwischen beiden abgleicht.
+
+## Woher die Ideen stammen (Recherche)
+
+Die Originalseiten selbst ließen sich aus der Arbeitsumgebung nicht abrufen. Die Recherche stützt sich
+deshalb auf Suchergebnisse aus Spielanleitungen, Werbeanalysen und Spielerberichten:
+
+* **Kernschleife des Vorbilds:** Der Ofen regelt die Temperatur der Stadt. Wird es zu kalt, werden
+  Überlebende krank und arbeiten nicht mehr. Kohle hält ihn am Laufen. Wichtige frühe Gebäude sind
+  Kochhaus, Kohlemine, Holzfällerei und Sanitätszelt. Überlebende bekommen Berufe (Jäger, Koch, Holzfäller).
+* **Die Werbung:** Sie zeigt fast nie das eigentliche Aufbauspiel, sondern kleine Dramen: frierende Kinder,
+  ein verlöschender Ofen, Überlebende am Abgrund, Eisbären, die Menschen jagen, Waffen schmieden gegen einen
+  riesigen Eisbären, Fleisch für Upgrades. Dazu kommen Rätsel-Werbespiele und „Ziehen zum Aufrüsten“
+  mit Zeitraffer-Fortschrittsbalken. Die beliebteste Werbung (Schneeräumen und dabei Überlebende retten,
+  die den Räumradius vergrößern) gibt es im Vorbild nur als monatliches Event-Minispiel („Snowbusters“).
+* **Umsetzung hier:** Das Spiel verbindet bewusst beides. Es nimmt die *greifbare Action aus der Werbung*
+  (selbst laufen, sammeln, Stapel auf dem Rücken, Erfrorene aus dem Eis holen, Eisbär besiegen,
+  Fleisch als Upgrade-Rohstoff, sich ausbreitender Wärmekreis statt Schneepflug) und den
+  *Kern des echten Spiels* (Ofen und Brennstoff, Temperatur, Arbeiter mit Berufen, Nächte überstehen).
+
+## Ideen aus gut bewerteten Incremental Games
+
+Spiele wie Cookie Clicker, Melvor Idle, Kittens Game und A Dark Room teilen ein paar Grundmuster.
+Übernommen wurden die, die zu einem kurzen Überlebensspiel passen:
+
+| Muster | Umsetzung hier |
+|---|---|
+| Prestige mit dauerhaftem Bonus (Cookie Clicker) | Erbe mit Glutsplittern |
+| Offline-Ertrag als Grund zurückzukommen | Fischerei-Kette verdient mit halber Rate weiter |
+| Meilensteine dosieren neue Inhalte und geben Boni | 12 Meilensteine mit Boni |
+| Automatisierung statt Dauerklicken, erste nach wenigen Minuten | Angler → Koch → Ausgeber |
+| Verzweigte Upgrade-Bäume mit Voraussetzungen | Fertigkeiten- und Technologiebaum |
+| Steigendes Tempo durch Skalierung | Zaun- und Helferstufen, wachsende Nachfrage |
+
+## Grafik
+
+Ohne Bilddateien zeichnet das Spiel alles selbst. Dazu gehören:
+* Fußspuren und aufstiebender Schnee, glitzernde Schneekristalle, Windböen, Atemwölkchen in der Kälte
+* Umrisse und Wippen beim Laufen, Bäume im Wind in drei Farbvarianten
+* Leuchten an Feuerstellen, Fackeln an den Lagertoren, Mündungsfeuer als Lichtquelle
+* Sonnenschimmer am Tag, Morgen- und Abendrot, Polarlicht, Vignette
+* Zoom mit Mausrad oder Tasten
+
+Für einen echten Qualitätssprung bräuchte es:
+1. **Gezeichnete Grafiken** in einheitlichem Stil (Figuren mit Lauf- und Angriffsbildern, Gebäude,
+   Bodenkacheln), z. B. von einer Zeichnerin oder einem Zeichner oder als lizenzfreies Paket
+2. **WebGL-Darstellung** (etwa PixiJS) für echte Licht-Shader, Hitzeflimmern, verformbaren Schnee
+   und deutlich mehr Partikel
+3. **Musik und aufgenommene Geräusche**
+
+## Technik
+
+* Eine HTML-Datei, reines JavaScript mit Canvas 2D, keine Bibliotheken, keine Bilddateien.
+  Alle Grafiken werden im Code gezeichnet, alle Töne mit der Web-Audio-Schnittstelle erzeugt.
+* `tests/bot-durchlauf.js`: Ein Bot spielt ohne Cheats bis zum Ende und protokolliert den Verlauf.
+  Er dient als Balance-Check. Aufruf mit `node tests/bot-durchlauf.js`, dafür wird Playwright mit Chromium gebraucht.
+  Er nutzt Futterstelle, Automatisierung, Fertigkeiten, Forschung, Lagerzaun und die Ketten aus Kapitel 2 und läuft
+  durch die Tore. Aktueller Stand: In drei von drei Läufen erreicht er Nacht 14 nach etwa 26 Minuten Spielzeit,
+  füttert rund 1.000 Hungrige und stirbt 7 bis 26 Mal. Ein Mensch, der Nächte am Zaun verteidigt, stirbt seltener.
+
+## Prototyp – offene Ideen
+
+* Musik, gezeichnete Grafiken (siehe oben)
+* Kochhaus und Sanitätszelt als eigene Gebäude, weitere Heldenfiguren
+* Werbe-artige Bonus-Minispiele zwischen den Tagen (z. B. Rettungs-Rätsel)
+* Balance-Feinschliff anhand echter Spieltests
