@@ -228,6 +228,7 @@
     body.safepad #btns,body.safepad #mini,body.safepad #zoomBtns{right:max(56px,env(safe-area-inset-right))}
   }
 #stText{white-space:pre-line}
+  .wsel{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;font-weight:800}.wsel .node{width:auto;min-width:130px;margin:0;padding:8px 14px;text-align:center;box-shadow:none;border-color:rgba(255,255,255,.2)}.wsel .node::before{display:none}.wsel .node b{padding:0}.wsel .node.on{background:#ffb347;border-color:#ffb347;color:#3a2410}.wsel .node.off{opacity:.45;cursor:default}.wsel>small{opacity:.6;font-weight:600;width:100%;text-align:center}
 </style>
 </head>
 <body>
@@ -336,7 +337,7 @@
   <h2>Pause</h2><p>Das Eis wartet.</p>
   <button class="go" id="bResume">WEITER</button><button class="go alt" id="bRestart1">MENÜ</button>
   <div class="startBtns small"><button class="go alt" id="bCoop">SPIELER 2 BEITRETEN</button><button class="go alt" id="bShareP">ZWISCHENSTAND TEILEN</button><button class="go alt" id="bExport">SPIELSTAND-CODE</button><button class="go alt" id="bSkin">GRAFIK: KENNEY</button><button class="go alt" id="bPad">ABSTAND OBEN: AUTO</button><button class="go alt lbOnly" id="bLbPause">IN BESTENLISTE EINTRAGEN</button></div>
-  <div class="ver"><span id="mapNo"></span> · Version 01.12. 21:30 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
+  <div class="ver"><span id="mapNo"></span> · Version 02.12. 09:00 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
 </div></div>
 
 <div class="screen" id="sOver"><div class="card panel">
@@ -492,7 +493,7 @@ function drawIcon(g, type, x, y, s){
   } else if (type === 'coat'){
     g.fillStyle = '#7a4a2a'; g.strokeStyle = '#3a2214'; g.lineWidth = s * .04; g.beginPath(); g.moveTo(-s * .16, -s * .38); g.lineTo(s * .16, -s * .38); g.lineTo(s * .42, -s * .2); g.lineTo(s * .34, s * .02); g.lineTo(s * .24, -s * .06); g.lineTo(s * .26, s * .4); g.lineTo(-s * .26, s * .4); g.lineTo(-s * .24, -s * .06); g.lineTo(-s * .34, s * .02); g.lineTo(-s * .42, -s * .2); g.closePath(); g.fill(); g.stroke();
     g.fillStyle = '#e8dcc8'; g.fillRect(-s * .17, -s * .4, s * .34, s * .1); g.fillRect(-s * .03, -s * .3, s * .06, s * .7);
-  } else if (type === 'axe' || type === 'pick' || type === 'sword'){
+  } else if (type === 'axe' || type === 'pick' || type === 'sword' || type === 'bow'){
     g.rotate(.6); g.scale(s / 34, s / 34); g.translate(0, 12); drawToolShape(g, type, 2);
   } else if (type === 'rod'){
     g.strokeStyle = '#7a5532'; g.lineWidth = s * .07; g.beginPath(); g.moveTo(-s * .36, s * .36); g.lineTo(s * .3, -s * .34); g.stroke();
@@ -521,7 +522,7 @@ function flamePath(g, x, y, w, h, wob){
 }
 function rr(g, x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 const ICON = {};
-for (const t of ['wood', 'coal', 'meat', 'person', 'flame', 'heart', 'thermo', 'fish', 'portion', 'coin', 'plank', 'ration', 'stone', 'ore', 'iron', 'tools', 'fur', 'coat', 'axe', 'pick', 'rod', 'sword', 'gun', 'ammo', 'steel', 'parts']){
+for (const t of ['wood', 'coal', 'meat', 'person', 'flame', 'heart', 'thermo', 'fish', 'portion', 'coin', 'plank', 'ration', 'stone', 'ore', 'iron', 'tools', 'fur', 'coat', 'axe', 'pick', 'rod', 'sword', 'bow', 'gun', 'ammo', 'steel', 'parts']){
   const c = document.createElement('canvas'); c.width = c.height = 64; drawIcon(c.getContext('2d'), t, 32, 32, 60); ICON[t] = c;
 }
 document.querySelectorAll('img[data-icon]').forEach(im => im.src = ICON[im.dataset.icon].toDataURL());
@@ -726,21 +727,30 @@ const inGate = (x, y) => GATE_SEGS.some(g => angDiff(Math.atan2(y, x), g * SEG_A
 const AUTO = { loader: { n: [0, 1, 2, 3], cap: [0, 6, 8, 10] }, angler: { n: [0, 1, 2, 3], t: [0, 3.2, 2.6, 2.0] }, cook: { n: [0, 1, 1, 2], t: [0, 1.1, .75, .55] }, server: { n: [0, 1, 2, 3], cap: [0, 4, 6, 8] } };
 
 // Fertigkeitenbaum des Helden (Punkte aus Erfahrungsstufen)
+// Fertigkeitsbaum in vier Rängen: Ein Rang öffnet sich erst mit genug Punkten im Zweig und passender Heldenstufe.
+// Rang 4 kostet 2 Punkte je Stufe.
+const TIER_PTS = [0, 0, 2, 5, 9], TIER_LVL = [0, 1, 3, 6, 10];
 const SKILLS = [
-  { id: 'k1', br: 0, name: 'Scharfe Axt', max: 3, d: '+20 % Schaden je Stufe' },
-  { id: 'k3', br: 0, name: 'Schneller Schlag', max: 3, d: '12 % schnellere Angriffe je Stufe', req: ['k1', 1] },
-  { id: 'k2', br: 0, name: 'Wirbelhieb', max: 1, d: 'Jeder Hieb trifft alle Gegner im Umkreis', req: ['k1', 2] },
-  { id: 'k4', br: 0, name: 'Eisbärjäger', max: 1, d: '+50 % Schaden gegen Eisbären, mehr Beute', req: ['k2', 1] },
-  { id: 'a1', br: 1, name: 'Dicker Pelz', max: 3, d: '15 % weniger Wärmeverlust je Stufe' },
-  { id: 'a2', br: 1, name: 'Zäh', max: 3, d: '+25 maximale Lebenspunkte je Stufe' },
-  { id: 'a3', br: 1, name: 'Innere Glut', max: 2, d: '+50 % Wärme- und Heilrate je Stufe', req: ['a1', 1] },
-  { id: 'a4', br: 1, name: 'Unbeugsam', max: 1, d: 'Nach dem Fallen sofort zurück, voll geheilt, Rucksack bleibt', req: ['a2', 2] },
-  { id: 'g1', br: 2, name: 'Flinke Füße', max: 3, d: '+8 % Lauftempo je Stufe' },
-  { id: 'g2', br: 2, name: 'Großer Rucksack', max: 3, d: '+3 Tragplätze je Stufe' },
-  { id: 'g3', br: 2, name: 'Geübte Hände', max: 3, d: '+20 % Sammel- und Angeltempo je Stufe', req: ['g1', 1] },
-  { id: 'g4', br: 2, name: 'Magnet', max: 1, d: 'Doppelte Aufsammel-Reichweite, schnelleres Abladen', req: ['g2', 2] },
-  { id: 'g5', br: 2, name: 'Ofen-Magnet', max: 5, d: 'St. 1: Beute toter Tiere fliegt sofort ins Lager · St. 2: voller Rucksack leert sich selbst · St. 3: Rucksack leert sich laufend. Fische fliegen zur Schneidebank, Portionen zur Ausgabe · St. 4: auch Holzfäller, Steinbrecher, Bergleute der Erzmine und Helfer schicken ihre Ladung sofort ins Lager · St. 5: auch die Jäger', req: ['g2', 1] },
+  { id: 'k1', br: 0, t: 1, name: 'Scharfe Klinge', max: 3, d: '+15 % Nahkampfschaden je Stufe' },
+  { id: 'k6', br: 0, t: 1, name: 'Ruhige Hand', max: 3, d: '+15 % Bogenschaden je Stufe' },
+  { id: 'k3', br: 0, t: 2, name: 'Schneller Schlag', max: 3, d: '10 % schnellere Hiebe und Schüsse je Stufe', req: ['k1', 1] },
+  { id: 'k2', br: 0, t: 3, name: 'Wirbelhieb', max: 1, d: 'Jeder Hieb trifft alle Gegner im Umkreis', req: ['k3', 1] },
+  { id: 'k5', br: 0, t: 3, name: 'Adlerauge', max: 2, d: '+15 % Bogenreichweite, Pfeile durchbohren ein weiteres Ziel je Stufe', req: ['k6', 2] },
+  { id: 'k4', br: 0, t: 4, name: 'Eisbärjäger', max: 1, c: 2, d: '+50 % Schaden gegen Eisbären, mehr Beute', req: ['k3', 2] },
+  { id: 'a1', br: 1, t: 1, name: 'Dicker Pelz', max: 3, d: '15 % weniger Wärmeverlust je Stufe' },
+  { id: 'a2', br: 1, t: 1, name: 'Zäh', max: 3, d: '+25 maximale Lebenspunkte je Stufe' },
+  { id: 'a3', br: 1, t: 2, name: 'Innere Glut', max: 2, d: '+50 % Wärme- und Heilrate je Stufe', req: ['a1', 1] },
+  { id: 'a5', br: 1, t: 3, name: 'Abgehärtet', max: 2, d: '10 % weniger Schaden von Tieren und Frostklingen je Stufe', req: ['a2', 2] },
+  { id: 'a4', br: 1, t: 4, name: 'Unbeugsam', max: 1, c: 2, d: 'Nach dem Fallen sofort zurück, voll geheilt, Rucksack bleibt', req: ['a5', 1] },
+  { id: 'g1', br: 2, t: 1, name: 'Flinke Füße', max: 3, d: '+7 % Lauftempo je Stufe' },
+  { id: 'g2', br: 2, t: 1, name: 'Großer Rucksack', max: 3, d: '+3 Tragplätze je Stufe' },
+  { id: 'g3', br: 2, t: 2, name: 'Geübte Hände', max: 3, d: '+15 % Sammel- und Angeltempo je Stufe', req: ['g1', 1] },
+  { id: 'g4', br: 2, t: 3, name: 'Magnet', max: 1, d: 'Doppelte Aufsammel-Reichweite, schnelleres Abladen am Lager', req: ['g2', 2] },
+  { id: 'g5', br: 2, t: 4, name: 'Ofen-Magnet', max: 3, c: 2, d: 'St. 1: Beute toter Tiere fliegt ins Lager · St. 2: ein voller Rucksack leert sich von selbst, höchstens einmal pro Minute · St. 3: Holzfäller, Bergleute und Helfer schicken ihre Ladung direkt ins Lager', req: ['g4', 1] },
 ];
+const skCost = k => k.c || 1;
+const branchPts = br => SKILLS.reduce((n, k) => n + (k.br === br ? SK(k.id) : 0), 0);
+const tierOk = k => branchPts(k.br) >= TIER_PTS[k.t] && G.hero.level >= TIER_LVL[k.t];
 const SKILL_BR = ['Kraft', 'Ausdauer', 'Geschick'];
 // Meisterschaften: ohne Obergrenze, damit Fertigkeitspunkte im Endlosspiel weiter wirken
 const MASTERY = [
@@ -752,7 +762,7 @@ const MASTERY = [
   { id: 'm6', name: 'Hüter der Glut', d: '3 % weniger Brennstoffverbrauch je Punkt (bis −65 %)', fx: L => `−${Math.round((1 - Math.max(.35, .97 ** L)) * 100)} % Brennstoff` },
 ];
 const normalSkillPts = () => SKILLS.reduce((n, k) => n + SK(k.id), 0);
-const masteryOpen = () => normalSkillPts() >= 15 || G.hero.level >= 15;
+const masteryOpen = () => normalSkillPts() >= 22 || G.hero.level >= 20;
 // Technologiebaum (im Forschungszentrum, kostet Münzen und Rohstoffe)
 const TECHS = [
   { id: 'w1', br: 0, name: 'Effiziente Öfen', max: 3, d: '−10 % Brennstoffverbrauch je Stufe', c: L => ({ coins: 15 * L, coal: 10 * L }) },
@@ -762,7 +772,7 @@ const TECHS = [
   { id: 'f1', br: 1, name: 'Feinere Netze', max: 3, d: '+25 % Angeltempo je Stufe', c: L => ({ coins: 15 * L, wood: 15 * L }) },
   { id: 'f2', br: 1, name: 'Scharfe Messer', max: 2, d: '+1 Portion pro Fisch je Stufe', c: L => ({ coins: 40 * L, coal: 10 * L }), req: ['f1', 1] },
   { id: 'f4', br: 1, name: 'Geduldige Menge', max: 2, d: 'Die Hungrigen warten 40 % länger je Stufe', c: L => ({ coins: 25 * L, meat: 5 * L }), req: ['f1', 1] },
-  { id: 'f3', br: 1, name: 'Gewürze', max: 3, d: '+1 Münze pro Mahlzeit je Stufe', c: L => ({ coins: 50 * L, meat: 5 * L }), req: ['f2', 1] },
+  { id: 'f3', br: 1, name: 'Gewürze', max: 3, d: '+0,6 Münzen pro Mahlzeit je Stufe', c: L => ({ coins: 50 * L, meat: 5 * L }), req: ['f2', 1] },
   { id: 'f5', br: 1, name: 'Ruf der Siedlung', max: 1, d: 'Jeder 5. statt jeder 8. Gefütterte bleibt', c: () => ({ coins: 120 }), req: ['f3', 1] },
   { id: 'd1', br: 2, name: 'Spitze Pfeile', max: 3, d: '+25 % Turmschaden je Stufe', c: L => ({ coins: 20 * L, wood: 20 * L }) },
   { id: 'd2', br: 2, name: 'Starke Palisaden', max: 2, d: '+50 % Haltbarkeit von Lagerzaun und Futterzaun je Stufe', c: L => ({ coins: 25 * L, wood: 30 * L }) },
@@ -822,18 +832,19 @@ const emGoal = (m, tier) => m.add ? m.base + m.add * tier : m.base * m.mult ** t
 function msBonus(k){ let b = 1; for (const m of MILES) if (m.k === k && G.miles.includes(m.id)) b += m.v; for (const m of ENDLESS_MILES) if (m.bonus === k) b += m.bv * emTier(m); return b; }
 // Alle Modifikatoren an einer Stelle
 const MOD = {
-  dmg: () => (1 + .2 * SK('k1')) * msBonus('dmg') * (1 + .05 * SK('m1')),
-  atkTime: () => .42 * (1 - .12 * SK('k3')),
+  dmg: () => (1 + .15 * SK('k1')) * msBonus('dmg') * (1 + .05 * SK('m1')),
+  bowDmg: () => (1 + .15 * SK('k6')) * msBonus('dmg') * (1 + .05 * SK('m1')),
+  atkTime: () => .42 * (1 - .1 * SK('k3')),
   coldRes: () => DF().cold * (G.evCold && G.isNight ? 1.4 : 1) * .97 ** SK('m2') * (G.stock.coat > 0 ? .85 : 1) * (1 - .15 * SK('a1')) * (1 - .04 * ER('e4')) * (1 - .12 * lvl('forge')),
   regen: () => 1 + .5 * SK('a3'),
-  speed: () => (1 + .08 * SK('g1')) * (1 + .02 * ER('e11')),
-  gather: () => (1 + .03 * ER('e7')) * (1 + .2 * SK('g3')) * msBonus('gather') * (1 + .05 * SK('m3')),
-  fishSpeed: () => (1 + .04 * ER('e12')) * (1 + .05 * SK('m3')) * (1 + .2 * SK('g3')) * (1 + .25 * TC('f1')) * msBonus('fish'),
+  speed: () => (1 + .07 * SK('g1')) * (1 + .02 * ER('e11')),
+  gather: () => (1 + .03 * ER('e7')) * (1 + .15 * SK('g3')) * msBonus('gather') * (1 + .05 * SK('m3')),
+  fishSpeed: () => (1 + .04 * ER('e12')) * (1 + .05 * SK('m3')) * (1 + .15 * SK('g3')) * (1 + .25 * TC('f1')) * msBonus('fish'),
   work: () => [1, 1.1, 1.25][G.epoch || 0] * (G.evWorkT > 0 ? 1.3 : 1) * (1 + .04 * lvl('wonder')) * (1 + .03 * SK('m5')) * (1 + .15 * TC('w2')) * msBonus('work') * (1 + Math.min(20, G.stock.tools) * .01) * (1 + .03 * Math.max(0, lvl('furnace') - 5)),
   fuelUse: () => (1 - .1 * TC('w1')) * Math.max(.35, .97 ** SK('m6')),
   coalVal: () => 4 * (1 + .25 * TC('w4')) * msBonus('fuel'),
   yield: () => 2 + TC('f2'),
-  coinPer: () => (lvl('fence') + 1 + TC('f3')) * (1 + .05 * lvl('wonder')) * (1 + .05 * ER('e3')) * msBonus('coins') * (1 + .04 * SK('m4')),
+  coinPer: () => (1 + .6 * lvl('fence') + .6 * TC('f3')) * (1 + .05 * lvl('wonder')) * (1 + .05 * ER('e3')) * msBonus('coins') * (1 + .04 * SK('m4')),
   patience: () => 1 + .4 * TC('f4'),
   towerDmg: () => 1 + .25 * TC('d1'),
   towerRate: () => 1 - .15 * TC('d3'),
@@ -846,7 +857,7 @@ const MOD = {
 };
 const heroCap = () => 12 + 4 * lvl('forge') + 3 * SK('g2');
 const heroMaxHp = () => Math.round((100 + 25 * SK('a2')) * (1 + .05 * SK('m2')));
-const xpNeed = L => 15 + L * 12;
+const xpNeed = L => Math.round(20 + L * 16 + L * L * 1.2);
 const SLOTS = { lumber: [0, 2, 3, 4, 5], lumber2: [0, 2, 3, 4, 5], mine: [0, 2, 3, 4], hunter: [0, 2, 3], hunter2: [0, 2, 3], forester: [0, 1, 2, 3], barracks: [0, 2, 4, 6], saw: [0, 1, 2], smoke: [0, 2], quarry: [0, 2, 3], oremine: [0, 2, 3, 5], smelter: [0, 2, 3], toolmaker: [0, 1, 2], tannery: [0, 1], armory: [0, 1, 2] };
 // Sammelhütten: Arbeiter holen Rohstoffe von Vorkommen in der Nähe und liefern an der Hütte ab
 const GATHER = { quarry: { node: 'stone', res: 'stone', per: 5, t: 3, say: 'Ich breche Stein!' }, oremine: { node: 'ore', res: 'ore', per: 4, t: 3.5, say: 'Ich hole Erz!' } };
@@ -879,6 +890,10 @@ const GEAR = {
     { n: 'Holzangel' }, { n: 'Rohrangel', forge: 1, c: { wood: 20, coins: 30 } }, { n: 'Eisenangel', forge: 2, c: { iron: 6, plank: 10, coins: 60 } }, { n: 'Meisterangel', forge: 3, c: { tools: 4, iron: 10, coins: 150 } }] },
   melee: { name: 'Nahkampf', icon: 'sword', d: 'Schaden im Nahkampf', items: [
     { n: 'Axt als Waffe' }, { n: 'Kurzschwert', forge: 1, c: { coal: 20, wood: 15, coins: 40 }, dmg: 26 }, { n: 'Langschwert', forge: 2, c: { iron: 15, plank: 5, coins: 80 }, dmg: 38, sweep: 1 }, { n: 'Stahlklinge', forge: 3, c: { iron: 25, tools: 6, coins: 200 }, dmg: 55, sweep: 1 }] },
+  bow: { name: 'Bogen', icon: 'bow', d: 'Alternative zum Schwert: schießt Pfeile auf Gegner in Reichweite (Hauptwaffe umschalten mit Q)', items: [
+    { n: 'kein Bogen' }, { n: 'Jagdbogen', forge: 1, c: { wood: 25, fur: 3, coins: 30 }, dmg: 20, range: 220, rate: .8 },
+    { n: 'Langbogen', forge: 2, c: { plank: 15, fur: 6, coins: 70 }, dmg: 32, range: 270, rate: .75 },
+    { n: 'Kompositbogen', forge: 3, c: { plank: 20, iron: 10, tools: 3, coins: 160 }, dmg: 48, range: 310, rate: .7 }] },
   ranged: { name: 'Fernkampf', icon: 'gun', d: 'Schießt selbstständig auf Wölfe und Bären, auch während du arbeitest', items: [
     { n: 'keine' }, { n: 'Armbrust', forge: 2, c: { plank: 20, iron: 8, coins: 60 }, dmg: 28, range: 250, rate: .9, kind: 'bolt' },
     { n: 'Flinte', forge: 3, armory: 1, c: { iron: 25, tools: 5, coins: 150 }, dmg: 75, range: 300, rate: 1.3, ammo: 1, kind: 'bullet' },
@@ -912,9 +927,14 @@ function gearState(k){
   if (lvl('forge') < it.forge || (it.armory && lvl('armory') < it.armory)) return 'locked';
   return canPay(it.c) ? 'can' : 'need';
 }
+const bowMain = () => G.weapon === 'bow' && G.gear.bow > 0;
+function setWeapon(w){
+  if (w === 'bow' && !G.gear.bow){ toast('Stelle zuerst in der Schmiede einen Bogen her.', 'bad', 2); return; }
+  G.weapon = w; sfx('put'); toast(w === 'bow' ? `🏹 Hauptwaffe: ${gearItem('bow').n}` : '⚔ Hauptwaffe: Schwert', '', 1.6); if ($('sTree').classList.contains('on')) renderPanel();
+}
 function buyGear(k){
   if (gearState(k) !== 'can') return; const it = GEAR[k].items[G.gear[k] + 1];
-  payCost(it.c); G.gear[k]++; sfx('build'); burst(G.hero.x, G.hero.y - 30, '#ffd27a', 20, 160);
+  payCost(it.c); G.gear[k]++; if (k === 'bow' && G.gear.bow === 1) G.weapon = 'bow'; sfx('build'); burst(G.hero.x, G.hero.y - 30, '#ffd27a', 20, 160);
   toast(`Neu: ${it.n}!`, 'big', 2); renderPanel();
 }
 const JOB_OF = { lumber: 'lumber', mine: 'mine', hunter: 'hunter' };
@@ -1003,7 +1023,7 @@ function newGame(seed){
     stock: { wood: 10 * ER('e1'), coal: 8 * ER('e6'), meat: 0, coins: 0, plank: 0, ration: 0, stone: 0, ore: 0, iron: 0, tools: 0, fur: 0, coat: 0, ammo: 0, steel: 0, parts: 0 }, epoch: 0, flowCur: {}, flowHist: [], flowT: 10, convMode: {}, worldR: worldRadius(0), genL: 4, made: {}, fuel: 0, chapter: 1, planksMade: 0, rationsMade: 0, builders: [], marketT: 0, heat: heatOf(0), furnaceOutT: 0, hungry: false,
     seed, hero: newHero(), hero2: null, coopZ: 1, mode: 'story', set: { ...DEF_SET }, camps: [], campsDestroyed: 0, chiefKilled: false, storyDone: false, raidT: 240, raidsSeen: 0, revenge: false, guardFollow: false,
     evT: 200, evWorkT: 0, evCold: false, trader: null, crates: [], loreIdx: 0, flags: {},
-    skills: {}, tech: {}, miles: [], gear: { axe: 0, pick: 0, rod: 0, melee: 0, ranged: 0 }, flashes: [], zoomMul: 1, wall: { hp: new Array(SEGN).fill(0), breachT: 0 }, prints: [], milesT: 0, saveT: 10,
+    skills: {}, tech: {}, miles: [], gear: { axe: 0, pick: 0, rod: 0, melee: 0, ranged: 0, bow: 0 }, weapon: 'sword', flashes: [], zoomMul: 1, wall: { hp: new Array(SEGN).fill(0), breachT: 0 }, prints: [], milesT: 0, saveT: 10,
     fish: { unlocked: false, holes: FZ.holes.map(h => ({ x: h[0], y: h[1], rip: 0 })), tIn: 0, tOut: 0, cutProg: 0, cs: [0, 0, 0], serveTs: [0, 0, 0], dock: 0, truck: null, truckT: 30, trucksDone: 0, hp: 0, broken: false,
       crowd: [], workers: [], spawnT: 2, serveT: 0, fedTotal: 0, fishCaught: 0, portionsMade: 0, heroAtTable: false, heroAtCounter: false, crowdId: 0, shakeT: 0 },
     nodes: [], decor: [], survivors: [], enemies: [], projectiles: [], particles: [], floaters: [], flyers: [], drops: [],
@@ -1847,8 +1867,23 @@ function updateHero(dt){
   // Kampf hat Vorrang
   h.atkT -= dt;
   let foe = null, fd = 62;
-  for (const e of G.enemies){ const d = dist(e.x, e.y, h.x, h.y) - (e.kind === 'bear' ? 18 : 0); if (d < fd){ fd = d; foe = e; } }
-  if (foe){
+  if (bowMain()){
+    // Bogen: Gegner in Reichweite, Beutetiere nur aus der Nähe (sonst stören Herden beim Sammeln)
+    const bw = gearItem('bow'), rng = bw.range * (1 + .15 * SK('k5'));
+    for (const e of G.enemies){ if (e.dead || e.flee && !PREY[e.kind]) continue; const d = dist(e.x, e.y, h.x, h.y); if (d < (PREY[e.kind] ? Math.min(rng, 130) : rng) && d < fd + 1e9 && (!foe || d < fd)){ fd = d; foe = e; } }
+    if (foe){
+      if (h.atkT <= 0){
+        h.atkT = bw.rate * (1 - .1 * SK('k3')); h.swing = .6; h.dir = Math.atan2(foe.y - h.y, foe.x - h.x); h.show = 'bow'; h.showT = .8;
+        h.aim = Math.atan2(foe.y - 10 - (h.y - 22), foe.x - h.x); h.bowT = .35;
+        const bx = h.x + Math.cos(h.aim) * 18, by = h.y - 22 + Math.sin(h.aim) * 18;
+        G.projectiles.push({ x: bx, y: by, tgt: foe, dmg: bw.dmg * MOD.bowDmg() * (foe.kind === 'bear' && SK('k4') ? 1.5 : 1), life: 2, kind: 'arrow', sp: 760, pierce: SK('k5'), hitSet: [] });
+        sfx('arrow');
+      }
+      foe = 'busy';
+    }
+  } else for (const e of G.enemies){ const d = dist(e.x, e.y, h.x, h.y) - (e.kind === 'bear' ? 18 : 0); if (d < fd){ fd = d; foe = e; } }
+  if (foe === 'busy'){ /* Bogenschuss läuft */ }
+  else if (foe){
     if (h.atkT <= 0){
       h.atkT = MOD.atkTime(); h.swing = 1; h.dir = Math.atan2(foe.y - h.y, foe.x - h.x);
       const mi = gearItem('melee'), base = Math.max(GEAR.axe.dmg[G.gear.axe], mi.dmg || 0, hasRelic('sword') ? RELICS.sword.dmg : 0, hasRelic('axe') ? RELICS.axe.dmg : 0) * MOD.dmg(); h.show = G.gear.melee || hasRelic('sword') ? 'sword' : 'axe'; h.showT = .8;
@@ -1888,14 +1923,16 @@ function updateHero(dt){
   }
   // Ofen-Magnet: Lagerwaren aus dem Rucksack fliegen von überall zum Ofen
   const mg = SK('g5');
+  h.magCd = Math.max(0, (h.magCd || 0) - dt);
   if (mg >= 2){
-    if (h.carry.length >= h.cap) h.magDump = true;
+    if (h.carry.length >= h.cap && !h.magDump){ if (h.magCd <= 0){ h.magDump = true; h.magCd = 60; } else if (!h.magWarn){ h.magWarn = true; floater(h.x, h.y - 70, `Ofen-Magnet lädt noch ${Math.ceil(h.magCd)} s`, '#ffd27a', 13); } }
+    if (h.carry.length < h.cap) h.magWarn = false;
     h.magT = (h.magT || 0) - dt;
-    if ((mg >= 3 || h.magDump) && h.magT <= 0){
+    if (h.magDump && h.magT <= 0){
       const fz = lvl('fishzone') > 0, sendable = t => STOCK_T.includes(t) || (fz && (t === 'fish' || t === 'portion'));
       let i = -1; for (let k = h.carry.length - 1; k >= 0; k--) if (sendable(h.carry[k])){ i = k; break; }
       if (i >= 0){
-        h.magT = mg >= 3 ? .22 : .07; const t = h.carry.splice(i, 1)[0]; sfx('put');
+        h.magT = .12; const t = h.carry.splice(i, 1)[0]; sfx('put');
         const fy = h.y - 40 - h.carry.length * 6;
         if (t === 'fish'){ G.fish.tIn++; flyer(t, h.x, fy, FZ.table.x - 40, FZ.table.y - 12, .9); }
         else if (t === 'portion'){ const ci = bestCounter(), cp = FZ.cpos[ci]; G.fish.cs[ci]++; flyer(t, h.x, fy, cp.x, cp.y - 22, .9); }
@@ -1916,6 +1953,7 @@ function updateHero(dt){
 }
 function hurtHero(dmg, silent, who){
   const h = who || G.hero; if (h.dead) return;
+  if (!silent) dmg *= 1 - .1 * SK('a5');
   h.hp -= dmg; if (!silent){ h.hurtT = .25; sfx('hurt'); cam.shake = 6; floater(h.x, h.y - 50, '-' + Math.round(dmg), '#ff7070'); }
   if (h.hp <= 0){
     h.hp = 0; h.dead = true; h.deadT = SK('a4') ? 1.2 : 4;
@@ -2054,9 +2092,9 @@ function helperType(){
   return best;
 }
 const HELP_NODE = { wood: 'tree', coal: 'coal', stone: 'stone', ore: 'ore' };
-// Ofen-Magnet ab Stufe 4: Bewohner schicken ihre Ladung direkt ins Lager und gehen gleich wieder an die Arbeit
+// Ofen-Magnet ab Stufe 3: Bewohner (außer Jägern) schicken ihre Ladung direkt ins Lager und gehen gleich wieder an die Arbeit
 function magnetFly(s){
-  if (!s.carry || SK('g5') < (G.buildings[s.job] && G.buildings[s.job].kind === 'hunter' ? 5 : 4)) return false;
+  if (!s.carry || SK('g5') < 3 || (G.buildings[s.job] && G.buildings[s.job].kind === 'hunter')) return false;
   const t = s.carry.type, pl = PILE[t] || [0, 0], n = Math.min(4, s.carry.n);
   for (let i = 0; i < n; i++) flyer(t, s.x + i * 4, s.y - 40 - i * 6, pl[0], pl[1] - 8, .9 + i * .08);
   G.particles.push({ x: s.x, y: s.y - 40, vx: rnd(-20, 20), vy: -30, life: .5, max: .5, color: '#ffb347', size: 3, grav: 0, soft: true });
@@ -2411,7 +2449,11 @@ function updateProjectiles(dt){
   for (const p of G.projectiles){
     p.life -= dt; const t = p.tgt; if (t.dead){ p.life = 0; continue; }
     const dx = t.x - p.x, dy = (t.y - 10) - p.y, d = Math.hypot(dx, dy); p.a = Math.atan2(dy, dx);
-    if (d < 14){ damageEnemy(t, p.dmg, p.x, p.y); p.life = 0; burst(p.x, p.y, p.kind === 'bullet' ? '#ffe28a' : '#e0d2b0', 6, 120, 0, 2); continue; }
+    if (d < 14){
+      damageEnemy(t, p.dmg, p.x, p.y); p.life = 0; burst(p.x, p.y, p.kind === 'bullet' ? '#ffe28a' : '#e0d2b0', 6, 120, 0, 2);
+      if (p.pierce > 0){ p.hitSet.push(t); let nx = null, nd = 160; for (const e of G.enemies){ if (e.dead || p.hitSet.includes(e) || PREY[e.kind]) continue; const dd = dist(e.x, e.y, p.x, p.y); if (dd < nd){ nd = dd; nx = e; } } if (nx){ p.tgt = nx; p.pierce--; p.life = 1; p.dmg *= .8; } }
+      continue;
+    }
     const sp = p.sp || 620; p.x += dx / d * sp * dt; p.y += dy / d * sp * dt;
   }
   G.projectiles = G.projectiles.filter(p => p.life > 0);
@@ -2558,7 +2600,7 @@ function updateTruck(dt){
       else if (G.stock.ration > keep){ G.stock.ration--; k.have = Math.min(k.need, k.have + 2); F.loadT = .3; flyer('ration', d.x, d.y - 30, k.x, k.y - 40, .4); }
     }
     if (k.have >= k.need || k.t <= 0){
-      const full = k.have >= k.need, coins = Math.round(k.have * MOD.coinPer() * (full ? 1.6 : .8));
+      const full = k.have >= k.need, coins = Math.round(k.have * MOD.coinPer() * (full ? 1.4 : .7));
       G.stock.coins += coins; k.state = 'leave';
       if (full){ F.trucksDone++; gainXp(25); sfx('quest'); toast(`🚚 LKW voll beladen und abgefahren: +${coins} Münzen!`, 'big', 3.2); }
       else toast(k.have ? `Der LKW fährt halb leer ab: nur +${coins} Münzen.` : 'Der LKW fährt leer wieder ab.', 'bad', 3);
@@ -2822,9 +2864,9 @@ function checkMiles(){
 //  Fertigkeiten, Forschung, Erbe
 // =====================================================================
 const reqOk = (r, f) => !r || f(r[0]) >= r[1];
-function skillState(k){ const L = SK(k.id); if (L >= k.max) return 'max'; if (!reqOk(k.req, SK)) return 'locked'; return G.hero.sp > 0 ? 'can' : 'need'; }
+function skillState(k){ const L = SK(k.id); if (L >= k.max) return 'max'; if (!reqOk(k.req, SK) || !tierOk(k)) return 'locked'; return G.hero.sp >= skCost(k) ? 'can' : 'need'; }
 function buyMastery(id){ if (!masteryOpen() || G.hero.sp <= 0 || !MASTERY.some(m => m.id === id)) return; G.skills[id] = SK(id) + 1; G.hero.sp--; sfx('build'); renderPanel(); }
-function buySkill(id){ const k = SKILLS.find(x => x.id === id); if (skillState(k) !== 'can') return; G.skills[id] = SK(id) + 1; G.hero.sp--; sfx('build'); renderPanel(); }
+function buySkill(id){ const k = SKILLS.find(x => x.id === id); if (!k || skillState(k) !== 'can') return; G.skills[id] = SK(id) + 1; G.hero.sp -= skCost(k); sfx('build'); renderPanel(); }
 const techCost = t => t.c(TC(t.id) + 1);
 const haveRes = k => (G.stock[k] || 0) + carried(k);
 const canPay = c => Object.keys(c).every(k => haveRes(k) >= c[k]);
@@ -2861,7 +2903,7 @@ function saveData(){
   return { v: 2, savedAt: Date.now(), t: G.t, clock: G.clock, cycleOn: G.cycleOn, phase: G.phase, isNight: G.isNight, nightNo: G.nightNo, nightsSurvived: G.nightsSurvived, blizzard: G.blizzard,
     stock: G.stock, fuel: G.fuel, heat: G.heat, hungry: G.hungry, questIdx: G.questIdx, rescued: G.rescued, kills: G.kills, coalCollected: G.coalCollected, woodTotal: G.woodTotal,
     seed: G.seed, site: G.site || null, runId: G.runId || '', epoch: G.epoch || 0, convMode: G.convMode || {}, contracts: G.contracts || {}, contractT: G.contractT, mode: G.mode, set: G.set, camps: G.camps.map(c => [c.alive ? 1 : 0, Math.round(c.hp)]), campsDestroyed: G.campsDestroyed, chiefKilled: G.chiefKilled, storyDone: G.storyDone, raidT: Math.round(G.raidT), raidsSeen: G.raidsSeen, revenge: G.revenge, guardFollow: G.guardFollow, evT: Math.round(G.evT), loreIdx: G.loreIdx, flags: G.flags,
-    convOff: G.convOff || {}, ruinsDone: G.ruins.map((r, i) => r.looted ? i : -1).filter(i => i >= 0), ruinsLooted: G.ruinsLooted || 0, relics: G.relics || {}, relicAt: G.relicAt || null, emiles: G.emiles || {}, wonderDone: !!G.wonderDone, gear: G.gear, made: G.made, chapter: G.chapter, planksMade: G.planksMade, rationsMade: G.rationsMade, endless: G.endless, won: G.won, shardsGiven: G.shardsGiven || 0, skills: G.skills, tech: G.tech, miles: G.miles, wallHp: G.wall.hp.map(Math.round),
+    convOff: G.convOff || {}, ruinsDone: G.ruins.map((r, i) => r.looted ? i : -1).filter(i => i >= 0), ruinsLooted: G.ruinsLooted || 0, relics: G.relics || {}, relicAt: G.relicAt || null, emiles: G.emiles || {}, wonderDone: !!G.wonderDone, gear: G.gear, weapon: G.weapon || 'sword', made: G.made, chapter: G.chapter, planksMade: G.planksMade, rationsMade: G.rationsMade, endless: G.endless, won: G.won, shardsGiven: G.shardsGiven || 0, skills: G.skills, tech: G.tech, miles: G.miles, wallHp: G.wall.hp.map(Math.round),
     hero: { x: h.x, y: h.y, hp: h.hp, warmth: h.warmth, carry: h.carry, xp: h.xp, level: h.level, sp: h.sp },
     coop: h2 ? { x: h2.x, y: h2.y, hp: h2.hp, warmth: h2.warmth, carry: h2.carry } : null,
     b: Object.fromEntries(Object.entries(G.buildings).map(([k, b]) => [k, BDEFS[k].plot ? [b.level, b.paid, b.kind] : [b.level, b.paid]])),
@@ -2879,6 +2921,9 @@ function loadGame(){
   for (const k of ['t', 'clock', 'cycleOn', 'phase', 'isNight', 'nightNo', 'nightsSurvived', 'blizzard', 'stock', 'fuel', 'heat', 'hungry', 'questIdx', 'rescued', 'kills', 'coalCollected', 'woodTotal', 'endless', 'won', 'shardsGiven', 'skills', 'tech', 'miles', 'chapter', 'planksMade', 'rationsMade', 'made', 'gear', 'emiles', 'wonderDone', 'convOff', 'mode', 'set', 'campsDestroyed', 'chiefKilled', 'storyDone', 'raidT', 'raidsSeen', 'revenge', 'guardFollow', 'evT', 'loreIdx', 'flags', 'epoch', 'convMode', 'runId', 'contracts', 'contractT']) if (d[k] !== undefined) G[k] = d[k];
   G.stock = Object.assign({ steel: 0, parts: 0, wood: 0, coal: 0, meat: 0, coins: 0, plank: 0, ration: 0, stone: 0, ore: 0, iron: 0, tools: 0, fur: 0, coat: 0, ammo: 0 }, G.stock);
   Object.assign(G.hero, d.hero);
+  // Alte Spielstände: Fertigkeiten über der neuen Höchststufe werden gekappt, die Punkte gibt es zurück
+  for (const k of SKILLS){ const L = SK(k.id); if (L > k.max){ G.hero.sp += (L - k.max) * skCost(k); G.skills[k.id] = k.max; } }
+  G.gear = Object.assign({ axe: 0, pick: 0, rod: 0, melee: 0, ranged: 0, bow: 0 }, G.gear); G.weapon = d.weapon || 'sword';
   if (d.coop) joinP2(d.coop);
   for (const k in d.b) if (G.buildings[k]){ const B = G.buildings[k]; B.level = d.b[k][0]; B.paid = Object.assign({}, d.b[k][1]); if (BDEFS[k].plot) B.kind = d.b[k][2] !== undefined ? d.b[k][2] : (B.level > 0 || Object.keys(B.paid).length ? 'tent' : ''); }
   expandWorld();
@@ -2973,6 +3018,13 @@ function drawPerson(x, y, o){
 }
 function drawToolShape(g, kind, tier){
   const col = ['#9a958c', '#b9c3cf', '#e2e6ec', '#8fd3ff', '#ffb347'][tier] || '#9a958c';
+  if (kind === 'bow'){
+    const wc = ['#8a6238', '#8a6238', '#6a4426', '#4a3a5a'][tier] || '#8a6238';
+    g.strokeStyle = wc; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.arc(-6, -12, 15, -1.2, 1.2); g.stroke();
+    g.strokeStyle = 'rgba(240,235,220,.9)'; g.lineWidth = .9; g.beginPath(); g.moveTo(-6 + Math.cos(-1.2) * 15, -12 + Math.sin(-1.2) * 15); g.lineTo(-6 + Math.cos(1.2) * 15, -12 + Math.sin(1.2) * 15); g.stroke();
+    if (tier >= 3){ g.fillStyle = '#c8a040'; g.fillRect(7, -14, 3, 4); }
+    g.lineCap = 'butt'; return;
+  }
   if (tier === 4){ g.shadowColor = kind === 'sword' ? '#9ff0d0' : '#ffb347'; g.shadowBlur = 10; }
   if (kind === 'sword'){
     g.fillStyle = '#5a3a22'; g.fillRect(-1.5, -2, 3, 7); g.fillStyle = '#c8a040'; g.fillRect(-5, -4, 10, 2.5);
@@ -3012,7 +3064,7 @@ function drawHero(h){
   }
   // Leuchtring unter der Spielfigur
   ctx.strokeStyle = h.p2 ? 'rgba(120,200,255,.6)' : 'rgba(255,200,90,.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(h.x, h.y + 1, 16, 7, 0, 0, TAU); ctx.stroke();
-  const showKind = h.showT > 0 ? h.show : (G.gear.melee || hasRelic('sword') ? 'sword' : 'axe'), showTier = hasRelic(showKind) ? 4 : showKind === 'sword' ? G.gear.melee : G.gear[showKind];
+  const showKind = h.showT > 0 ? h.show : bowMain() ? 'bow' : (G.gear.melee || hasRelic('sword') ? 'sword' : 'axe'), showTier = hasRelic(showKind) ? 4 : showKind === 'sword' ? G.gear.melee : G.gear[showKind];
   drawPerson(h.x, h.y, { coat, scarf, dir: h.dir, walk: h.walk, moving: h.moving, tool: h.rodT > 0 ? 0 : showKind, tier: showTier, swing: h.swing, hurt: h.hurtT > 0, scale: 1.12, cold: h.warmth < 25, shiver: h.warmth < 15 });
   if (h.rodT > 0 && h.rod) drawRod(h.x + 9, h.y - 32, h.rod.x, h.rod.y);
   drawGun(h);
@@ -3748,7 +3800,8 @@ function render(){
   // Pfeile der Türme
   for (const p of G.projectiles){
     ctx.strokeStyle = p.kind === 'bullet' ? '#fff3b0' : '#3a2a1a'; ctx.lineWidth = p.kind === 'bullet' ? 2.5 : 2;
-    const L = p.kind === 'bullet' ? 22 : 14; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - Math.cos(p.a) * L, p.y - Math.sin(p.a) * L); ctx.stroke();
+    const L = p.kind === 'bullet' ? 22 : p.kind === 'arrow' ? 20 : 14; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - Math.cos(p.a) * L, p.y - Math.sin(p.a) * L); ctx.stroke();
+    if (p.kind === 'arrow'){ ctx.fillStyle = '#e8e2d4'; const bx = p.x - Math.cos(p.a) * L, by = p.y - Math.sin(p.a) * L; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx - Math.cos(p.a - .5) * 6, by - Math.sin(p.a - .5) * 6); ctx.lineTo(bx - Math.cos(p.a + .5) * 6, by - Math.sin(p.a + .5) * 6); ctx.closePath(); ctx.fill(); }
   }
   // Partikel
   for (const p of G.particles){ ctx.globalAlpha = clamp(p.life / p.max, 0, 1); ctx.fillStyle = p.color; if (p.soft){ ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (1.6 - p.life / p.max * .6), 0, TAU); ctx.fill(); } else ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size); }
@@ -4160,7 +4213,7 @@ function hud(){
   // Leisten unter der Rohstoffzeile mitwandern lassen, falls sie umbricht
   const tb = $('top').getBoundingClientRect().bottom; $('fuelWrap').style.top = (tb + 6) + 'px';
   const fb = $('fuelWrap').getBoundingClientRect().bottom; $('quest').style.top = (fb + 8) + 'px'; $('warn').style.top = (fb + 8) + 'px'; if (innerWidth > 600){ toastsEl.style.top = (fb + 6) + 'px'; } else toastsEl.style.top = '';
-  $('gearRow').innerHTML = ['axe', 'pick', 'rod', 'melee', 'ranged'].map(k => { const L = G.gear[k]; if (k === 'ranged' && !L) return ''; const rk = k === 'melee' ? 'sword' : k; if (hasRelic(rk)) return `<span title="${RELICS[rk].n}" style="color:#ffb347"><img src="${ICON_URL[RELICS[rk].icon]}" alt="">✨</span>`; return `<span title="${GEAR[k].items[L].n}"><img src="${ICON_URL[GEAR[k].icon]}" alt="">${'I'.repeat(L + 1).replace('IIII', 'IV')}</span>`; }).join('') + (gearItem('ranged').ammo ? `<span><img src="${ICON_URL.ammo}" alt="">${G.stock.ammo}</span>` : '');
+  $('gearRow').innerHTML = ['axe', 'pick', 'rod', 'melee', 'bow', 'ranged'].map(k => { const L = G.gear[k]; if ((k === 'ranged' || k === 'bow') && !L) return ''; if (k === 'melee' && bowMain()) return ''; if (k === 'bow') return `<span title="${GEAR.bow.items[L].n}"><img src="${ICON_URL.bow}" alt="">${'I'.repeat(L)}</span>`; const rk = k === 'melee' ? 'sword' : k; if (hasRelic(rk)) return `<span title="${RELICS[rk].n}" style="color:#ffb347"><img src="${ICON_URL[RELICS[rk].icon]}" alt="">✨</span>`; return `<span title="${GEAR[k].items[L].n}"><img src="${ICON_URL[GEAR[k].icon]}" alt="">${'I'.repeat(L + 1).replace('IIII', 'IV')}</span>`; }).join('') + (gearItem('ranged').ammo ? `<span><img src="${ICON_URL.ammo}" alt="">${G.stock.ammo}</span>` : '');
   $('lvlTxt').textContent = 'St. ' + h.level; $('xpBar').firstElementChild.style.width = h.xp / xpNeed(h.level) * 100 + '%';
   const bd = $('spBadge'); bd.style.display = h.sp > 0 ? 'block' : 'none'; bd.textContent = h.sp;
   $('bTech').style.display = lvl('academy') ? '' : 'none';
@@ -4327,11 +4380,16 @@ function renderPanel(){
     const h = G.hero;
     html = `<p class="thead">Heldenstufe <b>${h.level}</b> · Erfahrung ${Math.floor(h.xp)} / ${xpNeed(h.level)} · freie Punkte: <b>${h.sp}</b><br><small>Erfahrung gibt es für Sammeln, Angeln, Retten, Bauen, Füttern und Kämpfe.</small></p><div class="tgrid">`;
     SKILL_BR.forEach((br, i) => { html += `<div class="tcol"><h3 style="--c:${BR_COL[i]}">${br}</h3>` + SKILLS.filter(k => k.br === i).map(k => {
-      const st = skillState(k), req = k.req && !reqOk(k.req, SK) ? `benötigt ${SKILLS.find(x => x.id === k.req[0]).name} St. ${k.req[1]}` : st === 'can' ? '1 Punkt · antippen zum Lernen' : st === 'need' ? 'kein freier Punkt' : '';
+      const st = skillState(k), need = [];
+      if (k.req && !reqOk(k.req, SK)) need.push(`${SKILLS.find(x => x.id === k.req[0]).name} St. ${k.req[1]}`);
+      if (branchPts(k.br) < TIER_PTS[k.t]) need.push(`${TIER_PTS[k.t]} Punkte in ${br} (jetzt ${branchPts(k.br)})`);
+      if (G.hero.level < TIER_LVL[k.t]) need.push(`Heldenstufe ${TIER_LVL[k.t]}`);
+      const cost = skCost(k) > 1 ? `${skCost(k)} Punkte` : '1 Punkt';
+      const req = `Rang ${k.t} · ` + (st === 'max' ? 'voll gelernt' : need.length ? '🔒 benötigt ' + need.join(', ') : st === 'can' ? `${cost} · antippen zum Lernen` : `${cost} · zu wenig freie Punkte`);
       return nodeHtml('skill', k, SK(k.id), st, req); }).join('') + '</div>'; });
     html += '</div>';
     const open = masteryOpen();
-    html += `<h3 class="mhead">Meisterschaften · ohne Obergrenze</h3><p class="thead"><small>${open ? 'Jeder Punkt wirkt dauerhaft weiter. Ideal fürs Endlosspiel.' : `Freigeschaltet nach 15 gelernten Fertigkeiten (jetzt ${normalSkillPts()}) oder ab Heldenstufe 15.`}</small></p><div class="tgrid mgrid">`
+    html += `<h3 class="mhead">Meisterschaften · ohne Obergrenze</h3><p class="thead"><small>${open ? 'Jeder Punkt wirkt dauerhaft weiter. Ideal fürs Endlosspiel.' : `Freigeschaltet nach 22 Fertigkeitspunkten im Baum (jetzt ${normalSkillPts()}) oder ab Heldenstufe 20.`}</small></p><div class="tgrid mgrid">`
       + MASTERY.map(m => { const L = SK(m.id), st = !open ? 'locked' : G.hero.sp > 0 ? 'can' : 'need';
         return `<button class="node ${st}" data-k="mastery" data-id="${m.id}" style="--c:#c8a0ff"><b>${m.name}</b><span class="lv">${L}</span><small>${m.d}</small><em>${L ? m.fx(L) + ' · ' : ''}${!open ? '🔒 noch gesperrt' : st === 'can' ? '1 Punkt · antippen' : 'kein freier Punkt'}</em></button>`; }).join('') + '</div>';
   } else if (panelTab === 'tech'){
@@ -4342,7 +4400,7 @@ function renderPanel(){
       return nodeHtml('tech', t, TC(t.id), st, req); }).join('') + '</div>'; });
     html += '</div>';
   } else if (panelTab === 'gear'){
-    html = `<p class="thead">Ausrüstung wird in der <b>Schmiede</b> hergestellt (Schmiede Stufe ${lvl('forge')}). Vorrat: ${costHtml({ coins: G.stock.coins, wood: G.stock.wood, coal: G.stock.coal, plank: G.stock.plank, iron: G.stock.iron, tools: G.stock.tools, ammo: G.stock.ammo })}</p><div class="tgrid gear">`;
+    html = `<div class="wsel"><span>Hauptwaffe:</span><button class="node ${bowMain() ? '' : 'on'}" data-k="weapon" data-id="sword"><b>⚔ Schwert</b></button><button class="node ${bowMain() ? 'on' : G.gear.bow ? '' : 'off'}" data-k="weapon" data-id="bow"><b>🏹 Bogen</b>${G.gear.bow ? '' : '<small>erst schmieden</small>'}</button><small>Taste Q wechselt · Schwert: stark aus der Nähe · Bogen: schwächer, aber auf Abstand</small></div>` + `<p class="thead">Ausrüstung wird in der <b>Schmiede</b> hergestellt (Schmiede Stufe ${lvl('forge')}). Vorrat: ${costHtml({ coins: G.stock.coins, wood: G.stock.wood, coal: G.stock.coal, plank: G.stock.plank, iron: G.stock.iron, tools: G.stock.tools, ammo: G.stock.ammo })}</p><div class="tgrid gear">`;
     for (const k in GEAR){
       const Gd = GEAR[k], L = G.gear[k];
       html += `<div class="tcol"><h3 style="--c:#ffd27a"><img src="${ICON_URL[Gd.icon]}" alt="" style="width:18px;height:18px;vertical-align:-3px"> ${Gd.name}</h3><p class="gdesc">${Gd.d}</p>` + Gd.items.map((it, i) => {
@@ -4404,7 +4462,7 @@ $('treeBody').addEventListener('click', e => {
   if (e.target.id === 'bAscend') ascend();
 });
 $('tabs').onclick = e => { const t = e.target.closest('[data-tab]'); if (t){ panelTab = t.dataset.tab; renderPanel(); } };
-$('treeBody').onclick = e => { const n = e.target.closest('.node'); if (!n) return; ({ skill: buySkill, tech: buyTech, erbe: buyErbe, gear: buyGear, mastery: buyMastery })[n.dataset.k](n.dataset.id); };
+$('treeBody').onclick = e => { const n = e.target.closest('.node'); if (!n) return; ({ skill: buySkill, tech: buyTech, erbe: buyErbe, gear: buyGear, mastery: buyMastery, weapon: setWeapon })[n.dataset.k](n.dataset.id); };
 // =====================================================================
 //  Teilen: Ergebnis als Link, Spielstand als Code
 // =====================================================================
@@ -4644,6 +4702,7 @@ addEventListener('keydown', e => {
   if (!G.started || G.over || $('sShare').classList.contains('on')) return;
   if ($('sTree').classList.contains('on')){ if (['Escape', 'KeyK', 'KeyT', 'KeyM', 'KeyE', 'KeyB'].includes(e.code)) closePanel(); return; }
   if (e.code === 'KeyH' && nearMarket()) openContracts();
+  if (e.code === 'KeyQ' && G.started && G.gear.bow) setWeapon(G.weapon === 'bow' ? 'sword' : 'bow');
   if (e.code === 'KeyB') openPanel('build'); else if (e.code === 'KeyK') openPanel('skills'); else if (e.code === 'KeyT') openPanel('tech'); else if (e.code === 'KeyM') openPanel('miles'); else if (e.code === 'KeyE') openPanel('gear');
 });
 function updateStartScreen(){

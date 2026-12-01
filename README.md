@@ -18,7 +18,7 @@ sein, z. B. per GitHub Pages. Seite dann am Handy öffnen und „Zum Home-Bildsc
 
 | Gerät | Bewegen |
 |---|---|
-| PC | WASD oder Pfeiltasten · `P`/`Esc` = Pause · `G` Wache folgt/bewacht · `E` Ausrüstung · `K` Fertigkeiten · `T` Forschung · `M` Meilensteine · Mausrad oder `+`/`−` = Zoom |
+| PC | WASD oder Pfeiltasten · `P`/`Esc` = Pause · `G` Wache folgt/bewacht · `E` Ausrüstung · `Q` Schwert/Bogen · `K` Fertigkeiten · `T` Forschung · `M` Meilensteine · Mausrad oder `+`/`−` = Zoom |
 | Handy/Tablet | irgendwo auf den Bildschirm tippen und ziehen (virtueller Joystick) |
 | Zu zweit am PC | Spieler 1 (rot) mit WASD, Spieler 2 (blau) mit den Pfeiltasten |
 | Zu zweit am Handy/Tablet | linke Bildschirmhälfte steuert Rot, rechte Hälfte Blau (Zoom dann nur über ＋/−) |
@@ -49,8 +49,10 @@ leuchtenden Bauplatz stellt. Dann wandern die Rohstoffe aus Rucksack und Lager h
   (trägt und füttert). Danach wird skaliert: Jede Kraft bis Stufe 3, dazu der Zaun mit mehr Andrang
   und mehr Münzen pro Mahlzeit.
 * **Fertigkeitenbaum** (Taste K): Erfahrung aus Sammeln, Angeln, Retten, Bauen, Füttern und Kämpfen bringt
-  Heldenstufen und Punkte. Drei Äste: Kraft, Ausdauer und Geschick, jeweils mit Voraussetzungen
-  (z. B. Wirbelhieb, Unbeugsam, Magnet).
+  Heldenstufen und Punkte; jede Stufe braucht deutlich mehr Erfahrung als die vorige. Drei Äste (Kraft, Ausdauer,
+  Geschick) mit je vier Rängen: Rang 2 braucht 2 Punkte im Ast und Heldenstufe 3, Rang 3 braucht 5 Punkte und
+  Stufe 6, Rang 4 braucht 9 Punkte und Stufe 10 und kostet 2 Punkte je Stufe. Dazu kommen Voraussetzungen innerhalb
+  des Astes (z. B. Magnet → Ofen-Magnet, Ruhige Hand → Adlerauge). Meisterschaften ab 22 Punkten oder Stufe 20.
 * **Technologiebaum** (Taste T, ab Forschungszentrum): Siedlung, Fischerei und Verteidigung,
   bezahlt mit Münzen und Rohstoffen.
 * **Meilensteine** (Taste M): dauerhafte Boni für den Durchgang, etwa ab 100 Gefütterten +15 % Münzen.
@@ -101,6 +103,12 @@ leuchtenden Bauplatz stellt. Dann wandern die Rohstoffe aus Rucksack und Lager h
 * **Namensschilder und Produktion:** Unter jedem gebauten Gebäude steht ein Schild mit Name und Stufe (★ = voll
   ausgebaut), dazu die aktuelle Produktion pro Minute (gleitend über die letzte Minute), z. B. „+120 Holz/min“,
   „+24 Portionen/min“ oder „+3 Setzlinge/min“. Steht der Held am Ausbauplatz, zeigt das Ausbau-Schild die Produktion.
+* **Bogen als Alternative zum Schwert:** In der Schmiede gibt es Jagdbogen, Langbogen und Kompositbogen. Im
+  Ausrüstungs-Menü (oder mit Taste Q) wählt man die Hauptwaffe: Das Schwert ist stark aus der Nähe, der Bogen schießt
+  schwächer, aber auf Abstand (Beutetiere nur aus der Nähe). Passende Fertigkeiten: Ruhige Hand (Bogenschaden) und
+  Adlerauge (Reichweite, Pfeile durchbohren weitere Ziele).
+* **Münzen:** Eine Mahlzeit bringt 1 Münze, je Zaunstufe und je Stufe „Gewürze“ +0,6. Voll beladene LKW zahlen das
+  1,4-fache, halb leere das 0,7-fache.
 * **Sagenhafte Schätze:** In drei Ruinen draußen im Eis liegen einzigartige Stücke: die Axt „Frostbiss“ (fällt Bäume
   3,2× so schnell, Schaden 30), die Spitzhacke „Glutherz“ (baut 3,2× so schnell ab, auch Erz) und das Schwert
   „Nordlicht“ (Schaden 80, trifft im Umkreis und stößt Gegner zurück). Je wertvoller der Schatz, desto weiter draußen
@@ -145,11 +153,9 @@ leuchtenden Bauplatz stellt. Dann wandern die Rohstoffe aus Rucksack und Lager h
   durchsucht sie: drei zufällige Funde (Holz, Kohle, Fleisch, Stein, Felle, Münzen, Bretter, Vorräte, später
   Eisen, Erz, Werkzeug, Munition), je weiter draußen, desto mehr, manchmal ein altes Tagebuch mit
   +1 Fertigkeitspunkt. Jede Ruine einmal; mit jedem neuen Weltring kommen neue dazu.
-* **Ofen-Magnet (Fertigkeit, 5 Stufen):** St. 1 Tierbeute fliegt ins Lager · St. 2 voller Rucksack leert
-  sich selbst · St. 3 Rucksack leert sich laufend, Fische und Portionen fliegen zur Futterstelle ·
-  St. 4 Holzfäller, Steinbrecher, Bergleute der Erzmine und Helfer schicken ihre Ladung sofort ins Lager
-  statt zurückzulaufen · St. 5 auch die Jäger. Im Test brachte Stufe 5 gegenüber Stufe 3 rund 70 % mehr
-  Holz und Fleisch.
+* **Ofen-Magnet (Fertigkeit, Rang 4, 3 Stufen, je 2 Punkte, braucht Magnet):** St. 1 Tierbeute fliegt ins Lager ·
+  St. 2 ein voller Rucksack leert sich von selbst, höchstens einmal pro Minute · St. 3 Holzfäller, Bergleute und
+  Helfer schicken ihre Ladung direkt ins Lager (Jäger nicht).
 * **Helfer statt Herumstehen:** Wer keinen freien Platz in einem Betrieb findet, wird automatisch Helfer
   und sammelt den gerade knappsten Rohstoff (Holz, Kohle, später Stein und Erz) und bringt ihn zum Lager
   am Ofen. Wird ein Platz frei oder ein Betrieb ausgebaut, wechseln Helfer dorthin. Arbeiten (auch als
