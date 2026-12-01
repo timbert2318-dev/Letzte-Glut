@@ -100,6 +100,15 @@ leuchtenden Bauplatz stellt. Dann wandern die Rohstoffe aus Rucksack und Lager h
   (ab Handelsposten Stufe 2 auch Stein, Eisen und Werkzeug) und kassieren bei jeder Lieferung Münzen. Größere Mengen
   sind günstiger, Stufe 2 senkt die Preise. Stufe 1 erlaubt 2 Verträge gleichzeitig, Stufe 2 drei. Reichen die Münzen
   nicht, fällt die Lieferung aus. Das Fenster zeigt Kosten und Münzeinnahmen pro Minute.
+* **Zelt-Warnung und Herkunft neuer Bewohner:** Haben mindestens 2 Bewohner kein Zelt, während mindestens
+  2 Arbeitsplätze leer bleiben, kommt alle gut 1 Minute eine Warnung, und die Bewohner-Anzeige oben zeigt „⛺!“.
+  In der Bewohner-Übersicht (Personen-Knopf oben) wählt man, woher neue Leute kommen: **Beides**, **Nur vom Zaun**
+  (Erfrorene bleiben im Eis, außer eine Aufgabe verlangt die Rettung) oder **Nur Gerettete** (Gefütterte ziehen
+  weiter und bringen nur Münzen).
+* **Größere Angriffswellen:** Ab Nacht 8 kommen mehr Wölfe, und zwar in Rudeln von 3 aus einer Richtung. Alle drei
+  Nächte (Nacht 8, 11, 14, …) gibt es einen **Großangriff** mit 30 % mehr Wölfen in Rudeln von 5. Im Endlosspiel
+  kommen in jeder zweiten Nacht Bären. Die Plünderzüge der Frostklingen wachsen mit den Nächten und der Zahl
+  bisheriger Überfälle (bis zu 28 Krieger).
 * **Namensschilder und Produktion:** Unter jedem gebauten Gebäude steht ein Schild mit Name und Stufe (★ = voll
   ausgebaut), dazu die aktuelle Produktion pro Minute (gleitend über die letzte Minute), z. B. „+120 Holz/min“,
   „+24 Portionen/min“ oder „+3 Setzlinge/min“. Steht der Held am Ausbauplatz, zeigt das Ausbau-Schild die Produktion.
