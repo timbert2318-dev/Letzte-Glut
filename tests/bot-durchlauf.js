@@ -16,7 +16,7 @@ const path = require('path');
     const G = LG.G, h = G.hero, F = G.fish, FZ = LG.FZ, out = [];
     let lastQ = -1, lastN = -1, deaths = 0, wasDead = false, tgt = null;
     const lvl = id => G.buildings[id].level;
-    const order = ['furnace', 'tent1', 'lumber', 'mine', 'academy', 'fishzone', 'angler', 'cook', 'server', 'market', 'wall', 'hunter', 'furnace', 'tent2', 'tower1', 'wall', 'forge', 'hunter',
+    const order = ['furnace', 'tent1', 'lumber', 'mine', 'academy', 'fishzone', 'angler', 'cook', 'server', 'market', 'wall', 'hunter', 'forester', 'furnace', 'tent2', 'tower1', 'wall', 'forge', 'hunter',
       'fence', 'angler', 'cook', 'server', 'saw', 'hunter2', 'tent3', 'tower2', 'barracks', 'furnace', 'lumber', 'mine', 'smoke', 'workshop', 'market', 'rail', 'wall', 'tent1', 'tent2', 'tower1', 'forge', 'hunter', 'saw',
       'fence', 'angler', 'cook', 'server', 'furnace', 'tent3', 'workshop', 'market', 'tent1', 'tent2', 'tent3', 'wall', 'furnace', 'forge'];
     const skillPref = ['g2', 'g1', 'a1', 'k1', 'g3', 'a2', 'k3', 'a3', 'g4', 'k2', 'a4', 'k4'];
@@ -40,7 +40,7 @@ const path = require('path');
           const reachable = id => { const c = LG.getCost(id), b = G.buildings[id]; return Object.keys(c).every(k => {
             const have = (G.stock[k] || 0) + (b.paid[k] || 0); if (have >= c[k] || k === 'wood' || k === 'coal') return true;
             if (k === 'meat') return lvl('hunter') > 0 || lvl('smoke') > 0; if (k === 'plank') return lvl('saw') > 0; if (k === 'coins') return lvl('server') > 0; return false; }); };
-          const prio = ['lumber', 'mine', 'fishzone', 'angler', 'cook', 'server', 'market', 'hunter', 'wall', 'academy', 'saw', 'smoke', 'workshop', 'rail'];
+          const prio = ['lumber', 'forester', 'mine', 'fishzone', 'angler', 'cook', 'server', 'market', 'hunter', 'wall', 'academy', 'saw', 'smoke', 'workshop', 'rail'];
           const reserveFor = prio.find(id => lvl(id) === 0 && padOf(id) && reachable(id) && !affordable(id));
           const reserve = reserveFor ? LG.getCost(reserveFor) : {};
           const affordableR = id => { if (!padOf(id)) return false; const c = LG.getCost(id), b = G.buildings[id]; return Object.keys(c).every(k => (G.stock[k] || 0) + h.carry.filter(x => x === k).length + (b.paid[k] || 0) - (id === reserveFor ? 0 : (reserve[k] || 0)) >= c[k]); };

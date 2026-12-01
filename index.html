@@ -327,7 +327,7 @@
   <h2>Pause</h2><p>Das Eis wartet.</p>
   <button class="go" id="bResume">WEITER</button><button class="go alt" id="bRestart1">MENÜ</button>
   <div class="startBtns small"><button class="go alt" id="bCoop">SPIELER 2 BEITRETEN</button><button class="go alt" id="bShareP">ZWISCHENSTAND TEILEN</button><button class="go alt" id="bExport">SPIELSTAND-CODE</button><button class="go alt" id="bSkin">GRAFIK: KENNEY</button><button class="go alt" id="bPad">ABSTAND OBEN: AUTO</button><button class="go alt lbOnly" id="bLbPause">IN BESTENLISTE EINTRAGEN</button></div>
-  <div class="ver"><span id="mapNo"></span> · Version 01.12. 10:00 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
+  <div class="ver"><span id="mapNo"></span> · Version 01.12. 14:00 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
 </div></div>
 
 <div class="screen" id="sOver"><div class="card panel">
@@ -621,6 +621,7 @@ const BDEFS = {
   tent1:   { name: 'Zelt', x: -195, y: 110, r: 34, levels: [{ wood: 10 }, { wood: 30, meat: 5 }, { wood: 30, plank: 15 }, { plank: 30, coal: 20, coins: 40 }], req: () => G.questIdx >= 3 },
   lumber:  { name: 'Holzfällerhütte', x: -305, y: -75, r: 40, levels: [{ wood: 14 }, { wood: 40, coal: 10 }, { wood: 50, plank: 15, coins: 40 }, { wood: 80, plank: 30, coins: 80 }], req: () => lvl('tent1') >= 1 },
   lumber2: { name: 'Holzfällerhütte (Westwald)', x: -585, y: -200, r: 40, levels: [{ wood: 40, coal: 10 }, { wood: 50, coal: 15 }, { wood: 50, plank: 15, coins: 40 }, { wood: 80, plank: 30, coins: 80 }], req: () => kLvl('lumber') >= 2 },
+  forester:{ name: 'Forsthütte', x: -357, y: -177, r: 34, levels: [{ wood: 30 }, { wood: 50, plank: 10 }, { plank: 30, coins: 60 }], req: () => kLvl('lumber') >= 1 },
   mine:    { name: 'Kohlemine', x: 325, y: -70, r: 42, levels: [{ wood: 25 }, { wood: 50, coal: 20 }, { wood: 60, plank: 20, coins: 60 }], req: () => G.coalCollected >= 10 || lvl('furnace') >= 2 },
   tent2:   { name: 'Zelt', x: 195, y: 110, r: 34, levels: [{ wood: 25, meat: 3 }, { wood: 40, meat: 8 }, { wood: 30, plank: 15 }, { plank: 30, coal: 20, coins: 40 }], req: () => lvl('furnace') >= 2 || G.nightsSurvived >= 1 },
   tower1:  { name: 'Wachturm', x: 45, y: -250, r: 26, levels: [{ wood: 35, coal: 10 }, { wood: 60, coal: 30 }, { plank: 30, iron: 15 }], req: () => lvl('furnace') >= 2 },
@@ -837,7 +838,7 @@ const MOD = {
 const heroCap = () => 12 + 4 * lvl('forge') + 3 * SK('g2');
 const heroMaxHp = () => Math.round((100 + 25 * SK('a2')) * (1 + .05 * SK('m2')));
 const xpNeed = L => 15 + L * 12;
-const SLOTS = { lumber: [0, 2, 3, 4, 5], lumber2: [0, 2, 3, 4, 5], mine: [0, 2, 3, 4], hunter: [0, 2, 3], hunter2: [0, 2, 3], barracks: [0, 2, 4, 6], saw: [0, 1, 2], smoke: [0, 2], quarry: [0, 2, 3], oremine: [0, 2, 3, 5], smelter: [0, 2, 3], toolmaker: [0, 1, 2], tannery: [0, 1], armory: [0, 1, 2] };
+const SLOTS = { lumber: [0, 2, 3, 4, 5], lumber2: [0, 2, 3, 4, 5], mine: [0, 2, 3, 4], hunter: [0, 2, 3], hunter2: [0, 2, 3], forester: [0, 1, 2, 3], barracks: [0, 2, 4, 6], saw: [0, 1, 2], smoke: [0, 2], quarry: [0, 2, 3], oremine: [0, 2, 3, 5], smelter: [0, 2, 3], toolmaker: [0, 1, 2], tannery: [0, 1], armory: [0, 1, 2] };
 // Sammelhütten: Arbeiter holen Rohstoffe von Vorkommen in der Nähe und liefern an der Hütte ab
 const GATHER = { quarry: { node: 'stone', res: 'stone', per: 5, t: 3, say: 'Ich breche Stein!' }, oremine: { node: 'ore', res: 'ore', per: 4, t: 3.5, say: 'Ich hole Erz!' } };
 // Verarbeitungsbetriebe: Eingang → Ausgang je Arbeitsgang, Dauer je Stufe
@@ -990,7 +991,7 @@ function spotFree(x, y, pad = 60){
   for (const n of G.nodes) if (Math.abs(n.x - x) < 45 && Math.abs(n.y - y) < 45 && dist(x, y, n.x, n.y) < (n.type === 'tree' ? 42 : 38)) return false;
   return Math.hypot(x, y) < G.worldR - 60;
 }
-const NODE_DEF = { tree: { amount: 8, s: [.85, 1.2] }, coal: { amount: 4, s: [.85, 1.15] }, stone: { amount: 5, s: [.85, 1.2] }, ore: { amount: 8, s: [.85, 1.15] } };
+const NODE_DEF = { tree: { amount: 12, s: [.85, 1.2] }, coal: { amount: 4, s: [.85, 1.15] }, stone: { amount: 5, s: [.85, 1.2] }, ore: { amount: 8, s: [.85, 1.15] } };
 function addNode(type, x, y, pad){ if (!spotFree(x, y, pad)) return false; const d = NODE_DEF[type]; G.nodes.push({ type, x, y, amount: d.amount, max: d.amount, regrow: 0, shake: 0, s: rnd(d.s[0], d.s[1]), claimed: 0 }); return true; }
 // Rohstoffe liegen in Gruppen (Wäldchen, Kohlefelder, Steinfelder, Erzadern) mit freien Wegen dazwischen.
 // G.clusters merkt sich die Gruppen (wird beim Laden gleich neu erzeugt, nicht gespeichert).
@@ -1463,25 +1464,26 @@ function demolish(id, quiet){
 const nearPlot = () => { const h = G.hero; for (const id in G.buildings){ const b = G.buildings[id]; if (!BDEFS[id].plot || !b.kind) continue; if (dist(h.x, h.y, b.x, b.y) < b.r + 55 || dist(h.x, h.y, b.x, b.y + b.r + 46) < 46) return id; } return null; };
 const BUILD_GROUPS = [
   ['Wärme und Wohnen', ['furnace', 'tent1', 'tent2', 'tent3', 'forge', 'academy']],
-  ['Holz und Kohle', ['lumber', 'lumber2', 'mine', 'rail', 'saw', 'workshop']],
+  ['Holz und Kohle', ['lumber', 'lumber2', 'forester', 'mine', 'rail', 'saw', 'workshop']],
   ['Nahrung und Handel', ['hunter', 'hunter2', 'smoke', 'fishzone', 'angler', 'cook', 'server', 'fence', 'outlet', 'depot', 'market']],
   ['Stein und Metall', ['quarry', 'oremine', 'smelter', 'toolmaker', 'tannery', 'armory']],
   ['Verteidigung', ['wall', 'tower1', 'tower2', 'barracks']],
   ['Monument', ['wonder']],
 ];
-const ROLE_TXT = { furnace: 'Wärme, Weltgröße', tent1: '+2 Betten je Stufe', tent2: '+2 Betten je Stufe', tent3: '+2 Betten je Stufe', forge: 'Ausrüstung, Tragplatz', academy: 'Forschung', lumber: 'Holz', lumber2: 'Holz', mine: 'Kohle', rail: 'Kohlemine +60 %', saw: '2 Holz → 1 Brett', workshop: 'repariert Zäune',
+const ROLE_TXT = { furnace: 'Wärme, Weltgröße', tent1: '+2 Betten je Stufe', tent2: '+2 Betten je Stufe', tent3: '+2 Betten je Stufe', forge: 'Ausrüstung, Tragplatz', academy: 'Forschung', lumber: 'Holz', lumber2: 'Holz', forester: 'pflanzt Bäume nach', mine: 'Kohle', rail: 'Kohlemine +60 %', saw: '2 Holz → 1 Brett', workshop: 'repariert Zäune',
   hunter: 'Fleisch, Felle', hunter2: 'Fleisch, Felle (Rotwild)', smoke: '2 Fleisch → 3 Vorräte', fishzone: 'Fisch für die Hungrigen', angler: 'fängt Fische', cook: 'zerlegt Fische', server: 'gibt Essen aus', fence: 'hält die Menge zurück', outlet: 'mehr Ausgaben', depot: 'LKWs beladen', market: 'kauft und verkauft',
   quarry: 'Stein', oremine: 'Erz', smelter: '2 Erz + 1 Kohle → Eisen', toolmaker: 'Eisen + Brett → Werkzeug', tannery: '3 Felle → Pelzmantel', armory: '2 Kohle + Eisen → 6 Munition', wall: 'Zaun ums Lager', tower1: 'schießt', tower2: 'schießt', barracks: 'Wachen', wonder: 'Bonus und Splitter' };
-const FIX_REQ = { tent1: 'nach den ersten Aufgaben', tent2: 'Ofen Stufe 2 oder Nacht 1', tent3: 'Ofen Stufe 3', forge: 'Ofen Stufe 2', academy: 'Ofen Stufe 2 oder Nacht 1', lumber: 'nach dem ersten Zelt', lumber2: 'Holzfällerhütte Stufe 2', mine: '10 Kohle oder Ofen Stufe 2', rail: 'Kohlemine Stufe 2 und Sägewerk', saw: 'Nacht 4 oder Holzfällerhütte Stufe 2', workshop: 'Lagerzaun und Sägewerk',
+const FIX_REQ = { tent1: 'nach den ersten Aufgaben', tent2: 'Ofen Stufe 2 oder Nacht 1', tent3: 'Ofen Stufe 3', forge: 'Ofen Stufe 2', academy: 'Ofen Stufe 2 oder Nacht 1', lumber: 'nach dem ersten Zelt', lumber2: 'Holzfällerhütte Stufe 2', forester: 'nach der ersten Holzfällerhütte', mine: '10 Kohle oder Ofen Stufe 2', rail: 'Kohlemine Stufe 2 und Sägewerk', saw: 'Nacht 4 oder Holzfällerhütte Stufe 2', workshop: 'Lagerzaun und Sägewerk',
   hunter: 'Ofen Stufe 2 oder Nacht 1', hunter2: 'Jagdhütte und Ofen Stufe 3', smoke: 'Jagdhütte und Sägewerk', fishzone: 'nach der ersten Nacht', angler: 'Futterstelle, 3 Hungrige gefüttert', cook: 'Angler', server: 'Koch', fence: 'Ausgeber', outlet: 'Ausgeber und Zaun Stufe 2', depot: 'zweite Ausgabe und Nacht 6', market: 'Ausgeber',
   quarry: 'Ofen Stufe 4 oder Kapitel 2', oremine: 'Ofen Stufe 5', smelter: 'Erzmine', toolmaker: 'Schmelzhütte', tannery: 'Jagdhütte und Felle oder Nacht 8', armory: 'Schmelzhütte und Schmiede Stufe 2', wall: 'Ofen Stufe 2 oder Nacht 2', tower1: 'Ofen Stufe 2', tower2: 'Ofen Stufe 3', barracks: 'Ofen Stufe 3', wonder: 'Ofen Stufe 6 und Kapitel 2' };
-const REQ_TXT = { tent: 'immer möglich', lumber: 'nach dem ersten Zelt', mine: 'nach 10 Kohle oder Ofen Stufe 2', hunter: 'ab Ofen Stufe 2 oder der ersten Nacht', quarry: 'ab Ofen Stufe 4 oder Kapitel 2',
+const REQ_TXT = { forester: 'nach der ersten Holzfällerhütte', tent: 'immer möglich', lumber: 'nach dem ersten Zelt', mine: 'nach 10 Kohle oder Ofen Stufe 2', hunter: 'ab Ofen Stufe 2 oder der ersten Nacht', quarry: 'ab Ofen Stufe 4 oder Kapitel 2',
   oremine: 'ab Ofen Stufe 5', saw: 'ab Nacht 4 oder Holzfällerhütte Stufe 2', smoke: 'braucht Jagdhütte und Sägewerk', smelter: 'braucht eine Erzmine', toolmaker: 'braucht eine Schmelzhütte', tannery: 'braucht Jagdhütte und Felle (oder Nacht 8)',
   armory: 'braucht Schmelzhütte und Schmiede Stufe 2', tower: 'ab Ofen Stufe 2', steel: 'ab dem Dampfzeitalter', factory: 'ab dem Zeitalter des Stroms' };
 // Gebäudearten, die auf freien Bauplätzen entstehen können (Vorlage = festes Gebäude gleicher Art)
 const PLOT_KINDS = [
   ['tent', 'tent1', 'Zelt', '+2 Betten je Stufe'],
   ['lumber', 'lumber', 'Holzfällerhütte', 'Holz · 2 bis 5 Holzfäller'],
+  ['forester', 'forester', 'Forsthütte', 'pflanzt Bäume nach · 1 bis 3 Förster'],
   ['mine', 'mine', 'Kohlemine', 'Kohle · 2 bis 4 Bergleute'],
   ['hunter', 'hunter', 'Jagdhütte', 'Fleisch und Felle · 2 bis 3 Jäger'],
   ['quarry', 'quarry', 'Steinbruch', 'Stein · 2 bis 3 Steinbrecher'],
@@ -1508,7 +1510,7 @@ const kLvl = k => { let m = 0; for (const id in G.buildings){ const b = G.buildi
 const kCount = k => Object.values(G.buildings).filter(b => b.kind === k && b.level > 0).length;
 const bName = id => { const d = BDEFS[id], b = G.buildings[id]; return d.plot ? (b.kind ? KIND_NAME[b.kind] : 'Freier Bauplatz') : d.name; };
 // Neue Stufen durch Epochen: Produktion, Zelte, Türme und Wachhaus bekommen je Epoche eine Stufe dazu
-const EPOCH_KINDS = new Set(['tent', 'lumber', 'mine', 'hunter', 'quarry', 'oremine', 'saw', 'smoke', 'smelter', 'toolmaker', 'tannery', 'armory', 'tower', 'barracks', 'steel']);
+const EPOCH_KINDS = new Set(['tent', 'lumber', 'forester', 'mine', 'hunter', 'quarry', 'oremine', 'saw', 'smoke', 'smelter', 'toolmaker', 'tannery', 'armory', 'tower', 'barracks', 'steel']);
 const scaleCost = (c, f) => Object.fromEntries(Object.entries(c).map(([t, v]) => [t, Math.round(v * f / 5) * 5 || 5]));
 const LV_CACHE = {};
 function baseLevels(id){ const d = BDEFS[id]; return d.plot ? (G.buildings[id].kind ? kindDef(G.buildings[id].kind).levels : []) : d.levels; }
@@ -1630,7 +1632,16 @@ function update(dt){
   for (const p of G.prints) p.life -= dt; if (G.prints.length > 260 || (G.prints[0] && G.prints[0].life <= 0)) G.prints = G.prints.filter(p => p.life > 0).slice(-260);
   G.milesT -= dt; if (G.milesT <= 0){ G.milesT = 1; checkMiles(); }
   G.saveT -= dt; if (G.saveT <= 0){ G.saveT = 10; saveGame(); }
-  for (const n of G.nodes){ n.shake = Math.max(0, n.shake - dt * 4); if (n.amount <= 0){ n.regrow -= dt; if (n.regrow <= 0){ n.amount = n.max; burst(n.x, n.y - 20, '#ffffff', 6, 60); } } }
+  for (const n of G.nodes){
+    n.shake = Math.max(0, n.shake - dt * 4); if (n.amount > 0) continue;
+    if (n.type === 'tree'){
+      // Bäume wachsen nicht von selbst nach: nur gepflanzte Setzlinge (Forsthütte) werden wieder zu Bäumen
+      if (n.grow > 0){ n.grow -= dt; if (n.grow <= 0){ n.grow = 0; n.amount = n.max; burst(n.x, n.y - 30, '#7fd07a', 8, 60); } }
+      else if (!G.flags.stumpHint && Math.hypot(n.x, n.y) < 1400 * LS && !kLvl('forester') && kLvl('lumber')){ G.flags.stumpHint = true; setTimeout(() => toast('🌲 Gefällte Bäume wachsen nicht nach. Baue eine Forsthütte, damit Förster neu pflanzen.', 'big', 4), 400); }
+      continue;
+    }
+    n.regrow -= dt; if (n.regrow <= 0){ n.amount = n.max; burst(n.x, n.y - 20, '#ffffff', 6, 60); }
+  }
   for (const id in G.buildings) G.buildings[id].pop = Math.max(0, G.buildings[id].pop - dt * 2.2);
   for (const p of G.particles){ p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.grav * dt; p.vx *= .98; p.vy *= .98; }
   G.particles = G.particles.filter(p => p.life > 0);
@@ -2013,6 +2024,34 @@ function magnetFly(s){
   G.particles.push({ x: s.x, y: s.y - 40, vx: rnd(-20, 20), vy: -30, life: .5, max: .5, color: '#ffb347', size: 3, grav: 0, soft: true });
   return true;
 }
+// Förster: Baumstümpfe neu bepflanzen, sonst freie Flächen rund um die Hütte aufforsten
+const growTime = L => Math.round(60 / (1 + .35 * Math.max(0, L - 1)));
+function updateForester(s, b, speed, work, dt){
+  const L = b.level;
+  if (s.task === 'start' || s.task === 'find'){
+    if (s.target){ s.target.planting = false; s.target = null; }
+    let best = null, bd = 560 * LS;
+    for (const n of G.nodes){ if (n.type !== 'tree' || n.amount > 0 || n.grow > 0 || n.planting) continue; const d = dist(n.x, n.y, b.x, b.y); if (d < bd){ bd = d; best = n; } }
+    if (!best){
+      const near = G.nodes.filter(n => n.type === 'tree' && dist(n.x, n.y, b.x, b.y) < 400 * LS).length;
+      if (near < 16 + 8 * L) for (let k = 0; k < 14 && !best; k++){
+        const a = rnd(TAU), r = rnd(130, 380 * LS), x = b.x + Math.cos(a) * r, y = b.y + Math.sin(a) * r;
+        if (spotFree(x, y, 40)){ G.nodes.push({ type: 'tree', x, y, amount: 0, max: NODE_DEF.tree.amount, regrow: 0, grow: 0, growMax: 1, shake: 0, s: rnd(.85, 1.2), claimed: 0, fresh: true }); best = G.nodes[G.nodes.length - 1]; }
+      }
+    }
+    if (best){ best.planting = true; s.target = best; s.task = 'go'; }
+    else { if (moveTo(s, b.x + 30, b.y + b.r + 16, speed, dt)) s.moving = false; if (!s.bubble && Math.random() < dt * .03) say(s, 'Alles bepflanzt – der Wald wächst.', 2); }
+  } else if (s.task === 'go'){
+    const t = s.target; if (!t){ s.task = 'find'; return; }
+    const a = Math.atan2(s.y - t.y, s.x - t.x);
+    if (moveTo(s, t.x + Math.cos(a) * 22, t.y + Math.sin(a) * 22, speed, dt)){ s.task = 'plant'; s.timer = 2.5; }
+  } else if (s.task === 'plant'){
+    const t = s.target; if (!t){ s.task = 'find'; return; }
+    s.timer -= dt * work; s.dir = Math.atan2(t.y - s.y, t.x - s.x); s.moving = false;
+    if (Math.random() < dt * 4) burst(t.x + rnd(-8, 8), t.y - 4, '#8a6a4a', 2, 50, 200, 2);
+    if (s.timer <= 0){ t.grow = t.growMax = growTime(L); t.planting = false; t.fresh = t.fresh || false; burst(t.x, t.y - 10, '#7fd07a', 8, 70); s.target = null; s.task = 'find'; }
+  } else s.task = 'find';
+}
 function updateHelper(s, speed, work, dt){
   if (s.task === 'start' || s.task === 'find'){
     if (s.target) s.target.claimed = Math.max(0, s.target.claimed - 1);
@@ -2059,7 +2098,7 @@ function assignJobs(){
     // Kein freier Platz in einem Betrieb: als Helfer Rohstoffe sammeln, damit niemand herumsteht
     if (!best){ if (!s.job){ s.job = 'helper'; s.task = 'find'; say(s, 'Ich helfe beim Sammeln!'); } continue; }
     if (s.job === 'helper' && s.target){ s.target.claimed = Math.max(0, s.target.claimed - 1); s.target = null; }
-    if (best){ const bk = G.buildings[best].kind; s.job = best; s.task = 'start'; say(s, CONV[bk] ? CONV[bk].say : GATHER[bk] ? GATHER[bk].say : { lumber: 'Ich fälle Holz!', mine: 'Ab in die Mine!', hunter: 'Ich gehe jagen!', barracks: 'Ich halte Wache!' }[bk] || 'An die Arbeit!'); }
+    if (best){ const bk = G.buildings[best].kind; s.job = best; s.task = 'start'; say(s, CONV[bk] ? CONV[bk].say : GATHER[bk] ? GATHER[bk].say : { lumber: 'Ich fälle Holz!', forester: 'Ich pflanze neue Bäume!', mine: 'Ab in die Mine!', hunter: 'Ich gehe jagen!', barracks: 'Ich halte Wache!' }[bk] || 'An die Arbeit!'); }
   }
 }
 
@@ -2177,11 +2216,12 @@ function updateSurvivor(s, dt){
     }
     return;
   }
+  if (K === 'forester'){ updateForester(s, b, speed, work, dt); return; }
   if (K === 'lumber'){
     if (s.task === 'start' || s.task === 'find'){
       if (s.target) s.target.claimed = Math.max(0, s.target.claimed - 1);
-      s.target = nearestNode('tree', b, 700 * LS, true) || nearestNode('tree', b, 900 * LS);
-      if (s.target){ s.target.claimed++; s.task = 'go'; } else { moveTo(s, b.x + 30, b.y + 30, speed, dt); }
+      s.target = nearestNode('tree', b, 700 * LS, true) || nearestNode('tree', b, 1500 * LS, true) || nearestNode('tree', b, 1500 * LS);
+      if (s.target){ s.target.claimed++; s.task = 'go'; } else { if (moveTo(s, b.x + 30, b.y + 30, speed, dt)) s.moving = false; if (!s.bubble && Math.random() < dt * .03) say(s, kLvl('forester') ? 'Warte, bis die Setzlinge groß sind …' : 'Hier ist alles abgeholzt – wir brauchen einen Förster!', 2.4); }
     } else if (s.task === 'go'){
       if (s.target.amount <= 0){ s.task = 'find'; return; }
       const a = Math.atan2(s.y - s.target.y, s.x - s.target.x);
@@ -2737,7 +2777,8 @@ function saveData(){
     hero: { x: h.x, y: h.y, hp: h.hp, warmth: h.warmth, carry: h.carry, xp: h.xp, level: h.level, sp: h.sp },
     coop: h2 ? { x: h2.x, y: h2.y, hp: h2.hp, warmth: h2.warmth, carry: h2.carry } : null,
     b: Object.fromEntries(Object.entries(G.buildings).map(([k, b]) => [k, BDEFS[k].plot ? [b.level, b.paid, b.kind] : [b.level, b.paid]])),
-    nodes: G.nodes.map(n => [n.amount, Math.round(n.regrow)]),
+    nodes: G.nodes.filter(n => !n.fresh).map(n => [n.amount, Math.round(n.type === 'tree' ? (n.grow || 0) : n.regrow)]),
+    planted: G.nodes.filter(n => n.fresh).map(n => [Math.round(n.x), Math.round(n.y), +n.s.toFixed(2), n.amount, Math.round(n.grow || 0), Math.round(n.growMax || 1)]),
     surv: G.survivors.map(s => ({ id: s.id, name: s.name, coat: s.coat, x: Math.round(s.x), y: Math.round(s.y), mode: s.mode, hp: s.hp, cold: s.cold, bed: s.bed, job: s.job })),
     fish: { unlocked: F.unlocked, tIn: F.tIn, tOut: F.tOut, cs: F.cs, dock: F.dock, trucksDone: F.trucksDone, hp: F.hp, broken: F.broken, fedTotal: F.fedTotal, fishCaught: F.fishCaught, portionsMade: F.portionsMade, coinAcc: F.coinAcc || 0 } };
 }
@@ -2757,7 +2798,8 @@ function loadGame(){
   (d.camps || []).forEach((v, i) => { const c = G.camps[i]; if (c){ c.alive = !!v[0]; c.hp = v[1]; } });
   G.enemies = G.enemies.filter(e => e.kind !== 'totem' || G.camps[e.camp].alive); for (const e of G.enemies) if (e.kind === 'totem') e.hp = G.camps[e.camp].hp;
   G.ruinsLooted = d.ruinsLooted || 0;
-  d.nodes.forEach((v, i) => { if (G.nodes[i]){ G.nodes[i].amount = v[0]; G.nodes[i].regrow = v[1]; } });
+  d.nodes.forEach((v, i) => { const n = G.nodes[i]; if (!n) return; n.amount = v[0]; if (n.type === 'tree'){ n.grow = v[1]; n.growMax = Math.max(v[1], growTime(1)); } else n.regrow = v[1]; });
+  for (const [x, y, sc, amount, grow, growMax] of d.planted || []) G.nodes.push({ type: 'tree', x, y, amount, max: NODE_DEF.tree.amount, regrow: 0, grow, growMax, shake: 0, s: sc, claimed: 0, fresh: true });
   G.survivors = []; survId = 0;
   for (const o of d.surv){
     spawnFrozen(o.x, o.y); const sv = G.survivors[G.survivors.length - 1];
@@ -2899,7 +2941,7 @@ function drawSurvivor(s){
     ctx.fillStyle = `rgba(255,210,120,${.5 + pu * .5})`; ctx.font = 'bold 18px system-ui'; ctx.textAlign = 'center'; ctx.fillText('!', s.x, s.y - 56 - pu * 4);
     return;
   }
-  drawPerson(s.x, s.y, { coat: s.coat, dir: s.dir, walk: s.walk, moving: s.moving, tool: s.job === 'barracks' ? 'sword' : s.job === 'helper' || (G.buildings[s.job] && ['lumber', 'mine', 'quarry', 'oremine'].includes(G.buildings[s.job].kind)) ? 1 : 0, tier: s.job === 'barracks' ? Math.min(3, lvl('barracks')) : 0, hat: s.job === 'barracks' ? 'helm' : null, swing: (s.task === 'chop' || s.task === 'dig') ? Math.abs(Math.sin(G.t * 6)) : s.task === 'fight' ? Math.max(0, s.swing || 0) : 0,
+  drawPerson(s.x, s.y, { coat: s.coat, dir: s.dir, walk: s.walk, moving: s.moving, tool: s.job === 'barracks' ? 'sword' : s.job === 'helper' || (G.buildings[s.job] && ['lumber', 'mine', 'quarry', 'oremine', 'forester'].includes(G.buildings[s.job].kind)) ? 1 : 0, tier: s.job === 'barracks' ? Math.min(3, lvl('barracks')) : 0, hat: s.job === 'barracks' ? 'helm' : null, swing: (s.task === 'chop' || s.task === 'dig' || s.task === 'plant') ? Math.abs(Math.sin(G.t * 6)) : s.task === 'fight' ? Math.max(0, s.swing || 0) : 0,
     carry: s.carry ? s.carry.type : null, hurt: s.hurtT > 0, cold: s.cold > 50 || s.mode === 'sick', shiver: s.cold > 60 || s.mode === 'sick', scale: .92 });
   if (s.mode === 'injured'){ ctx.fillStyle = '#fff'; ctx.fillRect(s.x - 6, s.y - 60, 12, 4); ctx.fillStyle = '#e34'; ctx.fillRect(s.x - 2, s.y - 64, 4, 12); }
   if (s.hp < 40 && s.mode !== 'injured'){ ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(s.x - 12, s.y - 50, 24, 3); ctx.fillStyle = '#ff6b6b'; ctx.fillRect(s.x - 12, s.y - 50, 24 * s.hp / 40, 3); }
@@ -2908,8 +2950,16 @@ function drawTree(n){
   const sh = n.shake ? Math.sin(G.t * 50) * 3 * n.shake : 0, s = n.s;
   ctx.save(); ctx.translate(n.x, n.y); ctx.scale(s, s);
   shadow(4, 2, 22, 8);
-  ctx.fillStyle = '#4a3220'; ctx.fillRect(-4, -14, 8, 15);
-  if (n.amount <= 0){ ctx.fillStyle = '#d8b88a'; ctx.beginPath(); ctx.ellipse(0, -14, 5, 2.5, 0, 0, TAU); ctx.fill(); ctx.restore(); return; }
+  if (n.amount > 0){ ctx.fillStyle = '#4a3220'; ctx.fillRect(-4, -14, 8, 15); }
+  if (n.amount <= 0 && n.grow > 0){
+    // Setzling, der zum Baum heranwächst
+    const g = clamp(1 - n.grow / (n.growMax || 1), 0, 1), sc = .25 + .6 * g;
+    ctx.fillStyle = '#6a4a2e'; ctx.beginPath(); ctx.ellipse(0, 0, 10, 4, 0, 0, TAU); ctx.fill();
+    ctx.scale(sc, sc); ctx.fillStyle = '#4a3220'; ctx.fillRect(-3, -14, 6, 14);
+    for (const [y, w, h] of [[-12, 20, 24], [-26, 15, 20], [-38, 10, 16]]){ ctx.fillStyle = '#3a7a4e'; ctx.beginPath(); ctx.moveTo(-w, y); ctx.lineTo(0, y - h); ctx.lineTo(w, y); ctx.closePath(); ctx.fill(); }
+    ctx.restore(); return;
+  }
+  if (n.amount <= 0){ ctx.fillStyle = '#4a3220'; ctx.fillRect(-4, -14, 8, 15); ctx.fillStyle = '#d8b88a'; ctx.beginPath(); ctx.ellipse(0, -14, 5, 2.5, 0, 0, TAU); ctx.fill(); ctx.restore(); return; }
   ctx.translate(sh, 0);
   const layers = [[0, -14, 24, 26], [0, -30, 19, 23], [0, -44, 13, 19]], sway = Math.sin(G.t * 1.3 + n.x * .013) * 1.4;
   const vr = Math.abs(Math.round(n.x * 13 + n.y * 7)) % 3, PAL = [['#1f4a3a', '#2c6650'], ['#24503e', '#3a7458'], ['#1d4448', '#2b6064']][vr];
@@ -3187,6 +3237,12 @@ function drawBuilding(b){
       for (let k = 0; k < 3; k++){ ctx.fillStyle = '#4a5260'; ctx.beginPath(); ctx.moveTo(x - 36 + k * 24, y - 38); ctx.lineTo(x - 24 + k * 24, y - 54); ctx.lineTo(x - 12 + k * 24, y - 38); ctx.fill(); }
       ctx.save(); ctx.translate(x + 26, y - 20); ctx.rotate(G.t * 1.5); drawIcon(ctx, 'parts', 0, 0, 20); ctx.restore();
       windowGlow(x - 28, y - 26, 10, 8); windowGlow(x - 12, y - 26, 10, 8); break;
+    }
+    case 'forester': {
+      cabin(x, y, 54, 30, '#7a5a3a', '#3e6b45', 20); ctx.fillStyle = '#2a1c14'; ctx.fillRect(x - 6, y - 18, 12, 18); windowGlow(x + 12, y - 22, 8, 7);
+      for (const [dx, h] of [[-40, 14], [-50, 20], [40, 18], [50, 12]]){ ctx.fillStyle = '#3a7a4e'; ctx.beginPath(); ctx.moveTo(x + dx - 6, y); ctx.lineTo(x + dx, y - h); ctx.lineTo(x + dx + 6, y); ctx.closePath(); ctx.fill(); }
+      ctx.strokeStyle = '#5a3a22'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x + 30, y); ctx.lineTo(x + 34, y - 22); ctx.stroke(); ctx.fillStyle = '#9aa4b2'; ctx.fillRect(x + 27, y - 4, 7, 6);
+      break;
     }
     case 'barracks': {
       cabin(x, y, 62, 34, '#6a5a4a', '#3a3a42', 24); ctx.fillStyle = '#2a1c14'; ctx.fillRect(x - 7, y - 20, 14, 20); windowGlow(x + 16, y - 26, 8, 7);

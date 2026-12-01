@@ -93,6 +93,11 @@ leuchtenden Bauplatz stellt. Dann wandern die Rohstoffe aus Rucksack und Lager h
 * **Wohnraum und Holz:** Ab Ofen Stufe 3 bringt jede Ofenstufe zwei neue Zeltplätze (bis zu 19 Zelte), Zelte haben
   vier Stufen (2 bis 8 Betten). Eine zweite Holzfällerhütte steht im Westwald, beide Hütten gehen bis Stufe 4
   (5 Arbeiter), Holzfäller liefern an ihrer Hütte ab. Die Kohlemine geht bis Stufe 3.
+* **Forsthütte und Aufforsten:** Gefällte Bäume wachsen nicht von selbst nach, es bleiben Stümpfe. Holzfäller
+  suchen dann immer weiter entfernte Bäume. Die Forsthütte (ab Holzfällerhütte, 3 Stufen, 1 bis 3 Förster) setzt
+  auf Stümpfe und freie Flächen in ihrer Nähe neue Setzlinge, die nach etwa einer Minute (mit höherer Stufe schneller)
+  zu fällbaren Bäumen heranwachsen. Setzlinge und gepflanzte Bäume bleiben im Spielstand erhalten. Die Hütte kann
+  auch auf einem freien Bauplatz errichtet werden.
 * **Weltwunder „Die Ewige Glut“:** Ab Ofen Stufe 6 im zweiten Kapitel entsteht vor dem Osttor ein monumentaler
   Turm in 10 Abschnitten, die große Mengen aller Materialien verschlingen. Jeder Abschnitt gibt +4 % Arbeitstempo,
   +5 % Münzen und +3 % Wärmekreis; die Vollendung bringt 60 Glutsplitter.
