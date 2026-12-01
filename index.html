@@ -85,6 +85,7 @@
   #storeChip{pointer-events:auto;cursor:pointer;color:#eef5ff;font:inherit;font-weight:700}
   #store{position:absolute;left:50%;transform:translateX(-50%);display:none;z-index:30;max-height:calc(100vh - 120px);overflow-y:auto;padding:10px 12px;min-width:250px;pointer-events:auto}
   #store.on{display:block}
+  .sclose{position:sticky;top:0;float:right;margin:-4px -4px 4px 8px;width:38px;height:38px;border-radius:12px;border:0;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:20px;font-weight:800;cursor:pointer;z-index:2}
   #store .srow{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;padding:3px 0}
   #store .srow img{width:20px;height:20px}#store .srow span{flex:1}
   #peopleChip{pointer-events:auto;cursor:pointer;color:#eef5ff;font:inherit;font-weight:700}
@@ -335,7 +336,7 @@
   <h2>Pause</h2><p>Das Eis wartet.</p>
   <button class="go" id="bResume">WEITER</button><button class="go alt" id="bRestart1">MENÜ</button>
   <div class="startBtns small"><button class="go alt" id="bCoop">SPIELER 2 BEITRETEN</button><button class="go alt" id="bShareP">ZWISCHENSTAND TEILEN</button><button class="go alt" id="bExport">SPIELSTAND-CODE</button><button class="go alt" id="bSkin">GRAFIK: KENNEY</button><button class="go alt" id="bPad">ABSTAND OBEN: AUTO</button><button class="go alt lbOnly" id="bLbPause">IN BESTENLISTE EINTRAGEN</button></div>
-  <div class="ver"><span id="mapNo"></span> · Version 01.12. 20:00 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
+  <div class="ver"><span id="mapNo"></span> · Version 01.12. 21:00 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
 </div></div>
 
 <div class="screen" id="sOver"><div class="card panel">
@@ -1590,6 +1591,7 @@ const typing = e => e.target && /^(TEXTAREA|INPUT)$/.test(e.target.tagName);
 addEventListener('keydown', e => {
   if (typing(e)) return;
   keys[e.code] = true;
+  if (e.code === 'Escape' && (storeOpen || jobsOpen)){ setStore(false); setJobs(false); return; }
   if (e.code === 'Escape' || e.code === 'KeyP') togglePause();
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
 });
@@ -1601,6 +1603,7 @@ const touchPts = new Map(); let pinch = null;
 const pinchDist = () => { const [a, b] = [...touchPts.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
 cv.addEventListener('pointerdown', e => {
   audio();
+  if (storeOpen) setStore(false); if (jobsOpen) setJobs(false);
   // Erster Finger einer neuen Berührung: alte, hängengebliebene Finger vergessen
   if (e.isPrimary){ touchPts.clear(); pinch = null; joy.on = false; joy.id = null; joy2.on = false; joy2.id = null; }
   touchPts.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { cv.setPointerCapture(e.pointerId); } catch (err) {}
@@ -4144,9 +4147,11 @@ function hud(){
     const res = G.reserve || {}, resTxt = Object.keys(res).filter(k => CONV_IN.has(k)).map(k => `${res[k]} ${RES_NAME[k]}`).join(', ');
     const convs = Object.keys(G.buildings).filter(id => G.buildings[id].level > 0 && CONV[G.buildings[id].kind]);
     const ALL = ['wood', 'coal', 'meat', 'plank', 'coins', ...STORE_T].filter(k => G.stock[k] > 0 || flowRate(k)[0] || flowRate(k)[1] || ['wood', 'coal', 'meat'].includes(k));
-    $('store').innerHTML = `<div class="srow" style="opacity:.7;font-size:11.5px"><span>Rohstoff · Lager</span>pro Minute rein / raus</div>` + ALL.map(k => { const [p, c] = flowRate(k); return `<div class="srow"><img src="${ICON_URL[k === 'coins' ? 'coin' : k]}" alt=""><span>${RES_NAME[k]} · ${G.stock[k]}</span><small class="fl"><em style="color:#9fe09a">+${p}</em> / <em style="color:${c > p ? '#ff9a8a' : '#cfd6e8'}">−${c}</em></small></div>`; }).join('')
+    const storeHtml = `<button class="sclose" data-close title="Lager schließen">✕</button><div class="srow" style="opacity:.7;font-size:11.5px"><span>Rohstoff · Lager</span>pro Minute rein / raus</div>` + ALL.map(k => { const [p, c] = flowRate(k); return `<div class="srow"><img src="${ICON_URL[k === 'coins' ? 'coin' : k]}" alt=""><span>${RES_NAME[k]} · ${G.stock[k]}</span><small class="fl"><em style="color:#9fe09a">+${p}</em> / <em style="color:${c > p ? '#ff9a8a' : '#cfd6e8'}">−${c}</em></small></div>`; }).join('')
       + (convs.length ? `<div class="sconv"><b>Betriebe</b> <i>(antippen: bis Lagerziel → ohne Grenze → angehalten)</i>${convs.map(id => { const m = convMode(id), out = Object.keys(CONV[G.buildings[id].kind].out)[0]; return `<button class="cbtn ${m === 2 ? 'off' : m === 1 ? 'free' : 'on'}" data-conv="${id}">${MODE_TXT[m].split(' ')[0]} ${bName(id)} <i>${MODE_TXT[m].slice(2)}</i><small>${CONV_DESC[G.buildings[id].kind]}${m === 0 ? ` · Lagerziel ${convGoal(out) >= 1e9 ? '–' : convGoal(out)} ${RES_NAME[out]}` : ''}</small></button>`; }).join('')}${resTxt ? `<small class="resv">🔒 Für angefangene Bauten zurückgelegt: ${resTxt}</small>` : ''}</div>` : '')
       + `<small>Werkzeug: +${Math.min(20, G.stock.tools)} % Arbeitstempo (max. 20)<br>Pelzmäntel: ${G.stock.coat >= cc && cc ? 'alle versorgt, Siedler frieren halb so schnell' : `${G.stock.coat} von ${cc} Leuten versorgt`}<br>Welt: Radius ${Math.round(G.worldR / 10)} m · Ofen Stufe ${lvl('furnace')}</small>`;
+    // nur neu aufbauen, wenn sich etwas geändert hat (sonst gehen Antipper auf Knöpfen verloren)
+    if (storeHtml !== $('store')._html){ $('store')._html = storeHtml; $('store').innerHTML = storeHtml; }
     if (innerWidth > 600){ const mb = miniCv.getBoundingClientRect().bottom; Object.assign($('store').style, { top: (mb + 10) + 'px', left: 'auto', right: 'max(10px, env(safe-area-inset-right))', transform: 'none' }); }
     else Object.assign($('store').style, { top: ($('fuelWrap').getBoundingClientRect().bottom + 8) + 'px', left: '', right: '', transform: '' });
   }
@@ -4258,21 +4263,28 @@ function renderJobs(ji){
   else if (ji.helpers) hint = `${ji.helpers === 1 ? 'Es fehlt 1 Arbeitsplatz' : `Es fehlen ${ji.helpers} Arbeitsplätze`} in Betrieben. ${ji.helpers === 1 ? 'Eine Person sammelt' : ji.helpers + ' Personen sammeln'} als Helfer. Baue oder verbessere Betriebe.`;
   else if (ji.open) hint = `${ji.open} ${ji.open === 1 ? 'Arbeitsplatz ist' : 'Arbeitsplätze sind'} frei. Rette Erfrorene oder füttere die Menge am Zaun, damit mehr Leute kommen (Zelte nicht vergessen).`;
   else hint = 'Alles passt: Jede Person mit Zelt hat einen Arbeitsplatz.';
-  el.innerHTML = `<div class="jsum"><span>Bewohner</span><b>${ji.camp}</b><span>Betten in Zelten</span><b>${ji.beds}</b><span>Arbeitsplätze in Betrieben</span><b>${ji.slots}</b><span>davon besetzt</span><b>${ji.used}</b><span>frei</span><b>${ji.open}</b><span>Helfer (ohne festen Platz)</span><b>${ji.helpers}</b><span>ohne Zelt, ohne Arbeit</span><b>${ji.noBed}</b>${ji.away ? `<span>unterwegs, verletzt oder krank</span><b>${ji.away}</b>` : ''}</div>`
+  const html = `<button class="sclose" data-close title="Übersicht schließen">✕</button><div class="jsum"><span>Bewohner</span><b>${ji.camp}</b><span>Betten in Zelten</span><b>${ji.beds}</b><span>Arbeitsplätze in Betrieben</span><b>${ji.slots}</b><span>davon besetzt</span><b>${ji.used}</b><span>frei</span><b>${ji.open}</b><span>Helfer (ohne festen Platz)</span><b>${ji.helpers}</b><span>ohne Zelt, ohne Arbeit</span><b>${ji.noBed}</b>${ji.away ? `<span>unterwegs, verletzt oder krank</span><b>${ji.away}</b>` : ''}</div>`
     + `<div class="jhint">${hint}</div>`
     + (ji.rows.length ? `<h4>Betriebe</h4>` + ji.rows.map(r => `<div class="jrow"><span>${bName(r.id)}</span>${r.used}/${r.slots}<div class="jbar"><i style="width:${r.slots ? r.used / r.slots * 100 : 0}%"></i></div></div>`).join('') : '')
     + `<small style="display:block;margin-top:8px;opacity:.7;font-size:11px">Angler, Köche, Ausgeber und Verlader der Futterstelle kommen von außerhalb und zählen nicht mit.</small>`;
+  if (html !== el._html){ el._html = html; el.innerHTML = html; }
   const r = $('peopleChip').getBoundingClientRect();
   Object.assign(el.style, { top: (r.bottom + 8) + 'px', left: Math.max(12, Math.min(innerWidth - el.offsetWidth - 12, r.left + r.width / 2 - el.offsetWidth / 2)) + 'px' });
 }
-$('peopleChip').onclick = () => { jobsOpen = !jobsOpen; $('jobs').classList.toggle('on', jobsOpen); if (jobsOpen && storeOpen){ storeOpen = false; $('store').classList.remove('on'); } hud(); };
+function setStore(on){ storeOpen = on; $('store').classList.toggle('on', on); if (on && jobsOpen) setJobs(false); hud(); }
+function setJobs(on){ jobsOpen = on; $('jobs').classList.toggle('on', on); if (on && storeOpen) setStore(false); hud(); }
+// Knöpfe reagieren schon beim Antippen (zuverlässiger auf dem Handy als click)
+const tapBtn = (el, fn) => el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); fn(); });
+tapBtn($('peopleChip'), () => setJobs(!jobsOpen));
+$('jobs').addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('[data-close]')){ e.preventDefault(); e.stopPropagation(); setJobs(false); } });
 // Betriebe im Lagerfenster an- und ausschalten (pointerdown, weil das Fenster laufend neu gezeichnet wird)
 $('store').addEventListener('pointerdown', e => {
+  if (e.target.closest && e.target.closest('[data-close]')){ e.preventDefault(); e.stopPropagation(); setStore(false); return; }
   const bt = e.target.closest && e.target.closest('[data-conv]'); if (!bt) return; e.preventDefault(); e.stopPropagation();
   const id = bt.dataset.conv; G.convMode = G.convMode || {}; if (G.convOff) delete G.convOff[id]; G.convMode[id] = (convMode(id) + 1) % 3; sfx('put');
   toast(`${bName(id)}: ${MODE_TXT[G.convMode[id]]}`, '', 1.6); hud();
 });
-$('storeChip').onclick = () => { storeOpen = !storeOpen; $('store').classList.toggle('on', storeOpen); if (storeOpen && jobsOpen){ jobsOpen = false; $('jobs').classList.remove('on'); } hud(); };
+tapBtn($('storeChip'), () => setStore(!storeOpen));
 const miniCv = document.getElementById('mini'), mctx = miniCv.getContext('2d');
 function drawMini(){
   const S = miniCv.width, c = S / 2, k = (c - 6) / G.worldR, P = (x, y) => [c + x * k, c + y * k], g = mctx;
