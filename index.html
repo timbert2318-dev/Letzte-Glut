@@ -328,7 +328,7 @@
   <h2>Pause</h2><p>Das Eis wartet.</p>
   <button class="go" id="bResume">WEITER</button><button class="go alt" id="bRestart1">MENÜ</button>
   <div class="startBtns small"><button class="go alt" id="bCoop">SPIELER 2 BEITRETEN</button><button class="go alt" id="bShareP">ZWISCHENSTAND TEILEN</button><button class="go alt" id="bExport">SPIELSTAND-CODE</button><button class="go alt" id="bSkin">GRAFIK: KENNEY</button><button class="go alt" id="bPad">ABSTAND OBEN: AUTO</button><button class="go alt lbOnly" id="bLbPause">IN BESTENLISTE EINTRAGEN</button></div>
-  <div class="ver"><span id="mapNo"></span> · Version 01.12. 16:00 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
+  <div class="ver"><span id="mapNo"></span> · Version 01.12. 18:00 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
 </div></div>
 
 <div class="screen" id="sOver"><div class="card panel">
@@ -622,7 +622,7 @@ const BDEFS = {
   tent1:   { name: 'Zelt', x: -195, y: 110, r: 34, levels: [{ wood: 10 }, { wood: 30, meat: 5 }, { wood: 30, plank: 15 }, { plank: 30, coal: 20, coins: 40 }], req: () => G.questIdx >= 3 },
   lumber:  { name: 'Holzfällerhütte', x: -305, y: -75, r: 40, levels: [{ wood: 14 }, { wood: 40, coal: 10 }, { wood: 50, plank: 15, coins: 40 }, { wood: 80, plank: 30, coins: 80 }], req: () => lvl('tent1') >= 1 },
   lumber2: { name: 'Holzfällerhütte (Westwald)', x: -585, y: -200, r: 40, levels: [{ wood: 40, coal: 10 }, { wood: 50, coal: 15 }, { wood: 50, plank: 15, coins: 40 }, { wood: 80, plank: 30, coins: 80 }], req: () => kLvl('lumber') >= 2 },
-  forester:{ name: 'Forsthütte', x: -357, y: -177, r: 34, levels: [{ wood: 30 }, { wood: 50, plank: 10 }, { plank: 30, coins: 60 }], req: () => kLvl('lumber') >= 1 },
+  forester:{ name: 'Forsthütte', x: -357, y: -177, r: 34, levels: [{ wood: 30 }, { wood: 50, plank: 10 }, { plank: 30, coins: 60 }], req: () => kLvl('lumber') >= 2 || G.nightsSurvived >= 2 },
   mine:    { name: 'Kohlemine', x: 325, y: -70, r: 42, levels: [{ wood: 25 }, { wood: 50, coal: 20 }, { wood: 60, plank: 20, coins: 60 }], req: () => G.coalCollected >= 10 || lvl('furnace') >= 2 },
   tent2:   { name: 'Zelt', x: 195, y: 110, r: 34, levels: [{ wood: 25, meat: 3 }, { wood: 40, meat: 8 }, { wood: 30, plank: 15 }, { plank: 30, coal: 20, coins: 40 }], req: () => lvl('furnace') >= 2 || G.nightsSurvived >= 1 },
   tower1:  { name: 'Wachturm', x: 45, y: -250, r: 26, levels: [{ wood: 35, coal: 10 }, { wood: 60, coal: 30 }, { plank: 30, iron: 15 }], req: () => lvl('furnace') >= 2 },
@@ -1497,10 +1497,10 @@ const BUILD_GROUPS = [
 const ROLE_TXT = { furnace: 'Wärme, Weltgröße', tent1: '+2 Betten je Stufe', tent2: '+2 Betten je Stufe', tent3: '+2 Betten je Stufe', forge: 'Ausrüstung, Tragplatz', academy: 'Forschung', lumber: 'Holz', lumber2: 'Holz', forester: 'pflanzt Bäume nach', mine: 'Kohle', rail: 'Kohlemine +60 %', saw: '2 Holz → 1 Brett', workshop: 'repariert Zäune',
   hunter: 'Fleisch, Felle', hunter2: 'Fleisch, Felle (Rotwild)', smoke: '2 Fleisch → 3 Vorräte', fishzone: 'Fisch für die Hungrigen', angler: 'fängt Fische', cook: 'zerlegt Fische', server: 'gibt Essen aus', fence: 'hält die Menge zurück', outlet: 'mehr Ausgaben', depot: 'LKWs beladen', market: 'kauft und verkauft',
   quarry: 'Stein', oremine: 'Erz', smelter: '2 Erz + 1 Kohle → Eisen', toolmaker: 'Eisen + Brett → Werkzeug', tannery: '3 Felle → Pelzmantel', armory: '2 Kohle + Eisen → 6 Munition', wall: 'Zaun ums Lager', tower1: 'schießt', tower2: 'schießt', barracks: 'Wachen', wonder: 'Bonus und Splitter' };
-const FIX_REQ = { tent1: 'nach den ersten Aufgaben', tent2: 'Ofen Stufe 2 oder Nacht 1', tent3: 'Ofen Stufe 3', forge: 'Ofen Stufe 2', academy: 'Ofen Stufe 2 oder Nacht 1', lumber: 'nach dem ersten Zelt', lumber2: 'Holzfällerhütte Stufe 2', forester: 'nach der ersten Holzfällerhütte', mine: '10 Kohle oder Ofen Stufe 2', rail: 'Kohlemine Stufe 2 und Sägewerk', saw: 'Nacht 4 oder Holzfällerhütte Stufe 2', workshop: 'Lagerzaun und Sägewerk',
+const FIX_REQ = { tent1: 'nach den ersten Aufgaben', tent2: 'Ofen Stufe 2 oder Nacht 1', tent3: 'Ofen Stufe 3', forge: 'Ofen Stufe 2', academy: 'Ofen Stufe 2 oder Nacht 1', lumber: 'nach dem ersten Zelt', lumber2: 'Holzfällerhütte Stufe 2', forester: 'ab Holzfällerhütte Stufe 2 oder Nacht 2', mine: '10 Kohle oder Ofen Stufe 2', rail: 'Kohlemine Stufe 2 und Sägewerk', saw: 'Nacht 4 oder Holzfällerhütte Stufe 2', workshop: 'Lagerzaun und Sägewerk',
   hunter: 'Ofen Stufe 2 oder Nacht 1', hunter2: 'Jagdhütte und Ofen Stufe 3', smoke: 'Jagdhütte und Sägewerk', fishzone: 'nach der ersten Nacht', angler: 'Futterstelle, 3 Hungrige gefüttert', cook: 'Angler', server: 'Koch', fence: 'Ausgeber', outlet: 'Ausgeber und Zaun Stufe 2', depot: 'zweite Ausgabe und Nacht 6', market: 'Ausgeber',
   quarry: 'Ofen Stufe 4 oder Kapitel 2', oremine: 'Ofen Stufe 5', smelter: 'Erzmine', toolmaker: 'Schmelzhütte', tannery: 'Jagdhütte und Felle oder Nacht 8', armory: 'Schmelzhütte und Schmiede Stufe 2', wall: 'Ofen Stufe 2 oder Nacht 2', tower1: 'Ofen Stufe 2', tower2: 'Ofen Stufe 3', barracks: 'Ofen Stufe 3', wonder: 'Ofen Stufe 6 und Kapitel 2' };
-const REQ_TXT = { forester: 'nach der ersten Holzfällerhütte', tent: 'immer möglich', lumber: 'nach dem ersten Zelt', mine: 'nach 10 Kohle oder Ofen Stufe 2', hunter: 'ab Ofen Stufe 2 oder der ersten Nacht', quarry: 'ab Ofen Stufe 4 oder Kapitel 2',
+const REQ_TXT = { forester: 'ab Holzfällerhütte Stufe 2 oder Nacht 2', tent: 'immer möglich', lumber: 'nach dem ersten Zelt', mine: 'nach 10 Kohle oder Ofen Stufe 2', hunter: 'ab Ofen Stufe 2 oder der ersten Nacht', quarry: 'ab Ofen Stufe 4 oder Kapitel 2',
   oremine: 'ab Ofen Stufe 5', saw: 'ab Nacht 4 oder Holzfällerhütte Stufe 2', smoke: 'braucht Jagdhütte und Sägewerk', smelter: 'braucht eine Erzmine', toolmaker: 'braucht eine Schmelzhütte', tannery: 'braucht Jagdhütte und Felle (oder Nacht 8)',
   armory: 'braucht Schmelzhütte und Schmiede Stufe 2', tower: 'ab Ofen Stufe 2', steel: 'ab dem Dampfzeitalter', factory: 'ab dem Zeitalter des Stroms' };
 // Gebäudearten, die auf freien Bauplätzen entstehen können (Vorlage = festes Gebäude gleicher Art)
@@ -1674,7 +1674,7 @@ function update(dt){
   for (const f of G.flyers) f.t += dt; G.flyers = G.flyers.filter(f => f.t < f.dur);
   cam.shake = Math.max(0, cam.shake - dt * 30);
   if (G.winT > 0){ G.winT -= dt; if (G.winT <= 0) win(); }
-  G.flowT = (G.flowT || 10) - dt; if (G.flowT <= 0){ G.flowT = 10; G.flowHist = (G.flowHist || []).concat([G.flowCur || {}]).slice(-6); G.flowCur = {}; }
+  G.flowT = (G.flowT || 10) - dt; if (G.flowT <= 0){ G.flowT = 10; G.flowHist = (G.flowHist || []).concat([G.flowCur || {}]).slice(-6); G.flowCur = {}; G.bflowHist = (G.bflowHist || []).concat([G.bflowCur || {}]).slice(-6); G.bflowCur = {}; }
   G.resT = (G.resT || 0) - dt; if (G.resT <= 0){ G.resT = .25; G.reserve = calcReserve(); }
   updateQuests();
   G.jobT = (G.jobT || 0) - dt; if (G.jobT <= 0){ G.jobT = 1; assignJobs(); }
@@ -1962,6 +1962,9 @@ function updatePads(dt){
 // Betriebe verarbeiten diese Menge nicht weiter, damit der Bau fertig wird.
 // Bilanz: was in der letzten Minute ins Lager kam und hinausging
 function flow(t, n){ if (!n || !G.flowCur) return; const e = G.flowCur[t] || (G.flowCur[t] = [0, 0]); if (n > 0) e[0] += n; else e[1] -= n; }
+// Produktion je Gebäude (gleitend über die letzte Minute)
+function bflow(id, t, n){ if (!id || !(n > 0)) return; const c = G.bflowCur || (G.bflowCur = {}), e = c[id] || (c[id] = {}); e[t] = (e[t] || 0) + n; }
+function bRate(id){ const H = G.bflowHist || [], out = {}; for (const b of H) if (b[id]) for (const t in b[id]) out[t] = (out[t] || 0) + b[id][t]; const m = Math.max(1, H.length) / 6; for (const t in out) out[t] = Math.round(out[t] / m); return out; }
 function flowRate(t){ let p = 0, c = 0; const H = G.flowHist || []; for (const b of H) if (b[t]){ p += b[t][0]; c += b[t][1]; } const m = Math.max(1, H.length) / 6; return [Math.round(p / m), Math.round(c / m)]; }
 function calcReserve(){
   const r = {};
@@ -2074,7 +2077,7 @@ function updateForester(s, b, speed, work, dt){
     const t = s.target; if (!t){ s.task = 'find'; return; }
     s.timer -= dt * work; s.dir = Math.atan2(t.y - s.y, t.x - s.x); s.moving = false;
     if (Math.random() < dt * 4) burst(t.x + rnd(-8, 8), t.y - 4, '#8a6a4a', 2, 50, 200, 2);
-    if (s.timer <= 0){ t.grow = t.growMax = growTime(L); t.planting = false; t.fresh = t.fresh || false; burst(t.x, t.y - 10, '#7fd07a', 8, 70); s.target = null; s.task = 'find'; }
+    if (s.timer <= 0){ t.grow = t.growMax = growTime(L); t.planting = false; bflow(s.job, 'sapling', 1); t.fresh = t.fresh || false; burst(t.x, t.y - 10, '#7fd07a', 8, 70); s.target = null; s.task = 'find'; }
   } else s.task = 'find';
 }
 function updateHelper(s, speed, work, dt){
@@ -2209,7 +2212,7 @@ function updateSurvivor(s, dt){
         s.timer = Math.max(0, s.timer || 0) + dt * work / C.t[b.level]; s.conv = true;
         if (s.timer >= 1){
           s.timer = 0; for (const k in C.inp){ G.stock[k] -= C.inp[k]; flow(k, -C.inp[k]); }
-          for (const k in C.out){ G.stock[k] += C.out[k]; flow(k, C.out[k]); floater(b.x, b.y - 62, `+${C.out[k]} ${RES_NAME[k]}`, k === 'plank' ? '#e0b277' : '#e9c9a0', 14); flyer(k, b.x, b.y - 40, PILE[k][0], PILE[k][1], .9); }
+          for (const k in C.out){ G.stock[k] += C.out[k]; flow(k, C.out[k]); bflow(s.job, k, C.out[k]); floater(b.x, b.y - 62, `+${C.out[k]} ${RES_NAME[k]}`, k === 'plank' ? '#e0b277' : '#e9c9a0', 14); flyer(k, b.x, b.y - 40, PILE[k][0], PILE[k][1], .9); }
           if (C.out.plank) G.planksMade += C.out.plank; if (C.out.ration) G.rationsMade += C.out.ration;
           for (const k in C.out) G.made[k] = (G.made[k] || 0) + C.out[k];
           if (dist(s.x, s.y, G.hero.x, G.hero.y) < 400) sfx(s.job === 'saw' ? 'chop' : 'put');
@@ -2237,7 +2240,7 @@ function updateSurvivor(s, dt){
         if (got > 0){ s.carry = { type: Gd.res, n: got }; s.task = 'back'; } else s.task = 'find';
       }
     } else if (s.task === 'back'){
-      if (magnetFly(s) || moveTo(s, b.x, b.y + b.r + 12, speed, dt)){ flow(Gd.res, s.carry.n); G.stock[Gd.res] += s.carry.n; G.made[Gd.res] = (G.made[Gd.res] || 0) + s.carry.n; floater(b.x, b.y - 60, `+${s.carry.n} ${RES_NAME[Gd.res]}`, '#d8d2c4', 14); s.carry = null; s.task = 'find'; }
+      if (magnetFly(s) || moveTo(s, b.x, b.y + b.r + 12, speed, dt)){ flow(Gd.res, s.carry.n); bflow(s.job, Gd.res, s.carry.n); G.stock[Gd.res] += s.carry.n; G.made[Gd.res] = (G.made[Gd.res] || 0) + s.carry.n; floater(b.x, b.y - 60, `+${s.carry.n} ${RES_NAME[Gd.res]}`, '#d8d2c4', 14); s.carry = null; s.task = 'find'; }
     }
     return;
   }
@@ -2260,7 +2263,7 @@ function updateSurvivor(s, dt){
         if (got > 0){ s.carry = { type: 'wood', n: got }; s.task = 'back'; } else s.task = 'find';
       }
     } else if (s.task === 'back'){
-      if (magnetFly(s) || moveTo(s, b.x + 26, b.y + b.r + 10, speed, dt)){ flow('wood', s.carry.n); G.stock.wood += s.carry.n; G.woodTotal += s.carry.n; floater(s.x, s.y - 40, '+' + s.carry.n, '#e0b277'); s.carry = null; s.task = 'find'; }
+      if (magnetFly(s) || moveTo(s, b.x + 26, b.y + b.r + 10, speed, dt)){ flow('wood', s.carry.n); bflow(s.job, 'wood', s.carry.n); G.stock.wood += s.carry.n; G.woodTotal += s.carry.n; floater(s.x, s.y - 40, '+' + s.carry.n, '#e0b277'); s.carry = null; s.task = 'find'; }
     }
   } else if (K === 'mine'){
     const idx = G.survivors.filter(o => o.job === 'mine').indexOf(s), a = idx * 1.3 + 2.2;
@@ -2268,7 +2271,7 @@ function updateSurvivor(s, dt){
     else if (s.task === 'dig'){
       s.dir = Math.atan2(b.y - s.y, b.x - s.x); s.timer -= dt * work * (lvl('rail') ? 1.6 : 1);
       if (Math.random() < dt * 2.5 && dist(s.x, s.y, G.hero.x, G.hero.y) < 400) sfx('mine');
-      if (s.timer <= 0){ s.timer = 5; G.stock.coal++; flow('coal', 1); G.coalCollected++; floater(b.x, b.y - 60, '+1', '#9aa8c8'); flyer('coal', b.x, b.y - 30, 70, 32, .9); }
+      if (s.timer <= 0){ s.timer = 5; G.stock.coal++; flow('coal', 1); bflow(s.job, 'coal', 1); G.coalCollected++; floater(b.x, b.y - 60, '+1', '#9aa8c8'); flyer('coal', b.x, b.y - 30, 70, 32, .9); }
     }
   } else if (K === 'hunter'){
     const L = lvl(s.job);
@@ -2289,7 +2292,7 @@ function updateSurvivor(s, dt){
         s.herd = null; s.task = 'home';
       }
     }
-    else if (s.task === 'home'){ if (magnetFly(s) || moveTo(s, 0, -78, speed, dt)){ const fu = s.carry.fur || 1; G.stock.meat += s.carry.n; G.stock.fur += fu; flow('meat', s.carry.n); flow('fur', fu); floater(s.x, s.y - 40, `+${s.carry.n} Fleisch, +${fu} Fell`, '#ff9a8a'); s.carry = null; s.task = 'start'; } }
+    else if (s.task === 'home'){ if (magnetFly(s) || moveTo(s, 0, -78, speed, dt)){ const fu = s.carry.fur || 1; G.stock.meat += s.carry.n; G.stock.fur += fu; flow('meat', s.carry.n); flow('fur', fu); bflow(s.job, 'meat', s.carry.n); bflow(s.job, 'fur', fu); floater(s.x, s.y - 40, `+${s.carry.n} Fleisch, +${fu} Fell`, '#ff9a8a'); s.carry = null; s.task = 'start'; } }
   }
 }
 
@@ -2508,7 +2511,7 @@ function updateFish(dt){
   const front = q.find(c => (c.ci || 0) === ci && c.slot === 0 && c.state === 'wait' && dist(c.x, c.y, c.tx, c.ty) < 14);
   if (built && !F.broken && F.cs[ci] > 0 && front && (heroAt || lvl('server') > 0) && F.serveTs[ci] <= 0){
     F.serveTs[ci] = Math.max(.5, .95 - .1 * lvl('server') - .08 * (fl - 1));
-    F.cs[ci]--; F.fedTotal++;
+    F.cs[ci]--; F.fedTotal++; if (!heroAt) bflow('server', 'fed', 1);
     F.coinAcc = (F.coinAcc || 0) + MOD.coinPer(); const coins = Math.floor(F.coinAcc); F.coinAcc -= coins; G.stock.coins += coins; flow('coins', coins);
     floater(cp.x + 18, cp.y - 54, '+' + coins, '#ffd34a', 17); flyer('coin', front.x, front.y - 30, cp.x + 18, cp.y - 40, .3);
     flyer('portion', cp.x, cp.y - 24, front.x, front.y - 34, .22); if (dist(cp.x, cp.y, G.hero.x, G.hero.y) < 600) sfx('coin');
@@ -2568,6 +2571,7 @@ function cutFish(x, y){
   const F = G.fish, n = MOD.yield(); F.tIn--; F.tOut += n; F.portionsMade += n;
   burst(FZ.table.x + rnd(-10, 10), FZ.table.y - 34, '#f3a08a', 6, 80, 200, 2.5);
   if (dist(x, y, G.hero.x, G.hero.y) < 450) sfx('chop');
+  return n;
 }
 function splash(x, y){ burst(x, y - 4, '#bfe3ff', 8, 90, 250, 2.5); if (dist(x, y, G.hero.x, G.hero.y) < 450) sfx('splash'); }
 function updateWorker(w, dt){
@@ -2578,14 +2582,14 @@ function updateWorker(w, dt){
     if (w.task === 'start' || w.task === 'go'){ w.task = 'go'; if (moveTo(w, hole.x + 4, hole.y + 24, sp, dt)){ w.task = 'fish'; w.timer = AUTO.angler.t[lvl('angler')]; } }
     else if (w.task === 'fish'){
       w.moving = false; w.dir = -Math.PI / 2; w.timer -= dt * MOD.fishSpeed();
-      if (w.timer <= 0){ w.n++; F.fishCaught++; hole.rip = 1; splash(hole.x, hole.y); flyer('fish', hole.x, hole.y, w.x, w.y - 45, .3); if (w.n >= 3) w.task = 'deliver'; else w.timer = AUTO.angler.t[lvl('angler')]; }
+      if (w.timer <= 0){ w.n++; F.fishCaught++; bflow('angler', 'fish', 1); hole.rip = 1; splash(hole.x, hole.y); flyer('fish', hole.x, hole.y, w.x, w.y - 45, .3); if (w.n >= 3) w.task = 'deliver'; else w.timer = AUTO.angler.t[lvl('angler')]; }
     } else if (w.task === 'deliver'){
       if (moveTo(w, FZ.table.x - 46, FZ.table.y + 14, sp, dt)){ F.tIn += w.n; flyer('fish', w.x, w.y - 40, FZ.table.x - 40, FZ.table.y - 12, .3); w.n = 0; w.task = 'go'; }
     }
   } else if (w.role === 'cook'){
     if (moveTo(w, FZ.table.x + [-8, 22, -34, 48][w.idx % 4], FZ.table.y + 26 + (w.idx >= 2 ? 16 : 0), sp, dt)){
       w.moving = false; w.dir = -Math.PI / 2;
-      if (F.tIn > 0){ w.cut += dt * MOD.work() / AUTO.cook.t[lvl('cook')]; w.swing = Math.abs(Math.sin(G.t * 9)); if (w.cut >= 1){ w.cut = 0; cutFish(w.x, w.y); } }
+      if (F.tIn > 0){ w.cut += dt * MOD.work() / AUTO.cook.t[lvl('cook')]; w.swing = Math.abs(Math.sin(G.t * 9)); if (w.cut >= 1){ w.cut = 0; bflow('cook', 'portion', cutFish(w.x, w.y)); } }
       else { w.swing = 0; if (!w.bubble && Math.random() < dt * .03) say(w, 'Mehr Fisch!', 1.8); }
     }
   } else if (w.role === 'loader'){
@@ -3336,7 +3340,7 @@ function drawBuilding(b){
       drawPerson(x, y - 72, { coat: '#556b2f', dir: G.t, scale: .55 });
       break;
   }
-  if (L > 1 && b.kind !== 'wonder'){ ctx.fillStyle = 'rgba(0,0,0,.55)'; rr(ctx, x - 12, y + 6, 24, 14, 7); ctx.fill(); ctx.fillStyle = '#ffd27a'; ctx.font = 'bold 10px system-ui'; ctx.textAlign = 'center'; ctx.fillText('St.' + L, x, y + 16.5); }
+  if (L > 1 && b.kind !== 'wonder' && (PLATE_SKIP.has(b.id) || !b.id)){ ctx.fillStyle = 'rgba(0,0,0,.55)'; rr(ctx, x - 12, y + 6, 24, 14, 7); ctx.fill(); ctx.fillStyle = '#ffd27a'; ctx.font = 'bold 10px system-ui'; ctx.textAlign = 'center'; ctx.fillText('St.' + L, x, y + 16.5); }
   ctx.restore();
 }
 function drawFurnace(){
@@ -3564,8 +3568,9 @@ function drawPadLabel(id){
   const p = padPos(id); if (!p || !padNear(id, p)) return;
   const b = G.buildings[id], d = BDEFS[id], cost = getCost(id);
   if (d.plot && !b.kind){ ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(14,30,52,.85)'; rr(ctx, p.x - 74, p.y - 84, 148, 30, 10); ctx.fill(); ctx.fillStyle = '#ffd27a'; ctx.fillText('🔨 Freier Bauplatz', p.x, p.y - 64); return; }
-  const title = d.plot ? (b.level === 0 ? `${bName(id)} bauen` : `${bName(id)} → St. ${b.level + 1}`) : id === 'wall' && b.level > 0 ? `Verstärken → ${WALL_NAMES[b.level + 1]}` : id === 'fence' && G.fish.broken ? 'Zaun reparieren' : id === 'furnace' ? (b.level === 0 ? 'Ofen entzünden' : `Ofen → Stufe ${b.level + 1}`) : (b.level === 0 ? (d.label0 || d.name) : `${d.name} → St. ${b.level + 1}`);
+  let title = d.plot ? (b.level === 0 ? `${bName(id)} bauen` : `${bName(id)} → St. ${b.level + 1}`) : id === 'wall' && b.level > 0 ? `Verstärken → ${WALL_NAMES[b.level + 1]}` : id === 'fence' && G.fish.broken ? 'Zaun reparieren' : id === 'furnace' ? (b.level === 0 ? 'Ofen entzünden' : `Ofen → Stufe ${b.level + 1}`) : (b.level === 0 ? (d.label0 || d.name) : `${d.name} → St. ${b.level + 1}`);
   const items = Object.keys(cost).map(t => [t, cost[t] - (b.paid[t] || 0)]).filter(i => i[1] > 0);
+  if (b.level){ const rt = Object.entries(bRate(id)).filter(e => e[1] > 0).map(([t, n]) => `+${n} ${RES_NAME[t] || RATE_NAME[t]}`).join(', '); if (rt) title += ` · ${rt}/min`; }
   ctx.font = 'bold 13px system-ui'; const tw = ctx.measureText(title).width; const w = Math.max(tw + 20, items.length * 52 + 12), y = p.y - 70 + (padActive === id ? Math.sin(G.t * 8) * 2 : 0);
   ctx.fillStyle = 'rgba(14,30,52,.85)'; rr(ctx, p.x - w / 2, y - 18, w, 46, 10); ctx.fill(); ctx.strokeStyle = 'rgba(255,210,120,.6)'; ctx.lineWidth = 1.5; ctx.stroke();
   ctx.beginPath(); ctx.moveTo(p.x - 7, y + 28); ctx.lineTo(p.x, y + 36); ctx.lineTo(p.x + 7, y + 28); ctx.fillStyle = 'rgba(14,30,52,.85)'; ctx.fill();
@@ -3577,6 +3582,30 @@ function drawPadLabel(id){
     const have = G.stock[t] + carried(t) >= n;
     ctx.fillStyle = have ? '#ffffff' : '#ff9a8a'; ctx.textAlign = 'left'; ctx.fillText(n, ix + 11, y + 18);
   });
+}
+// Namensschild unter jedem gebauten Gebäude, mit Stufe und aktueller Produktion pro Minute
+const PLATE_SKIP = new Set(['furnace', 'wall']), RATE_NAME = { fish: 'Fische', portion: 'Portionen', fed: 'gefüttert', sapling: 'Setzlinge' };
+function drawNamePlate(id){
+  const b = G.buildings[id]; if (!b || !b.level || PLATE_SKIP.has(id) || (b.x === undefined)) return;
+  { const p = padPos(id); if (p && padNear(id, p)) return; } // dann zeigt das Ausbau-Schild Name und Produktion
+  const v = view(); if (b.x < v.x0 - 150 || b.x > v.x1 + 150 || b.y < v.y0 - 100 || b.y > v.y1 + 100) return;
+  const mx = maxLv(id), name = bName(id), lv = b.level >= mx ? `St. ${b.level} ★` : `St. ${b.level}`;
+  const rate = Object.entries(bRate(id)).filter(e => e[1] > 0);
+  const y = b.y + (b.r || 30) * .55 + 20, z = clamp(1 / ZOOM, .8, 1.6);
+  ctx.save(); ctx.translate(b.x, y); ctx.scale(z, z);
+  ctx.font = 'bold 11.5px system-ui'; const t1 = `${name} · ${lv}`, w1 = ctx.measureText(t1).width;
+  ctx.font = 'bold 11px system-ui';
+  const parts = rate.map(([t, n]) => [t, `+${n}${RES_NAME[t] ? '' : ' ' + RATE_NAME[t]}`]), pw = parts.reduce((a, p) => a + 16 + ctx.measureText(p[1]).width + 8, 0) + (parts.length ? ctx.measureText('/min').width : 0);
+  const w = Math.max(w1, pw) + 16, h = parts.length ? 34 : 19;
+  ctx.fillStyle = 'rgba(14,30,52,.72)'; rr(ctx, -w / 2, -10, w, h, 7); ctx.fill();
+  ctx.strokeStyle = b.level >= mx ? 'rgba(255,210,120,.55)' : 'rgba(255,255,255,.18)'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.textAlign = 'center'; ctx.font = 'bold 11.5px system-ui'; ctx.fillStyle = '#f2e6cf'; ctx.fillText(t1, 0, 4);
+  if (parts.length){
+    ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'left'; let x = -pw / 2;
+    for (const [t, txt] of parts){ if (RES_NAME[t] || ICON_URL[t]) drawIcon(ctx, t === 'coins' ? 'coin' : t, x + 7, 15, 13); ctx.fillStyle = '#9fe09a'; ctx.fillText(txt, x + 16, 19); x += 16 + ctx.measureText(txt).width + 8; }
+    ctx.fillStyle = 'rgba(220,230,245,.7)'; ctx.fillText('/min', x - 6, 19);
+  }
+  ctx.restore();
 }
 function drawBubble(s){
   if (!s.bubble) return;
@@ -3694,6 +3723,7 @@ function render(){
   worldTf(ctx);
   drawGlows();
   // Beschriftungen obenauf
+  for (const id in BDEFS) drawNamePlate(id);
   for (const id in BDEFS) drawPadLabel(id);
   for (const s of G.survivors) drawBubble(s);
   for (const c of G.fish.crowd) drawBubble(c);

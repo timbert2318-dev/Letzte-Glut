@@ -93,13 +93,16 @@ leuchtenden Bauplatz stellt. Dann wandern die Rohstoffe aus Rucksack und Lager h
 * **Wohnraum und Holz:** Ab Ofen Stufe 3 bringt jede Ofenstufe zwei neue Zeltplätze (bis zu 19 Zelte), Zelte haben
   vier Stufen (2 bis 8 Betten). Eine zweite Holzfällerhütte steht im Westwald, beide Hütten gehen bis Stufe 4
   (5 Arbeiter), Holzfäller liefern an ihrer Hütte ab. Die Kohlemine geht bis Stufe 3.
+* **Namensschilder und Produktion:** Unter jedem gebauten Gebäude steht ein Schild mit Name und Stufe (★ = voll
+  ausgebaut), dazu die aktuelle Produktion pro Minute (gleitend über die letzte Minute), z. B. „+120 Holz/min“,
+  „+24 Portionen/min“ oder „+3 Setzlinge/min“. Steht der Held am Ausbauplatz, zeigt das Ausbau-Schild die Produktion.
 * **Sagenhafte Schätze:** In drei Ruinen draußen im Eis liegen einzigartige Stücke: die Axt „Frostbiss“ (fällt Bäume
   3,2× so schnell, Schaden 30), die Spitzhacke „Glutherz“ (baut 3,2× so schnell ab, auch Erz) und das Schwert
   „Nordlicht“ (Schaden 80, trifft im Umkreis und stößt Gegner zurück). Je wertvoller der Schatz, desto weiter draußen
   liegt die Ruine. Schatzruinen senden einen goldenen Lichtstrahl aus und sind auf der Minikarte als Stern markiert,
   im Ausrüstungs-Menü (Taste E) stehen Hinweise zu Richtung und Entfernung. Funde werden gespeichert.
 * **Forsthütte und Aufforsten:** Gefällte Bäume wachsen nicht von selbst nach, es bleiben Stümpfe. Holzfäller
-  suchen dann immer weiter entfernte Bäume. Die Forsthütte (ab Holzfällerhütte, 3 Stufen, 1 bis 3 Förster) setzt
+  suchen dann immer weiter entfernte Bäume. Die Forsthütte (ab Holzfällerhütte Stufe 2 oder Nacht 2, 3 Stufen, 1 bis 3 Förster) setzt
   auf Stümpfe und freie Flächen in ihrer Nähe neue Setzlinge, die nach etwa einer Minute (mit höherer Stufe schneller)
   zu fällbaren Bäumen heranwachsen. Setzlinge und gepflanzte Bäume bleiben im Spielstand erhalten. Die Hütte kann
   auch auf einem freien Bauplatz errichtet werden.
