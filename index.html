@@ -178,6 +178,7 @@
   .brow button{grid-row:1/3;grid-column:2;cursor:pointer;border:0;border-radius:9px;padding:6px 10px;font:inherit;font-weight:800;background:#2c4468;color:#eaf3ff}
   .bgrp{margin:12px 0 2px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:#9fd0ff;text-align:left}
   .eps{display:grid;gap:6px;margin:10px auto;max-width:520px;text-align:left}.eps div{padding:6px 10px;border-radius:9px;background:rgba(255,255,255,.06)}.eps .ok{color:#9fe09a}.eps .no{color:#ff9a8a}
+  .eps img{width:18px;height:18px;vertical-align:-4px;margin:0 2px 0 6px}.eps .miss{color:#ff9a8a;white-space:nowrap}
   .tbtn{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;border-radius:12px;padding:10px 14px;font:inherit;font-weight:800;background:#2f5a3a;color:#eaffea}
   .tbtn[disabled]{background:#3a3a44;color:#99a;cursor:default}.tbtn small{font-weight:600;opacity:.8}
   @media (max-width:560px){.modes{grid-template-columns:1fr}}
@@ -337,7 +338,7 @@
   <h2>Pause</h2><p>Das Eis wartet.</p>
   <button class="go" id="bResume">WEITER</button><button class="go alt" id="bRestart1">MENÜ</button>
   <div class="startBtns small"><button class="go alt" id="bCoop">SPIELER 2 BEITRETEN</button><button class="go alt" id="bShareP">ZWISCHENSTAND TEILEN</button><button class="go alt" id="bExport">SPIELSTAND-CODE</button><button class="go alt" id="bSkin">GRAFIK: KENNEY</button><button class="go alt" id="bPad">ABSTAND OBEN: AUTO</button><button class="go alt lbOnly" id="bLbPause">IN BESTENLISTE EINTRAGEN</button></div>
-  <div class="ver"><span id="mapNo"></span> · Version 02.12. 09:00 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
+  <div class="ver"><span id="mapNo"></span> · Version 02.12. 10:00 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
 </div></div>
 
 <div class="screen" id="sOver"><div class="card panel">
@@ -1470,6 +1471,20 @@ const EPOCHS = [
     req: [['Ofen Stufe 9', () => lvl('furnace') >= 9], ['28 Bewohner', () => campCount() >= 28], ['100 Stahl hergestellt', () => (G.made.steel || 0) >= 100], ['3 Gebäude auf Dampf-Stufe ausgebaut', () => Object.keys(G.buildings).filter(id => EPOCH_KINDS.has(G.buildings[id].kind) && baseLevels(id).length && G.buildings[id].level > baseLevels(id).length).length >= 3]],
     cost: { plank: 400, steel: 150, tools: 60, coins: 5000 } },
 ];
+// Jede Epoche begrenzt den Ofen: Glut bis Stufe 6, Dampf bis Stufe 9, danach offen. Weiter geht es nur über den Aufstieg.
+const FURNACE_CAP = [6, 9, Infinity];
+const furnaceCap = () => FURNACE_CAP[Math.min(2, G.epoch || 0)];
+const furnaceCapped = () => lvl('furnace') >= furnaceCap();
+function epochGate(dt){
+  if (!furnaceCapped()) return;
+  const h = G.hero, p = BDEFS.furnace.pad, near = dist(h.x, h.y, p[0], p[1]) < 46;
+  if (!G.flags) G.flags = {};
+  if (!G.flags['capHint' + (G.epoch || 0)]){ G.flags['capHint' + (G.epoch || 0)] = true; const nx = EPOCHS[(G.epoch || 0) + 1];
+    setTimeout(() => showStory('Grenze des Zeitalters', 'Der Ofen kann nicht weiter wachsen', `Mit dem Wissen dieses Zeitalters ist der Ofen ausgereizt: Stufe ${lvl('furnace')} ist das Höchste, was Holz und Eisen hergeben.\n\nDer nächste Schritt ist der Aufstieg ins ${nx.n}. Erst danach lässt sich der Ofen weiter ausbauen.\n\nVoraussetzungen und Kosten stehen im Menü „Epochen“ (Taste B, Reiter Epochen) oder am Ofen-Bauplatz.`), 500); }
+  h.epochDwell = near ? (h.epochDwell || 0) + dt : 0;
+  if (h.epochDwell > .5 && !h.epochAsked){ h.epochAsked = true; openPanel('epoch'); }
+  if (!near) h.epochAsked = false;
+}
 const epochReady = () => { const E = EPOCHS[(G.epoch || 0) + 1]; return !!E && E.req.every(r => r[1]()) && Object.entries(E.cost).every(([t, v]) => G.stock[t] >= v); };
 function ascend(){
   if (!epochReady()) return; const E = EPOCHS[G.epoch + 1];
@@ -1574,7 +1589,7 @@ function levelsOf(id){
   return (LV_CACHE[key] = base.concat([e1, e2]));
 }
 const maxLv = id => { const b = G.buildings[id], base = baseLevels(id).length; return base + (EPOCH_KINDS.has(b.kind) && base ? Math.min(2, G.epoch || 0) : 0); };
-function padPos(id){ const b = G.buildings[id], d = BDEFS[id]; if (id === 'fence' && G.fish.broken && lvl('fishzone')) return padXY(id); if (d.plot && !b.kind) return d.req() ? padXY(id) : null; if (id !== 'furnace' && b.level >= maxLv(id)) return null; if (!d.req()) return null; return padXY(id); }
+function padPos(id){ const b = G.buildings[id], d = BDEFS[id]; if (id === 'furnace' && furnaceCapped()) return null; if (id === 'fence' && G.fish.broken && lvl('fishzone')) return padXY(id); if (d.plot && !b.kind) return d.req() ? padXY(id) : null; if (id !== 'furnace' && b.level >= maxLv(id)) return null; if (!d.req()) return null; return padXY(id); }
 function getCost(id){ const L = G.buildings[id].level; return id === 'fence' && G.fish.broken ? { wood: 10 } : id === 'furnace' && L >= 5 ? furnaceCost(L) : BDEFS[id].plot && !G.buildings[id].kind ? {} : levelsOf(id)[L]; }
 function nearestHole(){ let best = null, bd = 1e9; for (const h of G.fish.holes){ const d = dist(h.x, h.y, G.hero.x, G.hero.y); if (d < bd){ bd = d; best = h; } } return best && { x: best.x, y: best.y, type: 'hole' }; }
 function padXY(id){ const b = G.buildings[id], d = BDEFS[id]; if (id === 'furnace') return { x: d.pad[0], y: d.pad[1] }; if (d.padAt) return { x: d.padAt[0], y: d.padAt[1] }; return b.level === 0 ? { x: b.x, y: b.y } : { x: b.x, y: b.y + b.r + 46 }; }
@@ -1681,7 +1696,7 @@ function update(dt){
   updateFish(dt);
   updateWall(dt);
   updateBuilders(dt);
-  updateMarket(dt); updateContracts(dt);
+  updateMarket(dt); updateContracts(dt); epochGate(dt);
   updateCamps(dt); updateRaids(dt); updateEvents(dt);
   for (const p of G.prints) p.life -= dt; if (G.prints.length > 260 || (G.prints[0] && G.prints[0].life <= 0)) G.prints = G.prints.filter(p => p.life > 0).slice(-260);
   G.milesT -= dt; if (G.milesT <= 0){ G.milesT = 1; checkMiles(); }
@@ -3719,6 +3734,18 @@ function drawNamePlate(id){
   }
   ctx.restore();
 }
+function drawEpochSign(){
+  if (!furnaceCapped()) return; const p = BDEFS.furnace.pad, nx = EPOCHS[(G.epoch || 0) + 1]; if (!nx) return;
+  const ready = epochReady(), pu = .5 + .5 * Math.sin(G.t * 3);
+  ctx.save(); ctx.translate(p[0], p[1]);
+  ctx.setLineDash([8, 6]); ctx.lineDashOffset = -G.t * 20; ctx.strokeStyle = `rgba(200,170,255,${.5 + pu * .4})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(0, 0, 44, 22, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+  ctx.font = 'bold 13px system-ui'; const t1 = `🏛 Aufstieg: ${nx.n}`, t2 = ready ? 'bereit! Hier draufstellen' : 'Ofen ausgereizt · Voraussetzungen im Menü Epochen';
+  ctx.font = 'bold 12px system-ui'; const w = Math.max(ctx.measureText(t1).width + 30, ctx.measureText(t2).width + 20);
+  ctx.fillStyle = 'rgba(30,18,52,.9)'; rr(ctx, -w / 2, -88, w, 44, 10); ctx.fill(); ctx.strokeStyle = ready ? '#9fe09a' : 'rgba(200,170,255,.7)'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.textAlign = 'center'; ctx.font = 'bold 13px system-ui'; ctx.fillStyle = '#e6d6ff'; ctx.fillText(t1, 0, -70);
+  ctx.font = 'bold 11.5px system-ui'; ctx.fillStyle = ready ? '#9fe09a' : '#cdbfe6'; ctx.fillText(t2, 0, -53);
+  ctx.restore();
+}
 function drawBubble(s){
   if (!s.bubble) return;
   ctx.font = 'bold 12px system-ui'; const w = ctx.measureText(s.bubble).width + 16, x = s.x, y = s.y - 70 - (s.carry ? 12 : 0);
@@ -3838,6 +3865,7 @@ function render(){
   // Beschriftungen obenauf
   for (const id in BDEFS) drawNamePlate(id);
   for (const id in BDEFS) drawPadLabel(id);
+  drawEpochSign();
   for (const s of G.survivors) drawBubble(s);
   for (const c of G.fish.crowd) drawBubble(c);
   for (const w of G.fish.workers) drawBubble(w);
@@ -4427,15 +4455,16 @@ function renderPanel(){
     for (const [g, ids] of BUILD_GROUPS){
       html += `<div class="bgrp">${g}</div>`;
       for (const id of ids){
-        const b = G.buildings[id], d = BDEFS[id], p = padPos(id), mx = id === 'furnace' ? '∞' : maxLv(id);
-        let st; if (p) st = b.level === 0 && !d.req() ? FIX_REQ[id] : `${b.level ? 'Ausbau' : 'Bau'}: ${costTxt(getCost(id))}`; else if (b.level >= maxLv(id) && b.level > 0) st = 'höchste Stufe' + (EPOCH_KINDS.has(b.kind) && (G.epoch || 0) < 2 ? ' · nächste Epoche bringt mehr' : ''); else st = 'gesperrt: ' + (FIX_REQ[id] || '');
+        const b = G.buildings[id], d = BDEFS[id], p = padPos(id), mx = id === 'furnace' ? (furnaceCap() === Infinity ? '∞' : furnaceCap()) : maxLv(id);
+        let st; if (id === 'furnace' && furnaceCapped()) st = `Grenze des Zeitalters · weiter nur mit Aufstieg ins ${EPOCHS[(G.epoch || 0) + 1].n} (Reiter Epochen)`; else if (p) st = b.level === 0 && !d.req() ? FIX_REQ[id] : `${b.level ? 'Ausbau' : 'Bau'}: ${costTxt(getCost(id))}`; else if (b.level >= maxLv(id) && b.level > 0) st = 'höchste Stufe' + (EPOCH_KINDS.has(b.kind) && (G.epoch || 0) < 2 ? ' · nächste Epoche bringt mehr' : ''); else st = 'gesperrt: ' + (FIX_REQ[id] || '');
         html += `<div class="brow"><b>${d.name}</b><span class="bs">St. ${b.level}/${mx}</span><small>${ROLE_TXT[id] ? ROLE_TXT[id] + ' · ' : ''}${st}</small>${p ? `<button data-mark="${id}">📍</button>` : ''}</div>`;
       }
     }
     html += '</div>';
   } else if (panelTab === 'epoch'){
     const E = G.epoch || 0, nx = EPOCHS[E + 1];
-    html = `<p class="thead">Aktuell: <b>${EPOCHS[E].n}</b><br><small>${EPOCHS[E].d}</small></p>`;
+    html = `<p class="thead">Aktuell: <b>${EPOCHS[E].n}</b><br><small>${EPOCHS[E].d}</small></p>`
+      + (nx ? `<p class="thead"><small>In diesem Zeitalter wächst der Ofen bis Stufe <b>${furnaceCap()}</b>${furnaceCapped() ? ' – <b style="color:#ffb347">erreicht! Der Aufstieg ist jetzt der nächste Schritt.</b>' : ` (jetzt ${lvl('furnace')}).`} Danach geht es nur mit dem Aufstieg weiter${E + 1 < 2 ? ` (dann bis Stufe ${FURNACE_CAP[E + 1]})` : ' (dann ohne Grenze)'}.</small></p>` : '');
     if (nx){
       html += `<h3 class="mhead">Nächste Epoche: ${nx.n}</h3><p class="thead"><small>${nx.d}</small></p><div class="eps">` + nx.req.map(([t, f]) => `<div class="${f() ? 'ok' : 'no'}">${f() ? '✔' : '✘'} ${t}</div>`).join('')
         + `<div>Kosten: ${costNeed(nx.cost)}</div></div><div style="text-align:center"><button class="go" id="bAscend" ${epochReady() ? '' : 'disabled style="opacity:.5"'}>AUFSTEIGEN</button></div>`;

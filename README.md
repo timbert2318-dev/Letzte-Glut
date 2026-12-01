@@ -242,6 +242,10 @@ Spiel automatisch die gezeichnete Grafik.
   (vorher 50 Werkzeug bzw. 300 Patronen pro Minute auf Kosten von Eisen und Kohle); der Steinbruch bringt
   5 statt 3 Stein pro Gang.
 * **Epochen (Reiter „Epochen“), wie in *Anno*:**
+  * *Grenze je Zeitalter:* Im Zeitalter der Glut wächst der Ofen nur bis Stufe 6, im Dampfzeitalter bis Stufe 9,
+    erst im Zeitalter des Stroms ohne Grenze. Ist die Grenze erreicht, verschwindet der Ofen-Ausbauplatz; an seiner
+    Stelle steht ein violettes Schild „Aufstieg: …“. Eine Szene erklärt, dass jetzt der Aufstieg der nächste Schritt
+    ist, und wer sich auf das Schild stellt, landet direkt im Reiter Epochen.
   * *Dampfzeitalter* (Ofen 6, 15 Bewohner, 60 Eisen hergestellt, Wachhaus oder 2 Türme; 250 Bretter,
     200 Stein, 100 Eisen, 20 Werkzeug, 1500 Münzen): Backstein, Blechdächer, Schornsteine, Dampfkessel am
     Ofen; Stahlwerk; jedes Wohn-, Produktions- und Verteidigungsgebäude +1 Stufe (mehr Arbeitsplätze,
