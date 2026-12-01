@@ -336,7 +336,7 @@
   <h2>Pause</h2><p>Das Eis wartet.</p>
   <button class="go" id="bResume">WEITER</button><button class="go alt" id="bRestart1">MENÜ</button>
   <div class="startBtns small"><button class="go alt" id="bCoop">SPIELER 2 BEITRETEN</button><button class="go alt" id="bShareP">ZWISCHENSTAND TEILEN</button><button class="go alt" id="bExport">SPIELSTAND-CODE</button><button class="go alt" id="bSkin">GRAFIK: KENNEY</button><button class="go alt" id="bPad">ABSTAND OBEN: AUTO</button><button class="go alt lbOnly" id="bLbPause">IN BESTENLISTE EINTRAGEN</button></div>
-  <div class="ver"><span id="mapNo"></span> · Version 01.12. 21:00 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
+  <div class="ver"><span id="mapNo"></span> · Version 01.12. 21:30 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
 </div></div>
 
 <div class="screen" id="sOver"><div class="card panel">
@@ -2902,7 +2902,8 @@ function loadGame(){
   if (G.fish.unlocked && !G.fish.broken) for (let i = 0; i < 6; i++) spawnCrowd(i * .1);
   if (G.isNight) G.spawnQ = 3;
   syncWorkers(); syncBuilders();
-  offlineGain(Math.min(7200, (Date.now() - d.savedAt) / 1000));
+  // Kein Offline-Ertrag: Solange das Spiel geschlossen ist, steht die Welt still.
+  G.offline = null;
   return true;
 }
 function offlineGain(sec){
@@ -4663,7 +4664,7 @@ $('quest').onclick = () => { questMin = !questMin; try { localStorage.setItem('l
 applyQuestMin();
 $('bZoomIn').onclick = () => setZoom(zoomMul * 1.2); $('bZoomOut').onclick = () => setZoom(zoomMul / 1.2);
 $('bSound').onclick = () => { muted = !muted; $('bSound').textContent = muted ? '🔇' : '🔊'; audio(); };
-addEventListener('visibilitychange', () => { if (document.hidden && G && G.started) saveGame(); });
+addEventListener('visibilitychange', () => { if (document.hidden && G && G.started){ if (!G.over) setPause(true); saveGame(); } });
 addEventListener('pagehide', () => { if (G && G.started) saveGame(); });
 updateStartScreen();
 

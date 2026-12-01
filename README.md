@@ -57,8 +57,8 @@ leuchtenden Bauplatz stellt. Dann wandern die Rohstoffe aus Rucksack und Lager h
 * **Erbe (Prestige):** Am Ende jedes Durchgangs gibt es Glutsplitter, gerechnet mit der Wurzel aus der Leistung
   (früher Tod etwa 7, Durchgang bis Nacht 14 etwa 24). Im Startmenü gibt es 12 Erbe-Boni mit kleinen Wirkungen
   und je Stufe stark steigenden Kosten.
-* **Speichern und Offline-Ertrag:** Das Spiel speichert automatisch. Mit „Weiterspielen“ geht es weiter.
-  Läuft die Fischerei-Kette vollautomatisch, verdient sie in der Abwesenheit mit halber Rate weiter (höchstens 2 Stunden).
+* **Speichern und Pause:** Das Spiel speichert automatisch. Mit „Weiterspielen“ geht es genau dort weiter. Solange
+  das Spiel geschlossen oder im Hintergrund ist, steht die Welt still (kein Offline-Ertrag), und es pausiert von selbst.
 * **Lagerzaun:** Ein Ring um das ganze Lager mit vier Toren. Stufe 1 ist ein Holzzaun, Stufe 2 ein verstärkter
   Zaun, Stufe 3 eine Steinmauer. Wölfe und Bären müssen sich durchbeißen. Durchbrüche reparierst du mit Holz,
   ein roter Pfeil zeigt die nächste Lücke. Für dich und deine Leute öffnen sich die Tore immer, Siedler finden
@@ -314,7 +314,7 @@ Noch offen für später: Jahreszeiten mit eigenen Bossen (*Don't Starve*), Erkun
   im Startmenü die Herausforderung.
 * **Spielstand als Code:** Im Pausenmenü erzeugt „Spielstand-Code“ einen kurzen Text (komprimiert,
   etwa 1–3 KB). Im Startmenü lädt „Spielstand-Code laden“ ihn wieder ein. So kann jemand anderes genau
-  diesen Stand weiterspielen, oder man selbst wechselt vom PC aufs Handy. Offline-Ertrag gibt es dabei nicht.
+  diesen Stand weiterspielen, oder man selbst wechselt vom PC aufs Handy.
 * **Link-Adresse:** Läuft das Spiel öffentlich über https (z. B. GitHub Pages), zeigt der Link auf
   diese Adresse, sonst auf die Claude-Artefakt-Seite. Damit andere den Link öffnen können, muss die
   Seite für sie freigegeben sein.
@@ -347,7 +347,6 @@ Spiele wie Cookie Clicker, Melvor Idle, Kittens Game und A Dark Room teilen ein 
 | Muster | Umsetzung hier |
 |---|---|
 | Prestige mit dauerhaftem Bonus (Cookie Clicker) | Erbe mit Glutsplittern |
-| Offline-Ertrag als Grund zurückzukommen | Fischerei-Kette verdient mit halber Rate weiter |
 | Meilensteine dosieren neue Inhalte und geben Boni | 12 Meilensteine mit Boni |
 | Automatisierung statt Dauerklicken, erste nach wenigen Minuten | Angler → Koch → Ausgeber |
 | Verzweigte Upgrade-Bäume mit Voraussetzungen | Fertigkeiten- und Technologiebaum |
