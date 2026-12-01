@@ -93,6 +93,11 @@ leuchtenden Bauplatz stellt. Dann wandern die Rohstoffe aus Rucksack und Lager h
 * **Wohnraum und Holz:** Ab Ofen Stufe 3 bringt jede Ofenstufe zwei neue Zeltplätze (bis zu 19 Zelte), Zelte haben
   vier Stufen (2 bis 8 Betten). Eine zweite Holzfällerhütte steht im Westwald, beide Hütten gehen bis Stufe 4
   (5 Arbeiter), Holzfäller liefern an ihrer Hütte ab. Die Kohlemine geht bis Stufe 3.
+* **Lieferverträge am Handelsposten:** Steht der Held am Handelsposten, erscheint oben rechts der Knopf 📜 (oder
+  Taste H). Dort schließt man Verträge ab: Händler liefern alle 30 Sekunden 5, 10 oder 20 Bretter, Holz oder Kohle
+  (ab Handelsposten Stufe 2 auch Stein, Eisen und Werkzeug) und kassieren bei jeder Lieferung Münzen. Größere Mengen
+  sind günstiger, Stufe 2 senkt die Preise. Stufe 1 erlaubt 2 Verträge gleichzeitig, Stufe 2 drei. Reichen die Münzen
+  nicht, fällt die Lieferung aus. Das Fenster zeigt Kosten und Münzeinnahmen pro Minute.
 * **Namensschilder und Produktion:** Unter jedem gebauten Gebäude steht ein Schild mit Name und Stufe (★ = voll
   ausgebaut), dazu die aktuelle Produktion pro Minute (gleitend über die letzte Minute), z. B. „+120 Holz/min“,
   „+24 Portionen/min“ oder „+3 Setzlinge/min“. Steht der Held am Ausbauplatz, zeigt das Ausbau-Schild die Produktion.
