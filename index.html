@@ -273,7 +273,7 @@
   <div class="opts" id="freeOpts">
     <button class="opt" id="oRaid"></button><button class="opt" id="oRich"></button>
   </div>
-  <div class="opts"><button class="opt" id="oDiff"></button><button class="opt" id="oCoop"></button></div>
+  <div class="opts"><button class="opt" id="oMap"></button><button class="opt" id="oDiff"></button><button class="opt" id="oCoop"></button></div>
   <p class="mult" id="oMult"></p>
   <div class="startBtns"><button class="go" id="bGo">LOS GEHT'S</button><button class="go alt" id="bModeBack">ZURÜCK</button></div>
 </div></div>
@@ -312,7 +312,7 @@
   <h2>Pause</h2><p>Das Eis wartet.</p>
   <button class="go" id="bResume">WEITER</button><button class="go alt" id="bRestart1">MENÜ</button>
   <div class="startBtns small"><button class="go alt" id="bCoop">SPIELER 2 BEITRETEN</button><button class="go alt" id="bShareP">ZWISCHENSTAND TEILEN</button><button class="go alt" id="bExport">SPIELSTAND-CODE</button><button class="go alt" id="bSkin">GRAFIK: KENNEY</button><button class="go alt" id="bPad">ABSTAND OBEN: AUTO</button><button class="go alt lbOnly" id="bLbPause">IN BESTENLISTE EINTRAGEN</button></div>
-  <div class="ver">Version 30.11. 21:05 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
+  <div class="ver"><span id="mapNo"></span> · Version 01.12. 10:00 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
 </div></div>
 
 <div class="screen" id="sOver"><div class="card panel">
@@ -582,7 +582,8 @@ function sfx(name){
 // =====================================================================
 const DAY_LEN = 110, NIGHT_START = 66, NIGHT_END = 106;
 // Abstand im Lager: alle Positionen, Wärmekreise und Wege sind um diesen Faktor gestreckt
-const LS = 1.3;
+const LS = 1.5; // Maßstab des Lagers (Gebäude, Wege, Wärme); 1.3 war die frühere, engere Fassung
+const LSR = LS / 1.3;
 const HEAT = [115, 275, 375, 485, 600, 720].map((v, i) => i ? Math.round(v * LS) : v);
 const MAXFUEL = [0, 60, 90, 130, 170, 220];
 const FUEL_VAL = { coal: 4, wood: 1.5 };
@@ -648,12 +649,12 @@ for (const id in BDEFS){ const d = BDEFS[id]; if (id === 'furnace') continue; d.
   for (const id in BDEFS){ const d = BDEFS[id]; taken.push([d.x, d.y, (d.r || 30) + 70]); taken.push([d.x, d.y + (d.r || 30) + 46, 70]); if (d.padAt) taken.push([d.padAt[0], d.padAt[1], 75]); }
   const segD = (x, y, ax, ay, bx, by) => { const t = clamp(((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2), 0, 1); return Math.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay)); };
   const plots = [];
-  for (const r of [280, 360, 440, 515]) for (let deg = 7; deg < 360; deg += 13){
+  for (const r of [280, 360, 440, 515].map(v => Math.round(v * LSR))) for (let deg = 7; deg < 360; deg += 11){
     const a = deg * Math.PI / 180, x = Math.round(Math.cos(a) * r), y = Math.round(Math.sin(a) * r);
     if (r > WRr - 80) continue;
-    if ([0, 90, 180, 270].some(g => { const ga = g * Math.PI / 180, along = x * Math.cos(ga) + y * Math.sin(ga); return along > 0 && Math.abs(-x * Math.sin(ga) + y * Math.cos(ga)) < 60; })) continue;
+    if ([0, 90, 180, 270].some(g => { const ga = g * Math.PI / 180, along = x * Math.cos(ga) + y * Math.sin(ga); return along > 0 && Math.abs(-x * Math.sin(ga) + y * Math.cos(ga)) < 70 * LSR; })) continue;
     if (segD(x, y, 325 * LS, -40 * LS, 70, 52) < 60) continue;
-    if (taken.some(([tx, ty, tr]) => Math.hypot(x - tx, y - ty) < tr) || plots.some(p => Math.hypot(x - p[0], y - p[1]) < 112)) continue;
+    if (taken.some(([tx, ty, tr]) => Math.hypot(x - tx, y - ty) < tr) || plots.some(p => Math.hypot(x - p[0], y - p[1]) < 135 * LSR)) continue;
     plots.push([x, y]);
   }
   // Freie Bauplätze: Was darauf entsteht, entscheidet der Held (Zelt, Werkstatt, Turm …)
@@ -664,8 +665,8 @@ for (const id in BDEFS){ const d = BDEFS[id]; if (id === 'furnace') continue; d.
 }
 // Weitere Bauplätze vor dem Lagerzaun, für spätere Ofenstufen
 {
-  const out = [], free = (x, y) => Object.values(BDEFS).every(d => Math.hypot(x - d.x, y - d.y) > (d.r || 30) + 110 && (!d.padAt || Math.hypot(x - d.padAt[0], y - d.padAt[1]) > 100)) && out.every(p => Math.hypot(x - p[0], y - p[1]) > 120);
-  for (const r of [720, 820, 920]) for (let deg = 4; deg < 360; deg += 10){
+  const out = [], free = (x, y) => Object.values(BDEFS).every(d => Math.hypot(x - d.x, y - d.y) > (d.r || 30) + 120 * LSR && (!d.padAt || Math.hypot(x - d.padAt[0], y - d.padAt[1]) > 110 * LSR)) && out.every(p => Math.hypot(x - p[0], y - p[1]) > 140 * LSR);
+  for (const r of [720, 830, 940].map(v => Math.round(v * LSR))) for (let deg = 4; deg < 360; deg += 8){
     const a = deg * Math.PI / 180, x = Math.round(Math.cos(a) * r), y = Math.round(Math.sin(a) * r);
     if (x > -560 * LS && x < 470 * LS && y < -400 * LS) continue; // Futterstelle im Norden
     if ([0, 90, 180, 270].some(g => { const ga = g * Math.PI / 180, along = x * Math.cos(ga) + y * Math.sin(ga); return along > 0 && Math.abs(-x * Math.sin(ga) + y * Math.cos(ga)) < 70; })) continue;
@@ -948,12 +949,13 @@ function newHero(){
     actT: 0, swing: 0, atkT: 0, dead: false, deadT: 0, hurtT: 0, padT: 0, unloadT: 0, fullWarned: false, coldWarned: false,
     xp: 0, level: 1, sp: ER('e5'), fishT: 0, rod: null, rodT: 0, breathT: 0, stepD: 0 };
 }
-function newGame(){
-  RNG = mulberry32(20261129);
+const CLASSIC_SEED = 20261129;
+function newGame(seed){
+  seed = seed || CLASSIC_SEED; RNG = mulberry32(seed);
   G = {
     t: 0, clock: 0, cycleOn: false, phase: 0, isNight: false, nightNo: 0, nightsSurvived: 0, blizzard: false, nightF: 0,
     stock: { wood: 10 * ER('e1'), coal: 8 * ER('e6'), meat: 0, coins: 0, plank: 0, ration: 0, stone: 0, ore: 0, iron: 0, tools: 0, fur: 0, coat: 0, ammo: 0, steel: 0, parts: 0 }, epoch: 0, flowCur: {}, flowHist: [], flowT: 10, convMode: {}, worldR: worldRadius(0), genL: 4, made: {}, fuel: 0, chapter: 1, planksMade: 0, rationsMade: 0, builders: [], marketT: 0, heat: heatOf(0), furnaceOutT: 0, hungry: false,
-    hero: newHero(), hero2: null, coopZ: 1, mode: 'story', set: { ...DEF_SET }, camps: [], campsDestroyed: 0, chiefKilled: false, storyDone: false, raidT: 240, raidsSeen: 0, revenge: false, guardFollow: false,
+    seed, hero: newHero(), hero2: null, coopZ: 1, mode: 'story', set: { ...DEF_SET }, camps: [], campsDestroyed: 0, chiefKilled: false, storyDone: false, raidT: 240, raidsSeen: 0, revenge: false, guardFollow: false,
     evT: 200, evWorkT: 0, evCold: false, trader: null, crates: [], loreIdx: 0, flags: {},
     skills: {}, tech: {}, miles: [], gear: { axe: 0, pick: 0, rod: 0, melee: 0, ranged: 0 }, flashes: [], zoomMul: 1, wall: { hp: new Array(SEGN).fill(0), breachT: 0 }, prints: [], milesT: 0, saveT: 10,
     fish: { unlocked: false, holes: FZ.holes.map(h => ({ x: h[0], y: h[1], rip: 0 })), tIn: 0, tOut: 0, cutProg: 0, cs: [0, 0, 0], serveTs: [0, 0, 0], dock: 0, truck: null, truckT: 30, trucksDone: 0, hp: 0, broken: false,
@@ -1189,7 +1191,7 @@ const TRADES = [
   { give: { coal: 40 }, get: { ammo: 30 } }, { give: { coins: 90 }, get: { ore: 30 } }, { give: { stone: 40 }, get: { coins: 35 } },
   { give: { coins: 250 }, get: { sp: 1 } }, { give: { ration: 10 }, get: { coins: 50 } }, { give: { coins: 40 }, get: { meat: 25 } }, { give: { coins: 70 }, get: { stone: 40 } },
 ];
-const TRADER_POS = { x: 39, y: 312 };
+const TRADER_POS = { x: Math.round(30 * LS), y: Math.round(240 * LS) };
 function updateEvents(dt){
   G.evWorkT = Math.max(0, G.evWorkT - dt);
   if (G.trader){ G.trader.t -= dt; if (G.trader.t <= 0 || G.isNight){ G.trader = null; toast('Der Händler zieht weiter.'); } else if (!G.trader.seen && heroList().some(h => !h.dead && dist(h.x, h.y, TRADER_POS.x, TRADER_POS.y) < 60)){ G.trader.seen = true; openTrade(); } else if (G.trader.seen && heroList().every(h => dist(h.x, h.y, TRADER_POS.x, TRADER_POS.y) > 110)) G.trader.seen = false; }
@@ -1277,7 +1279,7 @@ function updateHerds(dt){
 }
 // Erzeugt einen neuen Ring der Welt mit eigenem Zufall, damit er beim Laden gleich aussieht
 function generateRing(r0, r1, seed){
-  const saved = RNG; RNG = mulberry32(9000 + seed * 7919);
+  const saved = RNG; RNG = mulberry32(9000 + seed * 7919 + ((G && G.seed) || CLASSIC_SEED) % 100003 * 31);
   const area = Math.PI * (r1 * r1 - r0 * r0), rr = () => Math.sqrt(rnd(r0 * r0, r1 * r1));
   const place = (type, n, rMin, pad) => placeClusters(type, n, () => { const a = rnd(TAU), r = rr(); return r < rMin ? null : [Math.cos(a) * r, Math.sin(a) * r]; }, pad);
   if (seed >= 5) for (let k = 0; k < 40; k++){ const a = rnd(TAU), r = rnd(r0 + 150, r1 - 150); if (addCamp(Math.cos(a) * r, Math.sin(a) * r, seed - 4, false)) break; }
@@ -1332,7 +1334,7 @@ function genWorld(){
   // Kohlefelder im Osten
   placeClusters('coal', 65, () => polar((RNG() - .5) * 1.9, rnd(k(420), k(1150))), 50);
   // Deko
-  for (let i = 0; i < 270; i++){ const a = rnd(TAU), r = rnd(170, k(1250)); if (inZone(Math.cos(a) * r, Math.sin(a) * r) || Math.abs(r - WR) < 40) continue; G.decor.push({ kind: pick(['rock', 'rock', 'bush', 'bush', 'drift', 'ruin']), x: Math.cos(a) * r, y: Math.sin(a) * r, s: rnd(.7, 1.4), r: rnd(TAU) }); }
+  for (let i = 0; i < 270; i++){ const a = rnd(TAU), r = rnd(170, k(1250)); if (r < WR + 70 || inZone(Math.cos(a) * r, Math.sin(a) * r) || Math.abs(r - WR) < 40) continue; G.decor.push({ kind: pick(['rock', 'rock', 'bush', 'bush', 'drift', 'ruin']), x: Math.cos(a) * r, y: Math.sin(a) * r, s: rnd(.7, 1.4), r: rnd(TAU) }); }
   // Erfrorene Überlebende
   spawnFrozen(k(-300), k(-300));
   [[430, 380], [-560, 330], [660, -430], [-720, -560], [480, -720], [820, 180]].forEach(p => spawnFrozen(k(p[0]), k(p[1])));
@@ -1712,7 +1714,7 @@ function updateHero(dt){
   }
   const [ix, iy] = inputVec(h.p2 ? 1 : 0);
   const warm = inHeat(h.x, h.y);
-  const sp = 200 * MOD.speed() * (h.warmth < 25 ? .75 : 1) * (G.blizzard && G.isNight && !warm ? .8 : 1);
+  const sp = 215 * MOD.speed() * (h.warmth < 25 ? .75 : 1) * (G.blizzard && G.isNight && !warm ? .8 : 1);
   h.vx = lerp(h.vx, ix * sp, 1 - Math.exp(-dt * 14)); h.vy = lerp(h.vy, iy * sp, 1 - Math.exp(-dt * 14));
   const oy = h.y, oR = Math.hypot(h.x, h.y);
   h.x += h.vx * dt; h.y += h.vy * dt; if (G.hero2) coopLeash(h); collide(h, 12);
@@ -2072,7 +2074,7 @@ function updateSurvivor(s, dt){
   // camp
   if (s.cold >= 100){ s.mode = 'sick'; s.carry = null; if (s.target){ s.target.claimed = Math.max(0, s.target.claimed - 1); s.target = null; } say(s, 'Ich erfriere … ich muss zum Ofen!'); return; }
   const huddle = G.blizzard && G.isNight;
-  const speed = 98 * (G.hungry ? .6 : 1) * (warm ? 1 : .8);
+  const speed = 106 * (G.hungry ? .6 : 1) * (warm ? 1 : .8);
   const work = (G.hungry ? .5 : 1) * (warm ? 1 : .6) * MOD.work();
   if (huddle || !s.job){
     const a = s.id * 2.4 + (huddle ? 0 : Math.sin(G.t * .2 + s.id) * .6), r = huddle ? 72 : 120 + (s.id % 3) * 22;
@@ -2684,7 +2686,7 @@ function saveData(){
   const h = G.hero, F = G.fish, h2 = G.hero2;
   return { v: 2, savedAt: Date.now(), t: G.t, clock: G.clock, cycleOn: G.cycleOn, phase: G.phase, isNight: G.isNight, nightNo: G.nightNo, nightsSurvived: G.nightsSurvived, blizzard: G.blizzard,
     stock: G.stock, fuel: G.fuel, heat: G.heat, hungry: G.hungry, questIdx: G.questIdx, rescued: G.rescued, kills: G.kills, coalCollected: G.coalCollected, woodTotal: G.woodTotal,
-    runId: G.runId || '', epoch: G.epoch || 0, convMode: G.convMode || {}, mode: G.mode, set: G.set, camps: G.camps.map(c => [c.alive ? 1 : 0, Math.round(c.hp)]), campsDestroyed: G.campsDestroyed, chiefKilled: G.chiefKilled, storyDone: G.storyDone, raidT: Math.round(G.raidT), raidsSeen: G.raidsSeen, revenge: G.revenge, guardFollow: G.guardFollow, evT: Math.round(G.evT), loreIdx: G.loreIdx, flags: G.flags,
+    seed: G.seed, runId: G.runId || '', epoch: G.epoch || 0, convMode: G.convMode || {}, mode: G.mode, set: G.set, camps: G.camps.map(c => [c.alive ? 1 : 0, Math.round(c.hp)]), campsDestroyed: G.campsDestroyed, chiefKilled: G.chiefKilled, storyDone: G.storyDone, raidT: Math.round(G.raidT), raidsSeen: G.raidsSeen, revenge: G.revenge, guardFollow: G.guardFollow, evT: Math.round(G.evT), loreIdx: G.loreIdx, flags: G.flags,
     convOff: G.convOff || {}, ruinsDone: G.ruins.map((r, i) => r.looted ? i : -1).filter(i => i >= 0), ruinsLooted: G.ruinsLooted || 0, emiles: G.emiles || {}, wonderDone: !!G.wonderDone, gear: G.gear, made: G.made, chapter: G.chapter, planksMade: G.planksMade, rationsMade: G.rationsMade, endless: G.endless, won: G.won, shardsGiven: G.shardsGiven || 0, skills: G.skills, tech: G.tech, miles: G.miles, wallHp: G.wall.hp.map(Math.round),
     hero: { x: h.x, y: h.y, hp: h.hp, warmth: h.warmth, carry: h.carry, xp: h.xp, level: h.level, sp: h.sp },
     coop: h2 ? { x: h2.x, y: h2.y, hp: h2.hp, warmth: h2.warmth, carry: h2.carry } : null,
@@ -2698,7 +2700,7 @@ function clearSave(){ try { localStorage.removeItem('letzteGlut.save'); } catch 
 function loadGame(){
   let d; try { d = JSON.parse(localStorage.getItem('letzteGlut.save') || 'null'); } catch (e) { return false; }
   if (!d || d.v !== 2) return false;
-  newGame();
+  newGame(d.seed);
   for (const k of ['t', 'clock', 'cycleOn', 'phase', 'isNight', 'nightNo', 'nightsSurvived', 'blizzard', 'stock', 'fuel', 'heat', 'hungry', 'questIdx', 'rescued', 'kills', 'coalCollected', 'woodTotal', 'endless', 'won', 'shardsGiven', 'skills', 'tech', 'miles', 'chapter', 'planksMade', 'rationsMade', 'made', 'gear', 'emiles', 'wonderDone', 'convOff', 'mode', 'set', 'campsDestroyed', 'chiefKilled', 'storyDone', 'raidT', 'raidsSeen', 'revenge', 'guardFollow', 'evT', 'loreIdx', 'flags', 'epoch', 'convMode', 'runId']) if (d[k] !== undefined) G[k] = d[k];
   G.stock = Object.assign({ steel: 0, parts: 0, wood: 0, coal: 0, meat: 0, coins: 0, plank: 0, ration: 0, stone: 0, ore: 0, iron: 0, tools: 0, fur: 0, coat: 0, ammo: 0 }, G.stock);
   Object.assign(G.hero, d.hero);
@@ -3256,7 +3258,7 @@ function drawFurnace(){
   ctx.restore();
 }
 // Straßenlaternen im Zeitalter des Stroms
-const LAMPS = []; for (const g of [0, 90, 180, 270]) for (const r of [210, 330, 450]){ const a = g * Math.PI / 180, o = 46; LAMPS.push({ x: Math.cos(a) * r - Math.sin(a) * o, y: Math.sin(a) * r + Math.cos(a) * o }); }
+const LAMPS = []; for (const g of [0, 90, 180, 270]) for (const r of [210, 330, 450].map(v => v * LSR)){ const a = g * Math.PI / 180, o = 46; LAMPS.push({ x: Math.cos(a) * r - Math.sin(a) * o, y: Math.sin(a) * r + Math.cos(a) * o }); }
 function drawLamp(l){ ctx.fillStyle = '#3a3f48'; ctx.fillRect(l.x - 2, l.y - 46, 4, 46); ctx.fillRect(l.x - 2, l.y - 48, 12, 3); ctx.fillStyle = `rgba(235,245,255,${.5 + G.nightF * .5})`; ctx.beginPath(); ctx.arc(l.x + 9, l.y - 44, 4, 0, TAU); ctx.fill(); }
 function drawWolf(e){
   ctx.save(); ctx.translate(e.x, e.y); const f = Math.cos(e.dir) >= 0 ? 1 : -1; ctx.scale(f, 1);
@@ -3395,8 +3397,23 @@ function drawHare(e){
 }
 function hpBar(x, y, w, f, col = '#ff6b6b'){ ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(x - w / 2 - 1, y - 1, w + 2, 6); ctx.fillStyle = col; ctx.fillRect(x - w / 2, y, w * clamp(f, 0, 1), 4); }
 
+// Nur Bauplätze in der Nähe, das Wegweiser-Ziel und das Aufgabenziel werden voll angezeigt
+let padFocus = null;
+function padNear(id, p){
+  if (id === G.markPad || padActive === id) return true;
+  if (padFocus && Math.abs(padFocus.x - p.x) < 4 && Math.abs(padFocus.y - p.y) < 4) return true;
+  return heroList().some(h => dist(h.x, h.y, p.x, p.y) < 300);
+}
 function drawPadGround(id){
   const p = padPos(id); if (!p) return;
+  const b0 = G.buildings[id];
+  if (!padNear(id, p)){
+    // Weit weg: nur ein dezenter Hinweis
+    ctx.save(); ctx.translate(p.x, p.y);
+    if (BDEFS[id].plot && !b0.kind){ ctx.strokeStyle = 'rgba(120,90,60,.45)'; ctx.lineWidth = 2.5; for (const [sx, sy] of [[-30, -12], [30, -12], [-30, 12], [30, 12]]){ ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx, sy - 9); ctx.stroke(); } }
+    else { ctx.setLineDash([6, 8]); ctx.strokeStyle = 'rgba(255,210,120,.32)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, 0, 40, 20, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.restore(); return;
+  }
   const act = padActive === id, pu = .5 + .5 * Math.sin(G.t * 4);
   ctx.save(); ctx.translate(p.x, p.y);
   ctx.fillStyle = act ? 'rgba(255,200,90,.32)' : 'rgba(255,200,90,.14)'; ctx.beginPath(); ctx.ellipse(0, 0, 44, 22, 0, 0, TAU); ctx.fill();
@@ -3407,7 +3424,7 @@ function drawPadGround(id){
   ctx.restore();
 }
 function drawPadLabel(id){
-  const p = padPos(id); if (!p) return;
+  const p = padPos(id); if (!p || !padNear(id, p)) return;
   const b = G.buildings[id], d = BDEFS[id], cost = getCost(id);
   if (d.plot && !b.kind){ ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(14,30,52,.85)'; rr(ctx, p.x - 74, p.y - 84, 148, 30, 10); ctx.fill(); ctx.fillStyle = '#ffd27a'; ctx.fillText('🔨 Freier Bauplatz', p.x, p.y - 64); return; }
   const title = d.plot ? (b.level === 0 ? `${bName(id)} bauen` : `${bName(id)} → St. ${b.level + 1}`) : id === 'wall' && b.level > 0 ? `Verstärken → ${WALL_NAMES[b.level + 1]}` : id === 'fence' && G.fish.broken ? 'Zaun reparieren' : id === 'furnace' ? (b.level === 0 ? 'Ofen entzünden' : `Ofen → Stufe ${b.level + 1}`) : (b.level === 0 ? (d.label0 || d.name) : `${d.name} → St. ${b.level + 1}`);
@@ -3472,6 +3489,7 @@ function render(){
   if (inV0(v, FZ.lake.x, FZ.lake.y, 260)) drawLake();
   // Bodenmarker
   for (const d of G.decor) if ((d.kind === 'drift' && !inHeat(d.x, d.y, -20)) || d.kind === 'bush') if (d.x > v.x0 && d.x < v.x1 && d.y > v.y0 && d.y < v.y1) drawDecor(d);
+  { const q = QUESTS[G.questIdx]; padFocus = q && q.tgt ? q.tgt() : null; }
   for (const id in BDEFS) drawPadGround(id);
   for (const d of G.drops){ const b = Math.abs(Math.sin(d.t * 5)) * 4; shadow(d.x, d.y + 2, 7, 3, .25); drawIcon(ctx, d.type, d.x, d.y - 6 - b, 16); }
 
@@ -3978,12 +3996,12 @@ function applyMode(m){
   if (m.mode === 'free'){ G.endless = true; G.chapter = 2; }
   if (G.set.rich){ const S = G.stock; S.wood += 60; S.coal += 30; S.meat += 15; S.coins += 80; S.plank += 20; }
 }
-function setPause(p){ if (!G.started || G.over) return; G.paused = p; $('sPause').classList.toggle('on', p); if (p) updateCoopBtn(); }
+function setPause(p){ if (!G.started || G.over) return; G.paused = p; $('sPause').classList.toggle('on', p); if (p){ updateCoopBtn(); $('mapNo').textContent = G.seed === CLASSIC_SEED ? 'klassische Karte' : `Karte Nr. ${G.seed}`; } }
 function togglePause(){ if (['sWin', 'sTree', 'sStory', 'sTrade', 'sShare', 'sPlot'].some(id => $(id).classList.contains('on'))) return; setPause(!G.paused); }
 function start(resume){
   audio();
   let fresh = false;
-  if (!(resume && loadGame())){ clearSave(); newGame(); applyMode(modeSel); META.runs++; saveMeta(); fresh = true; }
+  if (!(resume && loadGame())){ clearSave(); newGame(modeSel.map === 'classic' ? CLASSIC_SEED : 1 + Math.floor(Math.random() * 999999)); applyMode(modeSel); META.runs++; saveMeta(); fresh = true; }
   G.started = true; cam.x = G.hero.x; cam.y = G.hero.y;
   for (const s of document.querySelectorAll('.screen')) s.classList.remove('on');
   if (resume && G.offline){
@@ -4279,13 +4297,14 @@ if (lbOn()){
   document.querySelectorAll('[data-bf]').forEach(b => b.onclick = () => { boardFilter = b.dataset.bf; renderBoard(); });
 }
 // ---------- Moduswahl, Geschichte, Händler, Wache ----------
-let modeSel = { mode: 'story', diff: 1, raid: 2, rich: 0, coop: false };
+let modeSel = { mode: 'story', diff: 1, raid: 2, rich: 0, coop: false, map: 'random' };
 try { Object.assign(modeSel, JSON.parse(localStorage.getItem('letzteGlut.mode') || '{}'), { coop: false }); } catch (e) {}
 function renderMode(){
   const m = modeSel; $('mStory').classList.toggle('on', m.mode === 'story'); $('mFree').classList.toggle('on', m.mode === 'free');
   $('freeOpts').style.display = m.mode === 'free' ? '' : 'none';
   $('oDiff').textContent = `Schwierigkeit: ${DIFFS[m.diff].n}`; $('oRaid').textContent = `Plünderer: ${RAIDS[m.raid].n}`; $('oRich').textContent = `Startvorräte: ${m.rich ? 'reichlich' : 'normal'}`;
   $('oCoop').textContent = `Spieler: ${m.coop ? '2 (ein Gerät)' : '1'}`;
+  $('oMap').textContent = `Karte: ${m.map === 'classic' ? 'klassisch' : 'zufällig'}`;
   $('oMult').textContent = `Glutsplitter fürs Erbe: × ${scoreMult(m.mode, m).toFixed(2).replace('.', ',')}`;
 }
 function openMode(coop){ modeSel.coop = !!coop; for (const sc of document.querySelectorAll('.screen')) sc.classList.remove('on'); $('sMode').classList.add('on'); renderMode(); }
@@ -4293,8 +4312,9 @@ $('mStory').onclick = () => { modeSel.mode = 'story'; renderMode(); }; $('mFree'
 $('oDiff').onclick = () => { modeSel.diff = (modeSel.diff + 1) % DIFFS.length; renderMode(); };
 $('oRaid').onclick = () => { modeSel.raid = (modeSel.raid + 1) % RAIDS.length; renderMode(); };
 $('oRich').onclick = () => { modeSel.rich = modeSel.rich ? 0 : 1; renderMode(); };
+$('oMap').onclick = () => { modeSel.map = modeSel.map === 'classic' ? 'random' : 'classic'; renderMode(); };
 $('oCoop').onclick = () => { modeSel.coop = !modeSel.coop; renderMode(); };
-$('bGo').onclick = () => { try { localStorage.setItem('letzteGlut.mode', JSON.stringify({ mode: modeSel.mode, diff: modeSel.diff, raid: modeSel.raid, rich: modeSel.rich })); } catch (e) {} start(false); };
+$('bGo').onclick = () => { try { localStorage.setItem('letzteGlut.mode', JSON.stringify({ mode: modeSel.mode, diff: modeSel.diff, raid: modeSel.raid, rich: modeSel.rich, map: modeSel.map })); } catch (e) {} start(false); };
 $('bModeBack').onclick = () => { $('sMode').classList.remove('on'); $('sStart').classList.add('on'); };
 $('bStoryOk').onclick = () => { $('sStory').classList.remove('on'); if (!['sWin', 'sPause', 'sTree', 'sTrade'].some(id => $(id).classList.contains('on'))) G.paused = false; const cb = storyCb; storyCb = null; if (cb) cb(); };
 $('bPlotClose').onclick = closePlot;

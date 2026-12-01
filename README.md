@@ -179,6 +179,18 @@ Schneekappe, Kohlefelsen werden dunkel eingefärbt. Ofen, Zäune, Futterstelle, 
 gezeichnet. Im Pausenmenü schaltet „Grafik: Kenney / Gezeichnet“ um; fehlen die Bilddateien, nutzt das
 Spiel automatisch die gezeichnete Grafik.
 
+## Zufällige Karten und aufgeräumtes Lager
+
+* **Zufällige Karte:** Jedes neue Spiel erzeugt eine eigene Welt (Wälder, Kohle-, Stein- und Erzfelder,
+  Rotwild, Ruinen, Lager der Frostklingen, Erfrorene). Das Lager in der Mitte bleibt gleich. Bei
+  „Neues Spiel“ lässt sich auch die klassische Karte wählen; die Kartennummer steht im Pausenmenü und
+  wird mit dem Spielstand gespeichert.
+* **Mehr Platz:** Das Lager ist rund 15 % größer (Maßstab `LS` 1,5 statt 1,3), Bauplätze haben mindestens
+  177 Einheiten Abstand zueinander. Held und Bewohner laufen etwas schneller, damit die Wege nicht bremsen.
+* **Weniger Unruhe:** Beschriftungen und Kosten von Bauplätzen erscheinen nur in der Nähe, beim
+  Wegweiser-Ziel und beim Aufgabenziel; entfernte Bauplätze sind nur dezent markiert. Im Lager liegen
+  keine Steine, Büsche oder Ruinenreste mehr herum.
+
 ## Bauen: freie Bauplätze, Baumenü, Epochen
 
 * **Freie Bauplätze:** Jede Ofenstufe schaltet Bauplätze frei (16 im Lager ab Stufe 2, weitere 18 vor dem
