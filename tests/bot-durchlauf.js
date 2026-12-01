@@ -9,7 +9,9 @@ const path = require('path');
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + path.resolve(__dirname, '..', 'index.html'));
   await p.evaluate(() => localStorage.clear());
-  await p.click('#bStart'); await p.click('#bGo');
+  await p.click('#bStart'); await p.click('#bGo'); await p.waitForTimeout(200);
+  // Standortwahl (Zufallskarte): wahlweise zufälliger Ort per Umgebungsvariable SITE=rnd
+  if (await p.isVisible('#bSiteOk')){ if (process.env.SITE === 'rnd') await p.click('#bSiteRnd'); await p.click('#bSiteOk'); }
   const log = await p.evaluate(() => {
     const G = LG.G, h = G.hero, F = G.fish, FZ = LG.FZ, out = [];
     let lastQ = -1, lastN = -1, deaths = 0, wasDead = false, tgt = null;

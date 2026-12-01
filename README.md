@@ -185,6 +185,13 @@ Spiel automatisch die gezeichnete Grafik.
   Rotwild, Ruinen, Lager der Frostklingen, Erfrorene). Das Lager in der Mitte bleibt gleich. Bei
   „Neues Spiel“ lässt sich auch die klassische Karte wählen; die Kartennummer steht im Pausenmenü und
   wird mit dem Spielstand gespeichert.
+* **Standort selbst wählen:** Bei einer Zufallskarte zeigt das Spiel vor dem Start die ganze Welt
+  (Wald, Kohle, Stein, Erz, Rotwild, Ruinen, Erfrorene, Lager der Frostklingen). Man tippt an, wo die Siedlung
+  stehen soll (innerhalb des gestrichelten Kreises), und sieht dazu, was im Umkreis liegt und wie weit das
+  nächste Lager der Frostklingen entfernt ist. Danach wird die Welt so verschoben, dass dieser Ort die Mitte ist;
+  das Startpaket am Lager (Start-Wäldchen, Kohle an der Mine, Stein- und Erzfeld, erste Erfrorene) kommt immer
+  mit, neu ins Bild gerückte Gegenden werden aufgefüllt, und es gibt immer drei Lager der Frostklingen samt
+  Häuptling. Der Standort wird mit dem Spielstand gespeichert.
 * **Mehr Platz:** Das Lager ist rund 15 % größer (Maßstab `LS` 1,5 statt 1,3), Bauplätze haben mindestens
   177 Einheiten Abstand zueinander. Held und Bewohner laufen etwas schneller, damit die Wege nicht bremsen.
 * **Weniger Unruhe:** Beschriftungen und Kosten von Bauplätzen erscheinen nur in der Nähe, beim

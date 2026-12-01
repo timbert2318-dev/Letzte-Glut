@@ -160,6 +160,12 @@
   .board th{font-size:11.5px;opacity:.75;text-align:left;padding:4px 6px}.board td{padding:6px;border-top:1px solid rgba(255,255,255,.08);text-align:left}.board tr.me td{color:#ffd27a;font-weight:800}
   .board td:nth-child(2){max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   @media (max-width:560px){.board th:nth-child(6),.board td:nth-child(6),.board th:nth-child(7),.board td:nth-child(7){display:none}}
+  .sitecard{max-width:560px}#siteCv{position:static;inset:auto;width:min(100%,58vh);height:auto;aspect-ratio:1;display:block;margin:8px auto;border-radius:50%;touch-action:none;cursor:crosshair}
+  .siteInfo{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:13px;margin:6px 0;text-align:center}.siteInfo div{background:rgba(255,255,255,.06);border-radius:9px;padding:5px 4px}.siteInfo b{display:block;font-size:16px}
+  .siteInfo .warn{grid-column:1/-1;color:#ff9a8a;background:rgba(255,80,60,.1)}.siteInfo .good{grid-column:1/-1;color:#9fe09a;background:rgba(80,200,80,.08)}
+  .siteLeg{font-size:11.5px;opacity:.8;margin:4px 0 0}.siteLeg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 3px 0 8px;vertical-align:-1px}
+  @media (max-width:560px){.siteInfo{grid-template-columns:repeat(3,1fr)}}
+  #sSite{z-index:62}
   #sPlot{z-index:60}.plotcard{max-width:640px}#plList{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;max-height:52vh;overflow-y:auto}
   .pbtn{cursor:pointer;text-align:left;border:2px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 10px;font:inherit;background:#22385a;color:#eaf3ff}
   .pbtn b{display:block;font-size:14px}.pbtn small{display:block;font-size:11.5px;opacity:.85;margin-top:2px}.pbtn .pc{margin-top:4px;font-size:12px;font-weight:700}
@@ -276,6 +282,15 @@
   <div class="opts"><button class="opt" id="oMap"></button><button class="opt" id="oDiff"></button><button class="opt" id="oCoop"></button></div>
   <p class="mult" id="oMult"></p>
   <div class="startBtns"><button class="go" id="bGo">LOS GEHT'S</button><button class="go alt" id="bModeBack">ZURÜCK</button></div>
+</div></div>
+
+<div class="screen" id="sSite"><div class="card panel sitecard">
+  <h2>Wo soll deine Siedlung stehen?</h2>
+  <p class="thead">Tippe auf die Karte. Der Kreis zeigt dein Lager, rote Kreuze sind Lager der Frostklingen.</p>
+  <canvas id="siteCv" width="640" height="640"></canvas>
+  <div class="siteInfo" id="siteInfo"></div>
+  <div class="startBtns"><button class="go" id="bSiteOk">HIER SIEDELN</button><button class="go alt" id="bSiteRnd">ZUFÄLLIGER ORT</button></div>
+  <p class="siteLeg"><i style="background:#2c6650"></i>Wald <i style="background:#2a2a30"></i>Kohle <i style="background:#8a857a"></i>Stein <i style="background:#c8642a"></i>Erz <i style="background:#8a5a36"></i>Rotwild <i style="background:#e0a040"></i>Ruine <i style="background:#29b6ff"></i>Erfrorene</p>
 </div></div>
 
 <div class="screen" id="sStory"><div class="card panel story">
@@ -1038,8 +1053,9 @@ function heroRuins(dt){
 // =====================================================================
 const DIR_NAMES = ['Osten', 'Südosten', 'Süden', 'Südwesten', 'Westen', 'Nordwesten', 'Norden', 'Nordosten'];
 const dirName = a => DIR_NAMES[((Math.round(a / (TAU / 8)) % 8) + 8) % 8];
-function addCamp(x, y, tier, chief){
-  if (Math.hypot(x, y) < 1300 * LS || !clusterFree(x, y, 140) || !spotFree(x, y, 120)) return false;
+function addCamp(x, y, tier, chief, force){
+  if (force){ G.nodes = G.nodes.filter(n => dist(n.x, n.y, x, y) > 170); G.decor = G.decor.filter(d => dist(d.x, d.y, x, y) > 170); }
+  else if (Math.hypot(x, y) < 1300 * LS || !clusterFree(x, y, 140) || !spotFree(x, y, 120)) return false;
   const hp = Math.round(800 * (1 + .35 * tier) * (chief ? 1.4 : 1));
   G.camps.push({ x, y, tier, chief: !!chief, alive: true, hp, maxHp: hp, guardT: 0, chiefDone: false });
   G.clusters.push({ type: 'camp', x, y, R: 140 }); spawnTotem(G.camps.length - 1);
@@ -1251,7 +1267,7 @@ function spawnDeer(hd){
 }
 function nearestHerd(from, maxD){
   let best = null, bd = maxD;
-  for (const e of G.enemies){ if (e.kind !== 'deer' || e.dead) continue; const hd = G.herds[e.herd], d = dist(hd.x, hd.y, from.x, from.y); if (d < bd){ bd = d; best = hd; } }
+  for (const e of G.enemies){ if (e.kind !== 'deer' || e.dead || G.herds[e.herd].gone) continue; const hd = G.herds[e.herd], d = dist(hd.x, hd.y, from.x, from.y); if (d < bd){ bd = d; best = hd; } }
   return best;
 }
 function updateDeer(e, dt){
@@ -1272,25 +1288,28 @@ function updateDeer(e, dt){
 }
 function updateHerds(dt){
   for (const hd of G.herds){
+    if (hd.gone) continue;
     hd.alarm = Math.max(0, hd.alarm - dt); hd.respT -= dt; if (hd.respT > 0) continue; hd.respT = 25;
     const idx = G.herds.indexOf(hd), n = G.enemies.filter(e => e.kind === 'deer' && e.herd === idx).length;
     if (n < hd.max && heroList().every(h => dist(h.x, h.y, hd.x, hd.y) > 450)) spawnDeer(hd);
   }
 }
 // Erzeugt einen neuen Ring der Welt mit eigenem Zufall, damit er beim Laden gleich aussieht
-function generateRing(r0, r1, seed){
+function generateRing(r0, r1, seed, accept){
   const saved = RNG; RNG = mulberry32(9000 + seed * 7919 + ((G && G.seed) || CLASSIC_SEED) % 100003 * 31);
-  const area = Math.PI * (r1 * r1 - r0 * r0), rr = () => Math.sqrt(rnd(r0 * r0, r1 * r1));
-  const place = (type, n, rMin, pad) => placeClusters(type, n, () => { const a = rnd(TAU), r = rr(); return r < rMin ? null : [Math.cos(a) * r, Math.sin(a) * r]; }, pad);
-  if (seed >= 5) for (let k = 0; k < 40; k++){ const a = rnd(TAU), r = rnd(r0 + 150, r1 - 150); if (addCamp(Math.cos(a) * r, Math.sin(a) * r, seed - 4, false)) break; }
-  for (let i = 0, k = 0; i < Math.round(area * .3e-6) && k < 60; k++){ const a = rnd(TAU), r = rnd(r0 + 100, r1 - 100); if (addRuin(Math.cos(a) * r, Math.sin(a) * r)) i++; }
+  const ok = accept || (() => true), rr = () => Math.sqrt(rnd(r0 * r0, r1 * r1));
+  let frac = 1; if (accept){ let h = 0; for (let i = 0; i < 400; i++){ const a = rnd(TAU), r = rr(); if (ok(Math.cos(a) * r, Math.sin(a) * r)) h++; } frac = h / 400; }
+  const area = Math.PI * (r1 * r1 - r0 * r0) * frac;
+  const place = (type, n, rMin, pad) => placeClusters(type, n, () => { const a = rnd(TAU), r = rr(), x = Math.cos(a) * r, y = Math.sin(a) * r; return r < rMin || !ok(x, y) ? null : [x, y]; }, pad);
+  if (seed >= 5 && !accept) for (let k = 0; k < 40; k++){ const a = rnd(TAU), r = rnd(r0 + 150, r1 - 150); if (addCamp(Math.cos(a) * r, Math.sin(a) * r, seed - 4, false)) break; }
+  for (let i = 0, k = 0; i < Math.round(area * .3e-6) && k < 60; k++){ const a = rnd(TAU), r = rnd(r0 + 100, r1 - 100); if (ok(Math.cos(a) * r, Math.sin(a) * r) && addRuin(Math.cos(a) * r, Math.sin(a) * r)) i++; }
   // Lichtungen für Rotwild zuerst
-  for (let i = 0, k = 0; i < Math.round(area * .35e-6) && k < 60; k++){ const a = rnd(TAU), r = rnd(r0 + 150, r1 - 150); if (addHerd(Math.cos(a) * r, Math.sin(a) * r)) i++; }
+  for (let i = 0, k = 0; i < Math.round(area * .35e-6) && k < 60; k++){ const a = rnd(TAU), r = rnd(r0 + 150, r1 - 150); if (ok(Math.cos(a) * r, Math.sin(a) * r) && addHerd(Math.cos(a) * r, Math.sin(a) * r)) i++; }
   // Seltenes zuerst, damit Erz und Stein noch Platz für ihre Gruppen finden
   place('ore', Math.round(area * .5e-5), 1400 * LS, 50); place('stone', Math.round(area * .7e-5), 650 * LS, 50);
   place('coal', Math.round(area * .6e-5), 0, 50); place('tree', Math.round(area * 1.9e-5), 0, 60);
-  for (let i = 0; i < area * 1.6e-5; i++){ const a = rnd(TAU), r = rr(), x = Math.cos(a) * r, y = Math.sin(a) * r; if (!inZone(x, y)) G.decor.push({ kind: pick(['rock', 'rock', 'bush', 'bush', 'drift', 'ruin']), x, y, s: rnd(.7, 1.4), r: rnd(TAU) }); }
-  for (let i = 0; i < (seed ? 3 : 2); i++){ for (let k = 0; k < 30; k++){ const a = rnd(TAU), r = rnd(Math.max(r0, 900 * LS), r1 - 80), x = Math.cos(a) * r, y = Math.sin(a) * r; if (spotFree(x, y, 30)){ spawnFrozen(x, y); break; } } }
+  for (let i = 0; i < area * 1.6e-5; i++){ const a = rnd(TAU), r = rr(), x = Math.cos(a) * r, y = Math.sin(a) * r; if (!inZone(x, y) && ok(x, y)) G.decor.push({ kind: pick(['rock', 'rock', 'bush', 'bush', 'drift', 'ruin']), x, y, s: rnd(.7, 1.4), r: rnd(TAU) }); }
+  for (let i = 0; i < (seed ? 3 : 2); i++){ for (let k = 0; k < 30; k++){ const a = rnd(TAU), r = rnd(Math.max(r0, 900 * LS), r1 - 80), x = Math.cos(a) * r, y = Math.sin(a) * r; if (ok(x, y) && spotFree(x, y, 30)){ spawnFrozen(x, y); break; } } }
   RNG = saved;
 }
 function expandWorld(){
@@ -1299,34 +1318,42 @@ function expandWorld(){
   }
   G.worldR = worldRadius(Math.max(4, G.genL));
 }
-function genWorld(){
-  const clear = (x, y, pad = 60) => {
-    if (Math.hypot(x, y) < 150 || inZone(x, y) || Math.abs(Math.hypot(x, y) - WR) < 40) return false;
-    for (const id in BDEFS){ const b = BDEFS[id]; if (dist(x, y, b.x, b.y) < b.r + pad) return false; if (b.pad && dist(x, y, b.x + b.pad[0], b.y + b.pad[1]) < 70) return false; }
-    if (dist(x, y, BDEFS.furnace.x, 108) < 70) return false;
-    for (const n of G.nodes) if (dist(x, y, n.x, n.y) < (n.type === 'tree' ? 42 : 38)) return false;
-    return Math.hypot(x, y) < G.worldR - 60;
-  };
-  const addTree = (x, y) => { if (clear(x, y)) G.nodes.push({ type: 'tree', x, y, amount: 8, max: 8, regrow: 0, shake: 0, s: rnd(.85, 1.2), claimed: 0 }); };
-  const addCoal = (x, y) => { if (clear(x, y, 50)) G.nodes.push({ type: 'coal', x, y, amount: 4, max: 4, regrow: 0, shake: 0, s: rnd(.85, 1.15), claimed: 0 }); };
-  // Startbäume nahe am Ofen (Nordwesten)
+// Heimat: was immer in der Nähe des Lagers liegt (Startbäume, Kohle an der Mine, Stein- und Erzfelder, erste Erfrorene)
+function placeHome(clearFirst){
   const k = v => v * LS;
-  G.clusters = [];
   const startTrees = [[-150, -185], [-215, -240], [-95, -265], [-260, -170], [-175, -305]].map(p => [k(p[0]), k(p[1])]);
-  startTrees.forEach(p => addTree(p[0], p[1])); fixedCluster('tree', startTrees);
   const mineCoal = [[410, -5], [415, -140], [480, -70], [395, 70], [520, 30]].map(p => [k(p[0]), k(p[1])]);
-  mineCoal.forEach(p => addCoal(p[0], p[1])); fixedCluster('coal', mineCoal);
-  const stoneF = [[-660, 600], [-610, 700], [-700, 510], [-520, 690], [-740, 650], [-570, 790], [-680, 760]].map(p => [k(p[0]), k(p[1])]); fixedCluster('stone', stoneF);
-  const oreF = [[1320, 720], [1250, 850], [1420, 600], [1350, 480], [1180, 800], [1460, 760]].map(p => [k(p[0]), k(p[1])]); fixedCluster('ore', oreF);
-  // Rotwild-Herden auf Lichtungen rund um das Lager
-  G.herds = []; G.ruins = []; G.camps = [];
+  const stoneF = [[-660, 600], [-610, 700], [-700, 510], [-520, 690], [-740, 650], [-570, 790], [-680, 760]].map(p => [k(p[0]), k(p[1])]);
+  const oreF = [[1320, 720], [1250, 850], [1420, 600], [1350, 480], [1180, 800], [1460, 760]].map(p => [k(p[0]), k(p[1])]);
+  const groves = [['lumber', -150, 60], ['lumber2', -110, 150]].map(([id, dx, dy]) => [BDEFS[id].x + dx * LS, BDEFS[id].y + dy * LS]);
+  const vein = [BDEFS.oremine.x + 60 * LS, BDEFS.oremine.y - 260 * LS];
+  if (clearFirst){
+    // Platz schaffen, wo die Heimat-Rohstoffe hinkommen
+    const spots = [...startTrees, ...mineCoal, ...stoneF, ...oreF].map(p => [p[0], p[1], 70]).concat([...groves, vein].map(p => [p[0], p[1], clRadius(14) + 60]));
+    G.nodes = G.nodes.filter(n => spots.every(([x, y, r]) => dist(n.x, n.y, x, y) > r));
+    G.clusters = G.clusters.filter(c => spots.every(([x, y, r]) => dist(c.x, c.y, x, y) > r + c.R));
+  }
+  // Start-Wäldchen nah am Ofen: feste Plätze, wo frei, sonst freie Stellen in der Nähe
+  startTrees.forEach(p => addNode('tree', p[0], p[1], 40)); fixedCluster('tree', startTrees);
+  { const cx = startTrees.reduce((a, p) => a + p[0], 0) / 5, cy = startTrees.reduce((a, p) => a + p[1], 0) / 5;
+    const have = () => G.nodes.filter(n => n.type === 'tree' && dist(n.x, n.y, cx, cy) < 200).length;
+    for (let tries = 0; tries < 80 && have() < 6; tries++){ const a = rnd(TAU), r = rnd(0, 190); addNode('tree', cx + Math.cos(a) * r, cy + Math.sin(a) * r, 30); } }
+  mineCoal.forEach(p => addNode('coal', p[0], p[1], 50)); fixedCluster('coal', mineCoal);
+  fixedCluster('stone', stoneF); fixedCluster('ore', oreF);
+  for (const g of groves) clusterAt('tree', g[0], g[1], 14, clRadius(14), 60);
+  clusterAt('ore', vein[0], vein[1], 9, clRadius(9), 45);
+  stoneF.forEach(p => addNode('stone', p[0], p[1], 45));
+  oreF.forEach(p => addNode('ore', p[0], p[1], 45));
+  spawnFrozen(k(-300), k(-300));
+  [[430, 380], [-560, 330], [660, -430], [-720, -560], [480, -720], [820, 180]].forEach(p => spawnFrozen(k(p[0]), k(p[1])));
+}
+function genWorld(){
+  const k = v => v * LS;
+  G.clusters = []; G.herds = []; G.ruins = []; G.camps = [];
+  placeHome(false);
   { const a0 = rnd(TAU); for (let i = 0; i < 3; i++) for (let tries = 0; tries < 60; tries++){ const a = a0 + i * TAU / 3 + rnd(-.5, .5), r = rnd(k(1500), k(2050)); if (addCamp(Math.cos(a) * r, Math.sin(a) * r, 0, i === 2)) break; } }
   for (let i = 0, tries = 0; i < 6 && tries < 200; tries++){ const a = rnd(TAU), r = rnd(k(800), k(1600)); if (addRuin(Math.cos(a) * r, Math.sin(a) * r)) i++; }
   for (let i = 0, tries = 0; i < 7 && tries < 200; tries++){ const a = rnd(TAU), r = rnd(k(780), k(1250)); if (addHerd(Math.cos(a) * r, Math.sin(a) * r)) i++; }
-  // Je ein Wäldchen direkt bei den beiden Holzfällerhütten, damit die Wege kurz bleiben
-  for (const [id, dx, dy] of [['lumber', -150, 60], ['lumber2', -110, 150]]){ const b = BDEFS[id]; clusterAt('tree', b.x + dx * LS, b.y + dy * LS, 14, clRadius(14), 60); }
-  // Zweite Erzader nördlich der Erzmine
-  { const b = BDEFS.oremine; clusterAt('ore', b.x + 60 * LS, b.y - 260 * LS, 9, clRadius(9), 45); }
   // Wäldchen im Westen und verstreut in der Welt, mit freien Wegen dazwischen
   const polar = (a, r) => [Math.cos(a) * r, Math.sin(a) * r];
   placeClusters('tree', 190, () => polar(Math.PI + (RNG() - .5) * 2.2, rnd(k(300), k(1220))), 60);
@@ -1335,13 +1362,32 @@ function genWorld(){
   placeClusters('coal', 65, () => polar((RNG() - .5) * 1.9, rnd(k(420), k(1150))), 50);
   // Deko
   for (let i = 0; i < 270; i++){ const a = rnd(TAU), r = rnd(170, k(1250)); if (r < WR + 70 || inZone(Math.cos(a) * r, Math.sin(a) * r) || Math.abs(r - WR) < 40) continue; G.decor.push({ kind: pick(['rock', 'rock', 'bush', 'bush', 'drift', 'ruin']), x: Math.cos(a) * r, y: Math.sin(a) * r, s: rnd(.7, 1.4), r: rnd(TAU) }); }
-  // Erfrorene Überlebende
-  spawnFrozen(k(-300), k(-300));
-  [[430, 380], [-560, 330], [660, -430], [-720, -560], [480, -720], [820, 180]].forEach(p => spawnFrozen(k(p[0]), k(p[1])));
-  // Steinfelder beim Steinbruch, Erzadern bei der Erzmine
-  stoneF.forEach(p => addNode('stone', p[0], p[1], 45));
-  oreF.forEach(p => addNode('ore', p[0], p[1], 45));
   generateRing(k(1250), G.worldR, 0);
+}
+// Standortwahl: Die Welt wird so verschoben, dass der gewählte Ort P die neue Mitte (der Ofen) ist
+function relocate(P){
+  if (!P || (!P.x && !P.y)) return;
+  const dx = -P.x, dy = -P.y, R = G.worldR, oldC = { x: dx, y: dy }, k = v => v * LS;
+  const mv = o => { o.x += dx; o.y += dy; };
+  for (const arr of [G.nodes, G.decor, G.herds, G.ruins, G.camps, G.clusters, G.enemies]) arr.forEach(mv);
+  for (const sv of G.survivors){ mv(sv); sv.tx = sv.x; sv.ty = sv.y; }
+  const r0 = o => Math.hypot(o.x, o.y);
+  const freeOfCamp = o => r0(o) > WR + 40 && !inZone(o.x, o.y) && Object.values(BDEFS).every(b => dist(o.x, o.y, b.x, b.y) > (b.r || 30) + 45);
+  G.nodes = G.nodes.filter(n => freeOfCamp(n) && r0(n) < R - 60);
+  G.decor = G.decor.filter(d => r0(d) > WR + 70 && !inZone(d.x, d.y) && r0(d) < R);
+  G.clusters = G.clusters.filter(c => r0(c) < R + 300 && r0(c) > WR);
+  for (const hd of G.herds) if (r0(hd) < 700 * LS || r0(hd) > R - 140) hd.gone = true;
+  G.enemies = G.enemies.filter(e => e.kind !== 'totem' && !(e.kind === 'deer' && G.herds[e.herd].gone));
+  G.ruins = G.ruins.filter(u => r0(u) > 650 * LS && r0(u) < R - 80 && !inZone(u.x, u.y));
+  G.camps = G.camps.filter(c => r0(c) > 1300 * LS && r0(c) < R - 140);
+  G.survivors = G.survivors.filter(sv => r0(sv) > 450 * LS && r0(sv) < R - 80 && !inZone(sv.x, sv.y));
+  placeHome(true);
+  // Gegenden, die durch die Verschiebung neu in die Welt rücken, auffüllen
+  generateRing(WR + 120, R, 50, (x, y) => dist(x, y, oldC.x, oldC.y) > R - 40);
+  // Frostklingen: immer drei Lager, eines davon das des Häuptlings
+  if (G.camps.length && !G.camps.some(c => c.chief)){ const c = G.camps.slice().sort((a, b) => r0(b) - r0(a))[0]; c.chief = true; c.hp = c.maxHp = Math.round(c.maxHp * 1.4); }
+  G.camps.forEach((c, i) => spawnTotem(i));
+  for (let tries = 0; G.camps.length < 3 && tries < 260; tries++){ const a = rnd(TAU), r = rnd(k(1500), Math.min(k(2050), R - 200)); addCamp(Math.cos(a) * r, Math.sin(a) * r, 0, !G.camps.some(c => c.chief), tries > 200); }
 }
 let survId = 0;
 function spawnFrozen(x, y){
@@ -2686,7 +2732,7 @@ function saveData(){
   const h = G.hero, F = G.fish, h2 = G.hero2;
   return { v: 2, savedAt: Date.now(), t: G.t, clock: G.clock, cycleOn: G.cycleOn, phase: G.phase, isNight: G.isNight, nightNo: G.nightNo, nightsSurvived: G.nightsSurvived, blizzard: G.blizzard,
     stock: G.stock, fuel: G.fuel, heat: G.heat, hungry: G.hungry, questIdx: G.questIdx, rescued: G.rescued, kills: G.kills, coalCollected: G.coalCollected, woodTotal: G.woodTotal,
-    seed: G.seed, runId: G.runId || '', epoch: G.epoch || 0, convMode: G.convMode || {}, mode: G.mode, set: G.set, camps: G.camps.map(c => [c.alive ? 1 : 0, Math.round(c.hp)]), campsDestroyed: G.campsDestroyed, chiefKilled: G.chiefKilled, storyDone: G.storyDone, raidT: Math.round(G.raidT), raidsSeen: G.raidsSeen, revenge: G.revenge, guardFollow: G.guardFollow, evT: Math.round(G.evT), loreIdx: G.loreIdx, flags: G.flags,
+    seed: G.seed, site: G.site || null, runId: G.runId || '', epoch: G.epoch || 0, convMode: G.convMode || {}, mode: G.mode, set: G.set, camps: G.camps.map(c => [c.alive ? 1 : 0, Math.round(c.hp)]), campsDestroyed: G.campsDestroyed, chiefKilled: G.chiefKilled, storyDone: G.storyDone, raidT: Math.round(G.raidT), raidsSeen: G.raidsSeen, revenge: G.revenge, guardFollow: G.guardFollow, evT: Math.round(G.evT), loreIdx: G.loreIdx, flags: G.flags,
     convOff: G.convOff || {}, ruinsDone: G.ruins.map((r, i) => r.looted ? i : -1).filter(i => i >= 0), ruinsLooted: G.ruinsLooted || 0, emiles: G.emiles || {}, wonderDone: !!G.wonderDone, gear: G.gear, made: G.made, chapter: G.chapter, planksMade: G.planksMade, rationsMade: G.rationsMade, endless: G.endless, won: G.won, shardsGiven: G.shardsGiven || 0, skills: G.skills, tech: G.tech, miles: G.miles, wallHp: G.wall.hp.map(Math.round),
     hero: { x: h.x, y: h.y, hp: h.hp, warmth: h.warmth, carry: h.carry, xp: h.xp, level: h.level, sp: h.sp },
     coop: h2 ? { x: h2.x, y: h2.y, hp: h2.hp, warmth: h2.warmth, carry: h2.carry } : null,
@@ -2700,7 +2746,7 @@ function clearSave(){ try { localStorage.removeItem('letzteGlut.save'); } catch 
 function loadGame(){
   let d; try { d = JSON.parse(localStorage.getItem('letzteGlut.save') || 'null'); } catch (e) { return false; }
   if (!d || d.v !== 2) return false;
-  newGame(d.seed);
+  newGame(d.seed); if (d.site){ relocate(d.site); G.site = d.site; }
   for (const k of ['t', 'clock', 'cycleOn', 'phase', 'isNight', 'nightNo', 'nightsSurvived', 'blizzard', 'stock', 'fuel', 'heat', 'hungry', 'questIdx', 'rescued', 'kills', 'coalCollected', 'woodTotal', 'endless', 'won', 'shardsGiven', 'skills', 'tech', 'miles', 'chapter', 'planksMade', 'rationsMade', 'made', 'gear', 'emiles', 'wonderDone', 'convOff', 'mode', 'set', 'campsDestroyed', 'chiefKilled', 'storyDone', 'raidT', 'raidsSeen', 'revenge', 'guardFollow', 'evT', 'loreIdx', 'flags', 'epoch', 'convMode', 'runId']) if (d[k] !== undefined) G[k] = d[k];
   G.stock = Object.assign({ steel: 0, parts: 0, wood: 0, coal: 0, meat: 0, coins: 0, plank: 0, ration: 0, stone: 0, ore: 0, iron: 0, tools: 0, fur: 0, coat: 0, ammo: 0 }, G.stock);
   Object.assign(G.hero, d.hero);
@@ -4002,6 +4048,10 @@ function start(resume){
   audio();
   let fresh = false;
   if (!(resume && loadGame())){ clearSave(); newGame(modeSel.map === 'classic' ? CLASSIC_SEED : 1 + Math.floor(Math.random() * 999999)); applyMode(modeSel); META.runs++; saveMeta(); fresh = true; }
+  if (fresh && G.seed !== CLASSIC_SEED && !G.site){ openSite(() => beginGame(resume, fresh)); return; }
+  beginGame(resume, fresh);
+}
+function beginGame(resume, fresh){
   G.started = true; cam.x = G.hero.x; cam.y = G.hero.y;
   for (const s of document.querySelectorAll('.screen')) s.classList.remove('on');
   if (resume && G.offline){
@@ -4296,6 +4346,53 @@ if (lbOn()){
   $('bBoardClose').onclick = () => { $('sBoard').classList.remove('on'); $(boardBack).classList.add('on'); };
   document.querySelectorAll('[data-bf]').forEach(b => b.onclick = () => { boardFilter = b.dataset.bf; renderBoard(); });
 }
+// ---------- Standortwahl am Spielbeginn ----------
+let site = { x: 0, y: 0 }, siteDone = null;
+const siteMax = () => G.worldR * .55;
+function openSite(done){
+  siteDone = done; site = { x: 0, y: 0 };
+  for (const sc of document.querySelectorAll('.screen')) sc.classList.remove('on'); $('sSite').classList.add('on'); drawSite();
+}
+function siteStats(P){
+  const R = 1100 * LS, near = o => dist(o.x, o.y, P.x, P.y) < R, c = {};
+  for (const n of G.nodes) if (near(n)) c[n.type] = (c[n.type] || 0) + 1;
+  const herds = G.herds.filter(h => !h.gone && near(h)).length, ruins = G.ruins.filter(near).length;
+  const camp = Math.min(...G.camps.map(cp => dist(cp.x, cp.y, P.x, P.y)));
+  return { tree: c.tree || 0, coal: c.coal || 0, stone: c.stone || 0, ore: c.ore || 0, herds, ruins, camp };
+}
+function drawSite(){
+  const cvS = $('siteCv'), g = cvS.getContext('2d'), S = cvS.width, c = S / 2, kk = (c - 6) / G.worldR, Pp = (x, y) => [c + x * kk, c + y * kk];
+  g.clearRect(0, 0, S, S); g.save(); g.beginPath(); g.arc(c, c, c, 0, TAU); g.clip();
+  g.fillStyle = '#1a2c48'; g.fillRect(0, 0, S, S); g.fillStyle = '#dfe9f3'; g.beginPath(); g.arc(c, c, G.worldR * kk, 0, TAU); g.fill();
+  for (const d of G.decor) if (d.kind === 'rock'){ const [x, y] = Pp(d.x, d.y); g.fillStyle = 'rgba(120,130,150,.35)'; g.fillRect(x - 1, y - 1, 2, 2); }
+  for (const n of G.nodes){ const [x, y] = Pp(n.x, n.y); g.fillStyle = { tree: '#2c6650', coal: '#2a2a30', stone: '#8a857a', ore: '#c8642a' }[n.type]; g.beginPath(); g.arc(x, y, n.type === 'tree' ? 2.2 : 3, 0, TAU); g.fill(); }
+  for (const h of G.herds) if (!h.gone){ const [x, y] = Pp(h.x, h.y); g.fillStyle = '#8a5a36'; g.beginPath(); g.arc(x, y, 6, 0, TAU); g.fill(); }
+  for (const u of G.ruins){ const [x, y] = Pp(u.x, u.y); g.fillStyle = '#e0a040'; g.fillRect(x - 5, y - 5, 10, 10); }
+  for (const sv of G.survivors){ const [x, y] = Pp(sv.x, sv.y); g.fillStyle = '#29b6ff'; g.beginPath(); g.arc(x, y, 4, 0, TAU); g.fill(); }
+  for (const cp of G.camps){ const [x, y] = Pp(cp.x, cp.y); g.strokeStyle = '#e0302a'; g.lineWidth = 4; g.beginPath(); g.moveTo(x - 8, y - 8); g.lineTo(x + 8, y + 8); g.moveTo(x + 8, y - 8); g.lineTo(x - 8, y + 8); g.stroke(); if (cp.chief){ g.fillStyle = '#ffd27a'; g.font = 'bold 14px system-ui'; g.textAlign = 'center'; g.fillText('👑', x, y - 12); } }
+  // erlaubter Bereich und gewählter Ort
+  g.setLineDash([8, 8]); g.strokeStyle = 'rgba(40,70,110,.5)'; g.lineWidth = 2; g.beginPath(); g.arc(c, c, siteMax() * kk, 0, TAU); g.stroke(); g.setLineDash([]);
+  const [px, py] = Pp(site.x, site.y);
+  g.fillStyle = 'rgba(255,170,60,.25)'; g.beginPath(); g.arc(px, py, WR * kk, 0, TAU); g.fill(); g.strokeStyle = '#ff9a3a'; g.lineWidth = 3; g.stroke();
+  g.fillStyle = '#ff7a1a'; g.beginPath(); g.arc(px, py, 7, 0, TAU); g.fill(); g.fillStyle = '#ffe28a'; g.beginPath(); g.arc(px, py, 3, 0, TAU); g.fill();
+  g.restore();
+  const st = siteStats(site), el = $('siteInfo'); el.innerHTML = '';
+  const add = (lbl, v, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; if (v !== null){ const b = document.createElement('b'); b.textContent = v; d.appendChild(b); } d.appendChild(document.createTextNode(lbl)); el.appendChild(d); };
+  add('Bäume', st.tree); add('Kohle', st.coal); add('Stein', st.stone); add('Erz', st.ore); add('Herden', st.herds); add('Ruinen', st.ruins);
+  add('m bis Frostklingen', Math.round(st.camp / 10));
+  if (st.camp < 1700 * LS) add('Achtung: Ein Lager der Frostklingen liegt nah. Mehr Überfälle zu befürchten, aber auch kürzere Wege zum Angriff.', null, 'warn');
+  else if (st.tree + st.coal > 140) add('Guter Platz: viel Holz und Kohle in der Nähe.', null, 'good');
+  add('Start-Rohstoffe (Bäume, Kohle an der Mine, Stein- und Erzfeld) kommen immer mit.', null, 'good');
+}
+function sitePick(e){
+  const r = $('siteCv').getBoundingClientRect(), S = r.width, c = S / 2, kk = (c - 6 * S / 640) / G.worldR;
+  let x = (e.clientX - r.left - c) / kk, y = (e.clientY - r.top - c) / kk; const d = Math.hypot(x, y), m = siteMax();
+  if (d > m){ x *= m / d; y *= m / d; } site = { x: Math.round(x), y: Math.round(y) }; drawSite();
+}
+$('siteCv').addEventListener('pointerdown', e => { e.preventDefault(); sitePick(e); });
+$('siteCv').addEventListener('pointermove', e => { if (e.buttons) sitePick(e); });
+$('bSiteRnd').onclick = () => { const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * siteMax(); site = { x: Math.round(Math.cos(a) * r), y: Math.round(Math.sin(a) * r) }; drawSite(); };
+$('bSiteOk').onclick = () => { relocate(site); G.site = { ...site }; $('sSite').classList.remove('on'); const d = siteDone; siteDone = null; if (d) d(); };
 // ---------- Moduswahl, Geschichte, Händler, Wache ----------
 let modeSel = { mode: 'story', diff: 1, raid: 2, rich: 0, coop: false, map: 'random' };
 try { Object.assign(modeSel, JSON.parse(localStorage.getItem('letzteGlut.mode') || '{}'), { coop: false }); } catch (e) {}
@@ -4384,7 +4481,7 @@ requestAnimationFrame(frame);
 // Als App installierbar und offline spielbar, wenn die Seite öffentlich über https läuft
 if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
 // Zugriff für automatische Tests
-window.LG = { applyMode, onHumanDown, spawnRaider, updateRaids, toggleGuard, showStory, openTrade, get modeSel(){ return modeSel; }, joinP2, leaveP2, resultTag, parseResult, resultText, encodeSave, decodeSave, saveData, viaGate, WR, get G(){ return G; }, update, start, completeBuilding, QUESTS, BDEFS, getCost, padPos, buySkill, buyTech, SKILLS, TECHS, FZ, saveGame, loadGame, openPanel, closePanel };
+window.LG = { relocate, get site(){ return site; }, set site(v){ site = v; }, applyMode, onHumanDown, spawnRaider, updateRaids, toggleGuard, showStory, openTrade, get modeSel(){ return modeSel; }, joinP2, leaveP2, resultTag, parseResult, resultText, encodeSave, decodeSave, saveData, viaGate, WR, get G(){ return G; }, update, start, completeBuilding, QUESTS, BDEFS, getCost, padPos, buySkill, buyTech, SKILLS, TECHS, FZ, saveGame, loadGame, openPanel, closePanel };
 window.__BDEFS = BDEFS;
 </script>
 </body>
