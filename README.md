@@ -162,9 +162,10 @@ leuchtenden Bauplatz stellt. Dann wandern die Rohstoffe aus Rucksack und Lager h
   durchsucht sie: drei zufällige Funde (Holz, Kohle, Fleisch, Stein, Felle, Münzen, Bretter, Vorräte, später
   Eisen, Erz, Werkzeug, Munition), je weiter draußen, desto mehr, manchmal ein altes Tagebuch mit
   +1 Fertigkeitspunkt. Jede Ruine einmal; mit jedem neuen Weltring kommen neue dazu.
-* **Ofen-Magnet (Fertigkeit, Rang 4, 3 Stufen, je 2 Punkte, braucht Magnet):** St. 1 Tierbeute fliegt ins Lager ·
-  St. 2 ein voller Rucksack leert sich von selbst, höchstens einmal pro Minute · St. 3 Holzfäller, Bergleute und
-  Helfer schicken ihre Ladung direkt ins Lager (Jäger nicht).
+* **Ofen-Magnet (Fertigkeit, Rang 4, 3 Stufen, je 2 Punkte, braucht Magnet):** wirkt nur auf den Helden.
+  St. 1 Tierbeute fliegt ins Lager · St. 2 ein voller Rucksack leert sich von selbst · St. 3 der Rucksack leert
+  sich laufend, Fische fliegen zur Schneidebank, Portionen zur Ausgabe. Bewohner tragen ihre Ladung immer selbst
+  zurück.
 * **Helfer statt Herumstehen:** Wer keinen freien Platz in einem Betrieb findet, wird automatisch Helfer
   und sammelt den gerade knappsten Rohstoff (Holz, Kohle, später Stein und Erz) und bringt ihn zum Lager
   am Ofen. Wird ein Platz frei oder ein Betrieb ausgebaut, wechseln Helfer dorthin. Arbeiten (auch als

@@ -339,7 +339,7 @@
   <h2>Pause</h2><p>Das Eis wartet.</p>
   <button class="go" id="bResume">WEITER</button><button class="go alt" id="bRestart1">MENÜ</button>
   <div class="startBtns small"><button class="go alt" id="bCoop">SPIELER 2 BEITRETEN</button><button class="go alt" id="bShareP">ZWISCHENSTAND TEILEN</button><button class="go alt" id="bExport">SPIELSTAND-CODE</button><button class="go alt" id="bSkin">GRAFIK: KENNEY</button><button class="go alt" id="bPad">ABSTAND OBEN: AUTO</button><button class="go alt lbOnly" id="bLbPause">IN BESTENLISTE EINTRAGEN</button></div>
-  <div class="ver"><span id="mapNo"></span> · Version 02.12. 11:00 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
+  <div class="ver"><span id="mapNo"></span> · Version 02.12. 12:00 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
 </div></div>
 
 <div class="screen" id="sOver"><div class="card panel">
@@ -748,7 +748,7 @@ const SKILLS = [
   { id: 'g2', br: 2, t: 1, name: 'Großer Rucksack', max: 3, d: '+3 Tragplätze je Stufe' },
   { id: 'g3', br: 2, t: 2, name: 'Geübte Hände', max: 3, d: '+15 % Sammel- und Angeltempo je Stufe', req: ['g1', 1] },
   { id: 'g4', br: 2, t: 3, name: 'Magnet', max: 1, d: 'Doppelte Aufsammel-Reichweite, schnelleres Abladen am Lager', req: ['g2', 2] },
-  { id: 'g5', br: 2, t: 4, name: 'Ofen-Magnet', max: 3, c: 2, d: 'St. 1: Beute toter Tiere fliegt ins Lager · St. 2: ein voller Rucksack leert sich von selbst, höchstens einmal pro Minute · St. 3: Holzfäller, Bergleute und Helfer schicken ihre Ladung direkt ins Lager', req: ['g4', 1] },
+  { id: 'g5', br: 2, t: 4, name: 'Ofen-Magnet', max: 3, c: 2, d: 'Nur für den Helden – St. 1: Beute toter Tiere fliegt ins Lager · St. 2: ein voller Rucksack leert sich von selbst · St. 3: der Rucksack leert sich laufend, Fische fliegen zur Schneidebank, Portionen zur Ausgabe', req: ['g4', 1] },
 ];
 const skCost = k => k.c || 1;
 const branchPts = br => SKILLS.reduce((n, k) => n + (k.br === br ? SK(k.id) : 0), 0);
@@ -1949,16 +1949,14 @@ function updateHero(dt){
   }
   // Ofen-Magnet: Lagerwaren aus dem Rucksack fliegen von überall zum Ofen
   const mg = SK('g5');
-  h.magCd = Math.max(0, (h.magCd || 0) - dt);
   if (mg >= 2){
-    if (h.carry.length >= h.cap && !h.magDump){ if (h.magCd <= 0){ h.magDump = true; h.magCd = 60; } else if (!h.magWarn){ h.magWarn = true; floater(h.x, h.y - 70, `Ofen-Magnet lädt noch ${Math.ceil(h.magCd)} s`, '#ffd27a', 13); } }
-    if (h.carry.length < h.cap) h.magWarn = false;
+    if (h.carry.length >= h.cap) h.magDump = true;
     h.magT = (h.magT || 0) - dt;
-    if (h.magDump && h.magT <= 0){
+    if ((mg >= 3 || h.magDump) && h.magT <= 0){
       const fz = lvl('fishzone') > 0, sendable = t => STOCK_T.includes(t) || (fz && (t === 'fish' || t === 'portion'));
       let i = -1; for (let k = h.carry.length - 1; k >= 0; k--) if (sendable(h.carry[k])){ i = k; break; }
       if (i >= 0){
-        h.magT = .12; const t = h.carry.splice(i, 1)[0]; sfx('put');
+        h.magT = mg >= 3 ? .22 : .07; const t = h.carry.splice(i, 1)[0]; sfx('put');
         const fy = h.y - 40 - h.carry.length * 6;
         if (t === 'fish'){ G.fish.tIn++; flyer(t, h.x, fy, FZ.table.x - 40, FZ.table.y - 12, .9); }
         else if (t === 'portion'){ const ci = bestCounter(), cp = FZ.cpos[ci]; G.fish.cs[ci]++; flyer(t, h.x, fy, cp.x, cp.y - 22, .9); }
@@ -2118,14 +2116,8 @@ function helperType(){
   return best;
 }
 const HELP_NODE = { wood: 'tree', coal: 'coal', stone: 'stone', ore: 'ore' };
-// Ofen-Magnet ab Stufe 3: Bewohner (außer Jägern) schicken ihre Ladung direkt ins Lager und gehen gleich wieder an die Arbeit
-function magnetFly(s){
-  if (!s.carry || SK('g5') < 3 || (G.buildings[s.job] && G.buildings[s.job].kind === 'hunter')) return false;
-  const t = s.carry.type, pl = PILE[t] || [0, 0], n = Math.min(4, s.carry.n);
-  for (let i = 0; i < n; i++) flyer(t, s.x + i * 4, s.y - 40 - i * 6, pl[0], pl[1] - 8, .9 + i * .08);
-  G.particles.push({ x: s.x, y: s.y - 40, vx: rnd(-20, 20), vy: -30, life: .5, max: .5, color: '#ffb347', size: 3, grav: 0, soft: true });
-  return true;
-}
+// Der Ofen-Magnet wirkt nur auf den Rucksack des Helden: Bewohner tragen ihre Ladung selbst zurück
+function magnetFly(s){ return false; }
 // Förster: Baumstümpfe neu bepflanzen, sonst freie Flächen rund um die Hütte aufforsten
 const growTime = L => Math.round(60 / (1 + .35 * Math.max(0, L - 1)));
 function updateForester(s, b, speed, work, dt){
