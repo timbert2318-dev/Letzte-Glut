@@ -151,7 +151,7 @@
   .opt{cursor:pointer;border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:800;font-size:13.5px;background:#2c4468;color:#eaf3ff}
   .mult{margin:8px 0 0;font-size:13px;color:#ffd27a;font-weight:700}
   #sStory,#sTrade,#sContract{z-index:60}
-  .crow{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);margin:6px 0;text-align:left}.crow b{font-size:15px}.crow small{display:block;opacity:.75;font-weight:600}.cseg{display:flex;gap:4px}.cseg button{border:0;border-radius:9px;padding:7px 9px;font:inherit;font-weight:800;font-size:13px;background:#33445c;color:#dfe8f5;cursor:pointer;min-width:44px}.cseg button.on{background:#ffb347;color:#3a2410}.cseg button[disabled]{opacity:.35;cursor:default}#contractList{max-height:52vh;overflow-y:auto}
+  .crow{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);margin:6px 0;text-align:left}.crow b{font-size:15px}.crow small{display:block;opacity:.75;font-weight:600}.cseg{display:flex;gap:4px;flex-wrap:wrap}.cseg button{border:0;border-radius:9px;padding:7px 9px;font:inherit;font-weight:800;font-size:13px;background:#33445c;color:#dfe8f5;cursor:pointer;min-width:44px}.cseg button.on{background:#ffb347;color:#3a2410}.cseg button[disabled]{opacity:.35;cursor:default}#contractList{max-height:52vh;overflow-y:auto}@media (max-width:720px){.crow{grid-template-columns:minmax(0,1fr)}.cseg{min-width:0;flex-wrap:nowrap}.cseg button{flex:1 1 0;min-width:0;padding:7px 1px;font-size:12px}#contractList{overflow-x:hidden}}
   .story .chap{font-size:13px;letter-spacing:.12em;color:#ffb347;font-weight:800;text-transform:uppercase}
   .story p{font-size:15.5px;line-height:1.5;white-space:pre-line}
   #tradeList{display:grid;gap:8px;margin:10px 0}
@@ -339,7 +339,7 @@
   <h2>Pause</h2><p>Das Eis wartet.</p>
   <button class="go" id="bResume">WEITER</button><button class="go alt" id="bRestart1">MENÜ</button>
   <div class="startBtns small"><button class="go alt" id="bCoop">SPIELER 2 BEITRETEN</button><button class="go alt" id="bShareP">ZWISCHENSTAND TEILEN</button><button class="go alt" id="bExport">SPIELSTAND-CODE</button><button class="go alt" id="bSkin">GRAFIK: KENNEY</button><button class="go alt" id="bPad">ABSTAND OBEN: AUTO</button><button class="go alt lbOnly" id="bLbPause">IN BESTENLISTE EINTRAGEN</button></div>
-  <div class="ver"><span id="mapNo"></span> · Version 02.12. 12:00 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
+  <div class="ver"><span id="mapNo"></span> · Version 03.12. 23:30 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
 </div></div>
 
 <div class="screen" id="sOver"><div class="card panel">
@@ -701,7 +701,7 @@ for (const id in BDEFS){ const d = BDEFS[id]; if (id === 'furnace') continue; d.
     if (free(x, y)) out.push([x, y]);
   }
   out.sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
-  out.slice(0, 18).forEach(([x, y], i) => { const need = 5 + Math.floor(i / 2); BDEFS['plot' + (i + 1)] = { name: 'Bauplatz', plot: true, need, x, y, r: 34, levels: [], req: () => lvl('furnace') >= need }; });
+  out.slice(0, 30).forEach(([x, y], i) => { const need = i < 18 ? 5 + Math.floor(i / 2) : 10 + Math.floor((i - 18) / 3); BDEFS['plot' + (i + 1)] = { name: 'Bauplatz', plot: true, need, x, y, r: 34, levels: [], req: () => lvl('furnace') >= need }; });
 }
 const TENT_IDS = Object.keys(BDEFS).filter(id => /^tent\d+$/.test(id) && !BDEFS[id].plot);
 // Lage der Futterstelle im Norden: Eissee, Schneidebank, Ausgabe, Zaun, Feuerkörbe
@@ -1722,6 +1722,7 @@ function update(dt){
   if (G.winT > 0){ G.winT -= dt; if (G.winT <= 0) win(); }
   G.flowT = (G.flowT || 10) - dt; if (G.flowT <= 0){ G.flowT = 10; G.flowHist = (G.flowHist || []).concat([G.flowCur || {}]).slice(-6); G.flowCur = {}; G.bflowHist = (G.bflowHist || []).concat([G.bflowCur || {}]).slice(-6); G.bflowCur = {}; }
   G.resT = (G.resT || 0) - dt; if (G.resT <= 0){ G.resT = .25; G.reserve = calcReserve(); }
+  G.neckT = (G.neckT === undefined ? 45 : G.neckT) - dt; if (G.neckT <= 0){ G.neckT = 90; bottleneckHint(); }
   updateQuests();
   G.jobT = (G.jobT || 0) - dt; if (G.jobT <= 0){ G.jobT = 1; assignJobs(); }
   if (windGain) windGain.gain.value = muted ? 0 : (G.blizzard && G.isNight ? .09 : .025 + G.nightF * .02);
@@ -2038,6 +2039,23 @@ function flow(t, n){ if (!n || !G.flowCur) return; const e = G.flowCur[t] || (G.
 function bflow(id, t, n){ if (!id || !(n > 0)) return; const c = G.bflowCur || (G.bflowCur = {}), e = c[id] || (c[id] = {}); e[t] = (e[t] || 0) + n; }
 function bRate(id){ const H = G.bflowHist || [], out = {}; for (const b of H) if (b[id]) for (const t in b[id]) out[t] = (out[t] || 0) + b[id][t]; const m = Math.max(1, H.length) / 6; for (const t in out) out[t] = Math.round(out[t] / m); return out; }
 function flowRate(t){ let p = 0, c = 0; const H = G.flowHist || []; for (const b of H) if (b[t]){ p += b[t][0]; c += b[t][1]; } const m = Math.max(1, H.length) / 6; return [Math.round(p / m), Math.round(c / m)]; }
+// Engpass-Hinweis: Ein angefangener Bau braucht etwas, das im Lager fehlt und nicht nachkommt
+const NECK_SRC = { wood: 'Holzfällerhütten', coal: 'Kohleminen', meat: 'Jagdhütten', plank: 'Sägewerke', stone: 'Steinbrüche', iron: 'Schmelzhütten (und Erzminen)', tools: 'Werkzeugmacher', coat: 'Gerbereien (Felle von Jagdhütten)', steel: 'Stahlwerke', parts: 'Maschinenfabriken', ore: 'Erzminen' };
+const NECK_USE = { wood: 'Sägewerke', coal: 'Schmelzhütten, Stahl- und Munitionswerke', meat: 'Räuchereien', plank: 'Werkzeugmacher und Bauhütte', iron: 'Werkzeugmacher, Stahl- und Munitionswerke', ore: 'Schmelzhütten', tools: 'Maschinenfabriken', steel: 'Maschinenfabriken' };
+function bottleneckHint(){
+  const res = G.reserve || {}, short = [];
+  for (const k in res){
+    if (k === 'coins' || res[k] <= 0 || (G.stock[k] || 0) >= Math.min(res[k], 15)) continue;
+    const [p, c] = flowRate(k); if (p > c + 5 && p - c > res[k] / 20) continue;
+    short.push([k, p, c]);
+  }
+  if (!short.length) return;
+  const [k, p, c] = short[0], buy = lvl('market') && CONTRACTS.some(x => x.t === k && !(x.L && lvl('market') < x.L));
+  const tips = [`mehr ${NECK_SRC[k] || 'Erzeuger'} bauen oder ausbauen`];
+  if (c > 0 && NECK_USE[k]) tips.unshift(`${NECK_USE[k]} im Lager auf ⏸ stellen (sie verbrauchen ${c}/min)`);
+  if (buy) tips.push('am Handelsposten (📜) einen Liefervertrag abschließen');
+  toast(`⚠ Engpass ${RES_NAME[k]}${short.length > 1 ? ` (auch ${short.slice(1).map(x => RES_NAME[x[0]]).join(', ')})` : ''}: ${tips.join(', ')}.`, 'bad', 5);
+}
 function calcReserve(){
   const r = {};
   for (const id in G.buildings){
@@ -2785,7 +2803,9 @@ function updateBuilders(dt){
   if (lvl('workshop') >= 2 && G.fish.broken && G.stock.wood >= 10){ G.stock.wood -= 10; G.fish.broken = false; G.fish.hp = MOD.fenceHp(); toast('Die Bauhütte hat den Futterzaun repariert.'); }
 }
 // Lieferverträge: Händler liefern regelmäßig Waren gegen Münzen (bezahlt wird bei jeder Lieferung)
-const CONTRACT_T = 30, CONTRACT_AMT = [0, 5, 10, 20];
+const CONTRACT_T = 30, CONTRACT_ALL = [0, 5, 10, 20, 50, 100, 250];
+// Größere Lieferungen: 50 ab Handelsposten Stufe 2, 100 und 250 ab dem Dampfzeitalter
+const contractAmts = () => CONTRACT_ALL.filter(n => n <= 20 || (n === 50 && lvl('market') >= 2) || (n > 50 && lvl('market') >= 2 && (G.epoch || 0) >= 1));
 const CONTRACTS = [
   { t: 'plank', p: [4, 3], d: 'Bretter direkt vom Sägewerk im Süden' },
   { t: 'wood', p: [2, 1.5], d: 'Holz aus den Wäldern der Händler' },
@@ -2793,9 +2813,12 @@ const CONTRACTS = [
   { t: 'stone', p: [3, 2], d: 'Bruchstein für Mauern und Bauten', L: 2 },
   { t: 'iron', p: [9, 7], d: 'Eisenbarren für Schmiede und Ausbau', L: 2 },
   { t: 'tools', p: [22, 16], d: 'fertige Werkzeuge', L: 2 },
+  { t: 'meat', p: [3, 2.5], d: 'Wildfleisch der Jäger aus dem Umland', L: 2 },
+  { t: 'ore', p: [3, 2], d: 'Roherz für die Schmelzhütten', L: 2 },
+  { t: 'coat', p: [40, 30], d: 'fertige Pelzmäntel', L: 2 },
 ];
-const contractSlots = () => lvl('market') >= 2 ? 3 : 2;
-const contractPrice = (c, n) => Math.ceil(n * c.p[lvl('market') >= 2 ? 1 : 0] * (n >= 20 ? .85 : n >= 10 ? .92 : 1));
+const contractSlots = () => (lvl('market') >= 2 ? 3 : 2) + Math.min(2, G.epoch || 0);
+const contractPrice = (c, n) => Math.ceil(n * c.p[lvl('market') >= 2 ? 1 : 0] * (n >= 100 ? .8 : n >= 20 ? .85 : n >= 10 ? .92 : 1));
 const nearMarket = () => lvl('market') > 0 && heroList().some(h => !h.dead && dist(h.x, h.y, G.buildings.market.x, G.buildings.market.y) < 170);
 function contractCostPerMin(){ let c = 0; for (const k of CONTRACTS){ const n = (G.contracts || {})[k.t] || 0; if (n) c += contractPrice(k, n) * 60 / CONTRACT_T; } return Math.round(c); }
 function updateContracts(dt){
@@ -2816,14 +2839,14 @@ function updateContracts(dt){
 function openContracts(){ if (!G.started || !lvl('market')) return; G.contracts = G.contracts || {}; G.paused = true; renderContracts(); $('sContract').classList.add('on'); }
 function renderContracts(){
   const L = lvl('market'), slots = contractSlots(), used = CONTRACTS.filter(c => G.contracts[c.t] > 0).length, [inc] = flowRate('coins');
-  $('contractInfo').innerHTML = `Händler liefern <b>alle ${CONTRACT_T} Sekunden</b>, bezahlt wird bei jeder Lieferung. Größere Mengen sind günstiger.<br>Verträge: <b>${used} / ${slots}</b>${L < 2 ? ' (Handelsposten Stufe 2: 3 Verträge, bessere Preise, Stein, Eisen und Werkzeug)' : ''}<br>Kosten: <b>${contractCostPerMin()} Münzen/min</b> · Einnahmen zuletzt: <b>${inc} Münzen/min</b> · Vorrat: <b>${G.stock.coins}</b> Münzen`;
+  $('contractInfo').innerHTML = `Händler liefern <b>alle ${CONTRACT_T} Sekunden</b>, bezahlt wird bei jeder Lieferung. Größere Mengen sind günstiger.<br>Verträge: <b>${used} / ${slots}</b>${L < 2 ? ' (Handelsposten Stufe 2: 3 Verträge, bessere Preise, Lieferungen bis 50, Stein, Eisen, Erz, Fleisch, Werkzeug und Mäntel)' : (G.epoch || 0) < 1 ? ' (ab dem Dampfzeitalter: +1 Vertrag und Lieferungen bis 250)' : ''}<br>Kosten: <b>${contractCostPerMin()} Münzen/min</b> · Einnahmen zuletzt: <b>${inc} Münzen/min</b> · Vorrat: <b>${G.stock.coins}</b> Münzen`;
   const el = $('contractList'); el.innerHTML = '';
   for (const c of CONTRACTS){
     const cur = G.contracts[c.t] || 0, locked = c.L && L < c.L;
     const row = document.createElement('div'); row.className = 'crow';
     const info = document.createElement('div'); info.innerHTML = `<b><img src="${ICON_URL[c.t]}" alt="" style="width:18px;height:18px;vertical-align:-3px"> ${RES_NAME[c.t]}</b><small>${locked ? '🔒 ab Handelsposten Stufe 2' : `${c.d} · Lager ${G.stock[c.t]}`}</small>`;
     const seg = document.createElement('div'); seg.className = 'cseg';
-    for (const n of CONTRACT_AMT){
+    for (const n of contractAmts()){
       const b = document.createElement('button'); b.className = cur === n ? 'on' : '';
       b.innerHTML = n ? `${n}<small>${contractPrice(c, n)} 🪙</small>` : 'Aus<small>&nbsp;</small>';
       b.disabled = locked || (n && !cur && used >= slots);

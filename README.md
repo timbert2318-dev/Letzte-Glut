@@ -97,9 +97,16 @@ leuchtenden Bauplatz stellt. Dann wandern die Rohstoffe aus Rucksack und Lager h
   (5 Arbeiter), Holzfäller liefern an ihrer Hütte ab. Die Kohlemine geht bis Stufe 3.
 * **Lieferverträge am Handelsposten:** Steht der Held am Handelsposten, erscheint oben rechts der Knopf 📜 (oder
   Taste H). Dort schließt man Verträge ab: Händler liefern alle 30 Sekunden 5, 10 oder 20 Bretter, Holz oder Kohle
-  (ab Handelsposten Stufe 2 auch Stein, Eisen und Werkzeug) und kassieren bei jeder Lieferung Münzen. Größere Mengen
-  sind günstiger, Stufe 2 senkt die Preise. Stufe 1 erlaubt 2 Verträge gleichzeitig, Stufe 2 drei. Reichen die Münzen
-  nicht, fällt die Lieferung aus. Das Fenster zeigt Kosten und Münzeinnahmen pro Minute.
+  (ab Handelsposten Stufe 2 auch Stein, Eisen, Erz, Fleisch, Werkzeug und Pelzmäntel, dazu Lieferungen von 50 Stück)
+  und kassieren bei jeder Lieferung Münzen. Ab dem Dampfzeitalter gibt es Lieferungen von 100 und 250 Stück und
+  einen zusätzlichen Vertrag (im Stromzeitalter noch einen). Größere Mengen sind günstiger, Stufe 2 senkt die Preise.
+  Stufe 1 erlaubt 2 Verträge gleichzeitig, Stufe 2 drei. Reichen die Münzen nicht, fällt die Lieferung aus. Das
+  Fenster zeigt Kosten und Münzeinnahmen pro Minute. So wird der Münzvorrat im späten Spiel zum Rohstoffnachschub.
+* **Engpass-Hinweis:** Fehlt einem angefangenen Bau (zum Beispiel dem Weltwunder) ein Rohstoff, der im Lager leer ist
+  und nicht schnell genug nachkommt, meldet das Spiel alle 1,5 Minuten den Engpass mit Tipps: Verbraucher im Lager
+  anhalten (etwa Sägewerke, die alles Holz fressen), mehr Erzeuger bauen oder einen Liefervertrag abschließen.
+* **Weitere Bauplätze:** Vor dem Lagerzaun kommen ab Ofen Stufe 10 bis 13 zwölf zusätzliche Bauplätze dazu
+  (insgesamt 46).
 * **Zelt-Warnung und Herkunft neuer Bewohner:** Haben mindestens 2 Bewohner kein Zelt, während mindestens
   2 Arbeitsplätze leer bleiben, kommt alle gut 1 Minute eine Warnung, und die Bewohner-Anzeige oben zeigt „⛺!“.
   In der Bewohner-Übersicht (Personen-Knopf oben) wählt man, woher neue Leute kommen: **Beides**, **Nur vom Zaun**
