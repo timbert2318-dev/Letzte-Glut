@@ -105,6 +105,12 @@ leuchtenden Bauplatz stellt. Dann wandern die Rohstoffe aus Rucksack und Lager h
 * **Engpass-Hinweis:** Fehlt einem angefangenen Bau (zum Beispiel dem Weltwunder) ein Rohstoff, der im Lager leer ist
   und nicht schnell genug nachkommt, meldet das Spiel alle 1,5 Minuten den Engpass mit Tipps: Verbraucher im Lager
   anhalten (etwa Sägewerke, die alles Holz fressen), mehr Erzeuger bauen oder einen Liefervertrag abschließen.
+* **Vorrang in der Produktionskette:** Braucht ein angefangener Bau (Ofen, Weltwunder …) ein Zwischenprodukt,
+  dürfen die Betriebe dafür auch reserviertes Material verarbeiten und arbeiten über ihr Lagerziel hinaus. Beispiel:
+  Der Ofen braucht Maschinenteile, also bekommen Stahlwerk und Maschinenfabrik Eisen, Stahl und Werkzeug, auch wenn das
+  Weltwunder ebenfalls Eisen reserviert hat. Betriebe auf „ohne Grenze“, deren Ware schon doppelt über dem Lagerziel
+  liegt (etwa Munition), lassen hungernden Betrieben den Vortritt. Ab dem Dampfzeitalter gibt es Stahl, ab dem
+  Stromzeitalter Maschinenteile auch als Liefervertrag.
 * **Weitere Bauplätze:** Vor dem Lagerzaun kommen ab Ofen Stufe 10 bis 13 zwölf zusätzliche Bauplätze dazu
   (insgesamt 46).
 * **Zelt-Warnung und Herkunft neuer Bewohner:** Haben mindestens 2 Bewohner kein Zelt, während mindestens

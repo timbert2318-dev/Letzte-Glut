@@ -339,7 +339,7 @@
   <h2>Pause</h2><p>Das Eis wartet.</p>
   <button class="go" id="bResume">WEITER</button><button class="go alt" id="bRestart1">MENÜ</button>
   <div class="startBtns small"><button class="go alt" id="bCoop">SPIELER 2 BEITRETEN</button><button class="go alt" id="bShareP">ZWISCHENSTAND TEILEN</button><button class="go alt" id="bExport">SPIELSTAND-CODE</button><button class="go alt" id="bSkin">GRAFIK: KENNEY</button><button class="go alt" id="bPad">ABSTAND OBEN: AUTO</button><button class="go alt lbOnly" id="bLbPause">IN BESTENLISTE EINTRAGEN</button></div>
-  <div class="ver"><span id="mapNo"></span> · Version 03.12. 23:30 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
+  <div class="ver"><span id="mapNo"></span> · Version 04.12. 00:15 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
 </div></div>
 
 <div class="screen" id="sOver"><div class="card panel">
@@ -1721,7 +1721,8 @@ function update(dt){
   cam.shake = Math.max(0, cam.shake - dt * 30);
   if (G.winT > 0){ G.winT -= dt; if (G.winT <= 0) win(); }
   G.flowT = (G.flowT || 10) - dt; if (G.flowT <= 0){ G.flowT = 10; G.flowHist = (G.flowHist || []).concat([G.flowCur || {}]).slice(-6); G.flowCur = {}; G.bflowHist = (G.bflowHist || []).concat([G.bflowCur || {}]).slice(-6); G.bflowCur = {}; }
-  G.resT = (G.resT || 0) - dt; if (G.resT <= 0){ G.resT = .25; G.reserve = calcReserve(); }
+  G.resT = (G.resT || 0) - dt; if (G.resT <= 0){ G.resT = .25; G.reserve = calcReserve(); G.needSet = neededSet(G.reserve); }
+  G.starveT = (G.starveT || 0) - dt; if (G.starveT <= 0){ G.starveT = 3; G.starve = G.starveCur || {}; G.starveCur = {}; }
   G.neckT = (G.neckT === undefined ? 45 : G.neckT) - dt; if (G.neckT <= 0){ G.neckT = 90; bottleneckHint(); }
   updateQuests();
   G.jobT = (G.jobT || 0) - dt; if (G.jobT <= 0){ G.jobT = 1; assignJobs(); }
@@ -2050,11 +2051,17 @@ function bottleneckHint(){
     short.push([k, p, c]);
   }
   if (!short.length) return;
-  const [k, p, c] = short[0], buy = lvl('market') && CONTRACTS.some(x => x.t === k && !(x.L && lvl('market') < x.L));
+  const [k, p, c] = short[0], buy = lvl('market') && CONTRACTS.some(x => x.t === k && !(x.L && lvl('market') < x.L) && !(x.E && (G.epoch || 0) < x.E));
   const tips = [`mehr ${NECK_SRC[k] || 'Erzeuger'} bauen oder ausbauen`];
   if (c > 0 && NECK_USE[k]) tips.unshift(`${NECK_USE[k]} im Lager auf ⏸ stellen (sie verbrauchen ${c}/min)`);
   if (buy) tips.push('am Handelsposten (📜) einen Liefervertrag abschließen');
   toast(`⚠ Engpass ${RES_NAME[k]}${short.length > 1 ? ` (auch ${short.slice(1).map(x => RES_NAME[x[0]]).join(', ')})` : ''}: ${tips.join(', ')}.`, 'bad', 5);
+}
+// Was ein angefangener Bau noch braucht, samt Vorprodukten (Maschinenteile → Stahl und Werkzeug → Eisen …)
+function neededSet(res){
+  const need = {}; for (const k in res) if (res[k] > (G.stock[k] || 0)) need[k] = true;
+  for (let i = 0; i < 4; i++) for (const c of Object.values(CONV)) if (Object.keys(c.out).some(k => need[k])) for (const k in c.inp) need[k] = true;
+  return need;
 }
 function calcReserve(){
   const r = {};
@@ -2288,10 +2295,14 @@ function updateSurvivor(s, dt){
     const C = CONV[K], idx = G.survivors.filter(o => o.job === s.job).indexOf(s);
     if (moveTo(s, b.x - 26 + idx * 52, b.y + b.r + 14, speed, dt)){
       s.moving = false; s.dir = -Math.PI / 2;
-      const res = G.reserve || {}, blocked = Object.keys(C.inp).some(k => G.stock[k] >= C.inp[k] && G.stock[k] - C.inp[k] < (res[k] || 0));
+      // Reserviert ist nur, was nicht selbst für den Bau weiterverarbeitet werden muss (Stahl → Maschinenteile usw.)
+      const res = G.reserve || {}, feeds = Object.keys(C.out).some(k => (G.needSet || {})[k]), blocked = !feeds && Object.keys(C.inp).some(k => G.stock[k] >= C.inp[k] && G.stock[k] - C.inp[k] < (res[k] || 0));
+      // Betriebe „ohne Grenze“ mit doppeltem Lagerziel lassen hungernden Betrieben den Vortritt
+      const surplus = convMode(s.job) === 1 && !feeds && Object.keys(C.out).every(k => G.stock[k] >= 2 * convGoal(k)) && Object.keys(C.inp).some(k => (G.starve || {})[k]);
       if (!convOn(s.job)){ s.conv = false; if (!s.bubble && Math.random() < dt * .03) say(s, 'Pause – Betrieb angehalten.', 2); }
+      else if (surplus){ s.conv = false; if (!s.bubble && Math.random() < dt * .03) say(s, 'Genug auf Lager – die anderen Betriebe brauchen das Material dringender.', 2.4); }
       else if (blocked){ s.conv = false; if (!s.bubble && Math.random() < dt * .04) say(s, 'Ich warte – das Material ist für einen Bau reserviert.', 2.4); }
-      else if (convMode(s.job) === 0 && Object.keys(C.out).every(k => G.stock[k] >= convGoal(k))){ s.conv = false; if (!s.bubble && Math.random() < dt * .03) say(s, 'Lager voll – ich warte, bis wieder etwas gebraucht wird.', 2.4); }
+      else if (convMode(s.job) === 0 && !feeds && Object.keys(C.out).every(k => G.stock[k] >= convGoal(k))){ s.conv = false; if (!s.bubble && Math.random() < dt * .03) say(s, 'Lager voll – ich warte, bis wieder etwas gebraucht wird.', 2.4); }
       else if (Object.keys(C.inp).every(k => G.stock[k] >= C.inp[k])){
         s.timer = Math.max(0, s.timer || 0) + dt * work / C.t[b.level]; s.conv = true;
         if (s.timer >= 1){
@@ -2301,7 +2312,7 @@ function updateSurvivor(s, dt){
           for (const k in C.out) G.made[k] = (G.made[k] || 0) + C.out[k];
           if (dist(s.x, s.y, G.hero.x, G.hero.y) < 400) sfx(s.job === 'saw' ? 'chop' : 'put');
         }
-      } else if (convOn(s.job) && !blocked && !(convMode(s.job) === 0 && Object.keys(C.out).every(k => G.stock[k] >= convGoal(k)))){ s.conv = false; if (!s.bubble && Math.random() < dt * .05) say(s, C.lack, 2); }
+      } else if (convOn(s.job) && !blocked && !(convMode(s.job) === 0 && !feeds && Object.keys(C.out).every(k => G.stock[k] >= convGoal(k)))){ s.conv = false; G.starveCur = G.starveCur || {}; for (const k in C.inp) if (G.stock[k] < C.inp[k]) G.starveCur[k] = true; if (!s.bubble && Math.random() < dt * .05) say(s, C.lack, 2); }
     }
     return;
   }
@@ -2816,6 +2827,8 @@ const CONTRACTS = [
   { t: 'meat', p: [3, 2.5], d: 'Wildfleisch der Jäger aus dem Umland', L: 2 },
   { t: 'ore', p: [3, 2], d: 'Roherz für die Schmelzhütten', L: 2 },
   { t: 'coat', p: [40, 30], d: 'fertige Pelzmäntel', L: 2 },
+  { t: 'steel', p: [30, 24], d: 'Stahlbarren aus den Hütten im Süden', L: 2, E: 1 },
+  { t: 'parts', p: [90, 70], d: 'fertige Maschinenteile', L: 2, E: 2 },
 ];
 const contractSlots = () => (lvl('market') >= 2 ? 3 : 2) + Math.min(2, G.epoch || 0);
 const contractPrice = (c, n) => Math.ceil(n * c.p[lvl('market') >= 2 ? 1 : 0] * (n >= 100 ? .8 : n >= 20 ? .85 : n >= 10 ? .92 : 1));
@@ -2842,6 +2855,7 @@ function renderContracts(){
   $('contractInfo').innerHTML = `Händler liefern <b>alle ${CONTRACT_T} Sekunden</b>, bezahlt wird bei jeder Lieferung. Größere Mengen sind günstiger.<br>Verträge: <b>${used} / ${slots}</b>${L < 2 ? ' (Handelsposten Stufe 2: 3 Verträge, bessere Preise, Lieferungen bis 50, Stein, Eisen, Erz, Fleisch, Werkzeug und Mäntel)' : (G.epoch || 0) < 1 ? ' (ab dem Dampfzeitalter: +1 Vertrag und Lieferungen bis 250)' : ''}<br>Kosten: <b>${contractCostPerMin()} Münzen/min</b> · Einnahmen zuletzt: <b>${inc} Münzen/min</b> · Vorrat: <b>${G.stock.coins}</b> Münzen`;
   const el = $('contractList'); el.innerHTML = '';
   for (const c of CONTRACTS){
+    if (c.E && (G.epoch || 0) < c.E) continue;
     const cur = G.contracts[c.t] || 0, locked = c.L && L < c.L;
     const row = document.createElement('div'); row.className = 'crow';
     const info = document.createElement('div'); info.innerHTML = `<b><img src="${ICON_URL[c.t]}" alt="" style="width:18px;height:18px;vertical-align:-3px"> ${RES_NAME[c.t]}</b><small>${locked ? '🔒 ab Handelsposten Stufe 2' : `${c.d} · Lager ${G.stock[c.t]}`}</small>`;
