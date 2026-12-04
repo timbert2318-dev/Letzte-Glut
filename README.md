@@ -18,7 +18,7 @@ sein, z. B. per GitHub Pages. Seite dann am Handy öffnen und „Zum Home-Bildsc
 
 | Gerät | Bewegen |
 |---|---|
-| PC | WASD oder Pfeiltasten · `P`/`Esc` = Pause · `G` Wache folgt/bewacht · `E` Ausrüstung · `Q` Schwert/Bogen · `K` Fertigkeiten · `T` Forschung · `M` Meilensteine · Mausrad oder `+`/`−` = Zoom |
+| PC | WASD oder Pfeiltasten · `P`/`Esc` = Pause · `G` Wache folgt/bewacht · `E` Ausrüstung · `Q` Schwert/Bogen · `K` Fertigkeiten · `T` Forschung · `M` Meilensteine · `I` Handbuch · Mausrad oder `+`/`−` = Zoom |
 | Handy/Tablet | irgendwo auf den Bildschirm tippen und ziehen (virtueller Joystick) |
 | Zu zweit am PC | Spieler 1 (rot) mit WASD, Spieler 2 (blau) mit den Pfeiltasten |
 | Zu zweit am Handy/Tablet | linke Bildschirmhälfte steuert Rot, rechte Hälfte Blau (Zoom dann nur über ＋/−) |
@@ -105,6 +105,18 @@ leuchtenden Bauplatz stellt. Dann wandern die Rohstoffe aus Rucksack und Lager h
 * **Engpass-Hinweis:** Fehlt einem angefangenen Bau (zum Beispiel dem Weltwunder) ein Rohstoff, der im Lager leer ist
   und nicht schnell genug nachkommt, meldet das Spiel alle 1,5 Minuten den Engpass mit Tipps: Verbraucher im Lager
   anhalten (etwa Sägewerke, die alles Holz fressen), mehr Erzeuger bauen oder einen Liefervertrag abschließen.
+* **Handbuch (📖, Taste I):** Unten rechts oder im Pausenmenü. Es hat mehrere Abschnitte:
+  * „Jetzt wichtig“ ist eine Live-Diagnose deines Spielstands: Engpässe mit Verbrauch pro Minute, wartende
+    Betriebe, fehlende Zelte oder Leute, freie Bauplätze, Ofen am Zeitalter-Limit, freie Fertigkeitspunkte,
+    ungenutzte Münzen.
+  * „Rohstoffe“ zeigt für jeden Rohstoff Lager, Bilanz pro Minute, Herkunft, Verwendung und Reservierungen.
+  * Dazu kommen Produktionsketten, häufige Fragen, alle Tipps zum Nachlesen und die Steuerung.
+* **Hinweisfenster:** Beim ersten passenden Anlass erscheint einmal eine Tippkarte, die das Spiel nicht anhält.
+  Anlässe sind etwa: freie Bauplätze, die erste Nacht, der erste Betrieb, reserviertes Material, ein Engpass,
+  Fertigkeitspunkte, Arbeiter ohne Zelt, die Schmiede, die Forsthütte, Lieferverträge, der Bogen, ein neues Zeitalter
+  und viele Münzen. Zwischen zwei Karten liegen mindestens 45 Sekunden. Gesehene Tipps merkt sich das Spiel über alle
+  Durchgänge. „Tipps aus“ schaltet die Karten ab, im Handbuch lassen sie sich wieder einschalten oder neu zeigen.
+  Engpass-Hinweise gibt es erst ab Ofen Stufe 3, davor führen die Aufgaben.
 * **Vorrang in der Produktionskette:** Braucht ein angefangener Bau (Ofen, Weltwunder …) ein Zwischenprodukt,
   dürfen die Betriebe dafür auch reserviertes Material verarbeiten und arbeiten über ihr Lagerziel hinaus. Beispiel:
   Der Ofen braucht Maschinenteile, also bekommen Stahlwerk und Maschinenfabrik Eisen, Stahl und Werkzeug, auch wenn das

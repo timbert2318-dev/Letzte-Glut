@@ -26,6 +26,14 @@
     font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
   canvas{display:block;position:fixed;inset:0}
   #hud{position:fixed;inset:0;pointer-events:none}
+  #tipCard{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 150px);transform:translate(-50%,-16px);width:min(440px,calc(100vw - 24px));padding:12px 14px 10px;border-radius:16px;background:linear-gradient(180deg,rgba(40,52,78,.97),rgba(22,30,48,.97));border:1px solid rgba(255,210,122,.55);box-shadow:0 10px 30px rgba(0,0,0,.5);color:#eef3fb;pointer-events:auto;opacity:0;visibility:hidden;transition:opacity .25s,transform .25s,visibility .25s;z-index:5}
+  #tipCard.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+  #tipCard .tipHead{display:flex;gap:8px;align-items:center;font-size:15px;color:#ffd27a}#tipCard p{margin:6px 0 8px;font-size:13.5px;line-height:1.4;font-weight:600}
+  #tipCard .tipBtns{display:flex;gap:6px;flex-wrap:wrap}#tipCard button{border:0;border-radius:9px;padding:7px 11px;font:inherit;font-weight:800;font-size:12.5px;background:#33445c;color:#dfe8f5;cursor:pointer}#tipCard #tipOk{background:#ffb347;color:#3a2410}#tipCard #tipOff{margin-left:auto;background:transparent;opacity:.7}
+  .book{max-width:680px;margin:0 auto;text-align:left}.book details{background:rgba(255,255,255,.05);border-radius:12px;margin:6px 0;padding:2px 12px}.book summary{cursor:pointer;font-weight:800;font-size:15px;padding:9px 0;color:#ffd27a}.book details[open] summary{border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:6px}
+  .book .adv{display:flex;gap:8px;align-items:flex-start;padding:7px 10px;margin:5px 0;border-radius:10px;background:rgba(255,179,71,.1);font-size:13.5px;line-height:1.35}.book .adv.ok{background:rgba(120,200,140,.1)}.book .adv b{color:#ffd27a}
+  .book .rrow{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px;line-height:1.35}.book .rrow img{width:22px;height:22px;grid-row:span 3}.book .rrow .rt{font-weight:800;font-size:14px}.book .rrow .neg{color:#ff8a7a}.book .rrow .pos{color:#9be39b}
+  .book .faq{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13.5px;line-height:1.4}.book .faq b{display:block;color:#cfe0ff}.book .keyt{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13.5px;padding-bottom:8px}.book kbd{background:#33445c;border-radius:6px;padding:1px 7px;font-weight:800}
   .panel{background:var(--glass);border:1px solid var(--glass-b);border-radius:14px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 6px 20px rgba(0,0,0,.35)}
   #top{position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:stretch;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100vw - 420px - env(safe-area-inset-left) - env(safe-area-inset-right))}
   .chip{display:flex;align-items:center;gap:6px;padding:6px 11px;font-weight:700;font-size:16px;white-space:nowrap}
@@ -261,8 +269,9 @@
     <div class="vrow gearRow" id="gearRow"></div>
   </div>
   <div id="zoomBtns"><button class="btn" id="bZoomIn" title="Heranzoomen (+)">＋</button><button class="btn" id="bZoomOut" title="Herauszoomen (−)">−</button></div>
-  <div id="btns"> <button class="btn" id="bContract" title="Lieferverträge am Handelsposten (H)" style="display:none">📜</button><button class="btn" id="bPlotHere" title="Gebäude abreißen oder umbauen" style="display:none">🔨</button><button class="btn" id="bGuard" title="Wache folgt mir / bleibt (G)" style="display:none">🛡</button><button class="btn" id="bSkill" title="Fertigkeiten (K)">★<i class="badge" id="spBadge"></i></button><button class="btn" id="bTech" title="Forschung (T)" style="display:none">⚙</button><button class="btn" id="bSound" title="Ton an/aus">🔊</button><button class="btn" id="bPause" title="Pause">⏸</button></div>
+  <div id="btns"> <button class="btn" id="bContract" title="Lieferverträge am Handelsposten (H)" style="display:none">📜</button><button class="btn" id="bPlotHere" title="Gebäude abreißen oder umbauen" style="display:none">🔨</button><button class="btn" id="bGuard" title="Wache folgt mir / bleibt (G)" style="display:none">🛡</button><button class="btn" id="bBook" title="Handbuch und Tipps (I)">📖</button><button class="btn" id="bSkill" title="Fertigkeiten (K)">★<i class="badge" id="spBadge"></i></button><button class="btn" id="bTech" title="Forschung (T)" style="display:none">⚙</button><button class="btn" id="bSound" title="Ton an/aus">🔊</button><button class="btn" id="bPause" title="Pause">⏸</button></div>
   <div id="toasts"></div>
+  <div id="tipCard"><div class="tipHead"><span>💡</span><b id="tipT"></b></div><p id="tipX"></p><div class="tipBtns"><button id="tipOk">Verstanden</button><button id="tipMore">📖 Handbuch</button><button id="tipOff">Tipps aus</button></div></div>
 </div>
 
 <div class="screen on" id="sStart"><div class="card panel">
@@ -338,8 +347,8 @@
 <div class="screen" id="sPause"><div class="card panel">
   <h2>Pause</h2><p>Das Eis wartet.</p>
   <button class="go" id="bResume">WEITER</button><button class="go alt" id="bRestart1">MENÜ</button>
-  <div class="startBtns small"><button class="go alt" id="bCoop">SPIELER 2 BEITRETEN</button><button class="go alt" id="bShareP">ZWISCHENSTAND TEILEN</button><button class="go alt" id="bExport">SPIELSTAND-CODE</button><button class="go alt" id="bSkin">GRAFIK: KENNEY</button><button class="go alt" id="bPad">ABSTAND OBEN: AUTO</button><button class="go alt lbOnly" id="bLbPause">IN BESTENLISTE EINTRAGEN</button></div>
-  <div class="ver"><span id="mapNo"></span> · Version 04.12. 00:15 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
+  <div class="startBtns small"><button class="go alt" id="bBookP">📖 HANDBUCH</button><button class="go alt" id="bCoop">SPIELER 2 BEITRETEN</button><button class="go alt" id="bShareP">ZWISCHENSTAND TEILEN</button><button class="go alt" id="bExport">SPIELSTAND-CODE</button><button class="go alt" id="bSkin">GRAFIK: KENNEY</button><button class="go alt" id="bPad">ABSTAND OBEN: AUTO</button><button class="go alt lbOnly" id="bLbPause">IN BESTENLISTE EINTRAGEN</button></div>
+  <div class="ver"><span id="mapNo"></span> · Version 04.12. 10:00 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
 </div></div>
 
 <div class="screen" id="sOver"><div class="card panel">
@@ -1723,6 +1732,7 @@ function update(dt){
   G.flowT = (G.flowT || 10) - dt; if (G.flowT <= 0){ G.flowT = 10; G.flowHist = (G.flowHist || []).concat([G.flowCur || {}]).slice(-6); G.flowCur = {}; G.bflowHist = (G.bflowHist || []).concat([G.bflowCur || {}]).slice(-6); G.bflowCur = {}; }
   G.resT = (G.resT || 0) - dt; if (G.resT <= 0){ G.resT = .25; G.reserve = calcReserve(); G.needSet = neededSet(G.reserve); }
   G.starveT = (G.starveT || 0) - dt; if (G.starveT <= 0){ G.starveT = 3; G.starve = G.starveCur || {}; G.starveCur = {}; }
+  updateTips(dt);
   G.neckT = (G.neckT === undefined ? 45 : G.neckT) - dt; if (G.neckT <= 0){ G.neckT = 90; bottleneckHint(); }
   updateQuests();
   G.jobT = (G.jobT || 0) - dt; if (G.jobT <= 0){ G.jobT = 1; assignJobs(); }
@@ -2044,12 +2054,7 @@ function flowRate(t){ let p = 0, c = 0; const H = G.flowHist || []; for (const b
 const NECK_SRC = { wood: 'Holzfällerhütten', coal: 'Kohleminen', meat: 'Jagdhütten', plank: 'Sägewerke', stone: 'Steinbrüche', iron: 'Schmelzhütten (und Erzminen)', tools: 'Werkzeugmacher', coat: 'Gerbereien (Felle von Jagdhütten)', steel: 'Stahlwerke', parts: 'Maschinenfabriken', ore: 'Erzminen' };
 const NECK_USE = { wood: 'Sägewerke', coal: 'Schmelzhütten, Stahl- und Munitionswerke', meat: 'Räuchereien', plank: 'Werkzeugmacher und Bauhütte', iron: 'Werkzeugmacher, Stahl- und Munitionswerke', ore: 'Schmelzhütten', tools: 'Maschinenfabriken', steel: 'Maschinenfabriken' };
 function bottleneckHint(){
-  const res = G.reserve || {}, short = [];
-  for (const k in res){
-    if (k === 'coins' || res[k] <= 0 || (G.stock[k] || 0) >= Math.min(res[k], 15)) continue;
-    const [p, c] = flowRate(k); if (p > c + 5 && p - c > res[k] / 20) continue;
-    short.push([k, p, c]);
-  }
+  const short = shortList();
   if (!short.length) return;
   const [k, p, c] = short[0], buy = lvl('market') && CONTRACTS.some(x => x.t === k && !(x.L && lvl('market') < x.L) && !(x.E && (G.epoch || 0) < x.E));
   const tips = [`mehr ${NECK_SRC[k] || 'Erzeuger'} bauen oder ausbauen`];
@@ -2062,6 +2067,91 @@ function neededSet(res){
   const need = {}; for (const k in res) if (res[k] > (G.stock[k] || 0)) need[k] = true;
   for (let i = 0; i < 4; i++) for (const c of Object.values(CONV)) if (Object.keys(c.out).some(k => need[k])) for (const k in c.inp) need[k] = true;
   return need;
+}
+// ---------- Handbuch und Tipps ----------
+const RES_SRC = { wood: 'Holzfäller der Holzfällerhütten, der Held mit der Axt', coal: 'Bergleute der Kohlemine, der Held mit der Spitzhacke', meat: 'Jäger der Jagdhütten, erlegte Tiere', fur: 'Jäger der Jagdhütten', stone: 'Steinbrecher im Steinbruch', ore: 'Bergleute der Erzmine', coins: 'Essen an der Futterstelle ausgeben, Handelsposten, Schatztruhen' };
+const RES_EXTRA = { ammo: 'Flinte und Gewehr des Helden', ration: 'Essen für die Bewohner (spart Fisch)', meat: 'Essen, wenn Vorräte fehlen', coat: 'warme Kleidung für die Bewohner', fur: '' };
+let BUILD_RES = null;
+function buildRes(){ if (!BUILD_RES){ BUILD_RES = new Set(); for (const id in BDEFS) for (const L of BDEFS[id].levels || []) for (const k in L) BUILD_RES.add(k); for (const id in G.buildings){ try { for (const k in getCost(id)) BUILD_RES.add(k); } catch (e) {} } } return BUILD_RES; }
+function resUse(k){ const u = resUsers(k); if (RES_EXTRA[k]) u.push(RES_EXTRA[k]); if (buildRes().has(k)) u.push('Bauen und Ausbauen'); return u.join(', ') || '–'; }
+function resUsers(k){ return Object.keys(CONV).filter(c => CONV[c].inp[k]).map(c => KIND_NAME[c] || c); }
+function resMakers(k){ return Object.keys(CONV).filter(c => CONV[c].out[k]).map(c => KIND_NAME[c] || c); }
+// Engpässe: Ein angefangener Bau braucht etwas, das fehlt und nicht schnell genug nachkommt
+function shortList(){
+  const res = G.reserve || {}, short = [];
+  if (lvl('furnace') < 3) return short; // am Anfang führen die Aufgaben
+  for (const k in res){
+    if (k === 'coins' || res[k] <= 0 || (G.stock[k] || 0) >= Math.min(res[k], 15)) continue;
+    const [p, c] = flowRate(k); if (p > c + 5 && p - c > res[k] / 20) continue;
+    short.push([k, p, c]);
+  }
+  return short;
+}
+// Was gerade wichtig ist – Grundlage für das Handbuch
+function adviceList(){
+  const A = [], ji = jobInfo(), plots = Object.keys(BDEFS).filter(id => BDEFS[id].plot && BDEFS[id].req() && !G.buildings[id].kind);
+  const SL = shortList();
+  for (const [k, p, c] of SL.slice(0, 3)) A.push(`<b>Engpass ${RES_NAME[k]}:</b> Ein angefangener Bau braucht noch ${(G.reserve[k] || 0).toLocaleString('de-DE')}, im Lager sind ${G.stock[k] || 0} (+${p} / −${c} pro Minute).${c > 0 && NECK_USE[k] ? ` ${NECK_USE[k]} verbrauchen es – im Lager kannst du sie anhalten.` : ''} Mehr bringen: ${NECK_SRC[k] || 'Erzeuger'}${lvl('market') ? ' oder ein Liefervertrag (📜)' : ''}.`);
+  if (SL.length > 3) A.push(`<b>Außerdem knapp:</b> ${SL.slice(3).map(x => RES_NAME[x[0]]).join(', ')} – auch dafür helfen mehr Erzeuger oder Lieferverträge.`);
+  for (const k in (G.starve || {})) if (!SL.some(x => x[0] === k)) A.push(`<b>Betriebe warten auf ${RES_NAME[k]}:</b> ${resUsers(k).join(', ')} stehen still. ${RES_SRC[k] ? 'Quelle: ' + RES_SRC[k] : 'Hergestellt von: ' + (resMakers(k).join(', ') || '–')}.`);
+  if (ji.noBed >= 2 && ji.open >= 1) A.push(`<b>${ji.noBed} Bewohner ohne Zelt</b> – sie arbeiten nicht, ${ji.open} Arbeitsplätze bleiben leer. Baue oder verbessere Zelte.`);
+  else if (ji.open >= 3 && ji.helpers === 0 && !ji.noBed) A.push(`<b>${ji.open} Arbeitsplätze frei:</b> Es fehlen Leute. Rette Erfrorene oder hol Menschen vom Zaun der Futterstelle (Wahl im Arbeiter-Fenster ⚒).`);
+  if (ji.helpers >= 3) A.push(`<b>${ji.helpers} Bewohner ohne festen Job</b> helfen nur aus. Neue Betriebe oder Ausbauten schaffen Arbeitsplätze.`);
+  if (plots.length) A.push(`<b>${plots.length} freie Bauplätze:</b> Stell dich auf einen Bauplatz und wähle, was entstehen soll (Übersicht: Bauen-Tab, Taste B).`);
+  if (G.started && furnaceCapped && furnaceCapped()) A.push(`<b>Der Ofen hat die Grenze dieses Zeitalters erreicht.</b> Der nächste Schritt ist der Aufstieg im Epochen-Tab (lila Schild am Ofen).`);
+  if (G.hero.sp > 0) A.push(`<b>${G.hero.sp} freie Fertigkeitspunkte</b> – verteil sie im Fertigkeiten-Tab (Taste K).`);
+  if (G.fuel < maxFuel(Math.max(1, lvl('furnace'))) * .25 && lvl('furnace')) A.push(`<b>Der Ofen hat wenig Brennstoff.</b> Bring Holz oder Kohle hin – ohne Glut wird es kalt.`);
+  if (lvl('market') && G.stock.coins > 2000 && !Object.values(G.contracts || {}).some(n => n > 0)) A.push(`<b>${G.stock.coins.toLocaleString('de-DE')} Münzen ungenutzt:</b> Am Handelsposten (📜, Taste H) kaufst du dir regelmäßige Lieferungen.`);
+  return A;
+}
+const FAQ = [
+  ['Mein Holz steht auf 0, obwohl Holzfäller arbeiten', 'Sägewerke machen aus 2 Holz 1 Brett und können mehr verbrauchen, als geschlagen wird. Stell Sägewerke im Lager auf „bis Lagerziel“ oder ⏸, bau mehr Holzfällerhütten (und eine Forsthütte, damit Bäume nachwachsen) oder kauf Holz per Liefervertrag.'],
+  ['Ein Betrieb sagt „… fehlt!“', 'Ihm fehlt Material aus einer Vorstufe. Im Handbuch unter „Rohstoffe“ steht, wer es herstellt und wer es noch verbraucht. Betriebe auf „ohne Grenze“ mit vollem Lager lassen hungernden Betrieben den Vortritt.'],
+  ['Was heißt „Material ist für einen Bau reserviert“?', 'Sobald du an einem Bau Material abgeliefert hast, hält das Lager den Rest dafür zurück. Betriebe, die ein Zwischenprodukt für diesen Bau herstellen (z. B. Stahl für Maschinenteile), dürfen trotzdem weiterarbeiten.'],
+  ['Ich habe Arbeitsplätze, aber niemand arbeitet', 'Nur Bewohner mit Bett arbeiten. Zeigt die Anzeige „⛺!“, fehlen Zelte. Fehlen Leute, rette Erfrorene oder nimm Menschen vom Futterzaun auf (Wahl im Arbeiter-Fenster).'],
+  ['Der Ofen lässt sich nicht weiter ausbauen', 'Jedes Zeitalter hat eine Höchststufe (Steinzeit 6, Dampf 9). Danach geht es nur über den Aufstieg im Epochen-Tab weiter.'],
+  ['Wie komme ich an Münzen?', 'Vor allem über das Füttern an der Futterstelle: Je weiter Zaun und Forschung „Gute Küche“ ausgebaut sind, desto mehr zahlt jede Mahlzeit. Volle Lieferwagen zahlen extra.'],
+  ['Wo bekomme ich mehr Bauplätze?', 'Neue Bauplätze öffnen sich mit jeder Ofenstufe, die letzten bis Ofen Stufe 13. Mit 🔨 kannst du ein Gebäude abreißen (halbe Kosten zurück) oder umbauen.'],
+  ['Die Angriffe werden zu stark', 'Wachtürme und Kaserne verteidigen das Lager, die Bauhütte flickt den Zaun. Der Bogen (Taste Q) trifft aus der Entfernung, Munition kommt aus der Munitionswerkstatt.'],
+];
+function bookHtml(){
+  let h = '<div class="book">';
+  if (G.started){
+    const A = adviceList();
+    h += `<details open><summary>🧭 Jetzt wichtig</summary>${A.length ? A.map(t => `<div class="adv"><span>👉</span><span>${t}</span></div>`).join('') : '<div class="adv ok"><span>✅</span><span>Gerade läuft alles rund. Bau weiter aus und behalte das Lager im Blick.</span></div>'}</details>`;
+    h += `<details><summary>📦 Rohstoffe – woher, wofür</summary>${Object.keys(RES_NAME).map(k => { const [p, c] = flowRate(k), mk = resMakers(k);
+      return `<div class="rrow"><img src="${ICON_URL[k] || ''}" alt=""><span class="rt">${RES_NAME[k]} · ${(G.stock[k] || 0).toLocaleString('de-DE')} <small class="${p - c < 0 ? 'neg' : 'pos'}">${p || c ? `${p - c >= 0 ? '+' : ''}${p - c}/min` : ''}</small></span><span>Woher: ${RES_SRC[k] || mk.join(', ') || (k === 'ration' ? 'Räucherei' : '–')}${(G.reserve || {})[k] ? ` · 🔒 ${G.reserve[k]} für Bauten zurückgelegt` : ''}</span><span>Wofür: ${resUse(k)}</span></div>`; }).join('')}</details>`;
+  }
+  h += `<details><summary>⛓ Produktionsketten</summary>${Object.keys(CONV_DESC).map(k => `<div class="faq"><b>${KIND_NAME[k] || k}</b>${CONV_DESC[k]}${G.started ? ` · gebaut: ${kCount(k)}` : ''}</div>`).join('')}<div class="faq">Im Lager (Knopf „Lager ▾“) stellst du jeden Betrieb auf <b style="display:inline">▶ bis Lagerziel</b>, <b style="display:inline">⏩ ohne Grenze</b> oder <b style="display:inline">⏸ angehalten</b>.</div></details>`;
+  h += `<details><summary>❓ Häufige Fragen</summary>${FAQ.map(([q, a]) => `<div class="faq"><b>${q}</b>${a}</div>`).join('')}</details>`;
+  h += `<details><summary>💡 Alle Tipps</summary>${TIPS.map(t => `<div class="faq"><b>${(META.tips || {})[t.id] ? '' : '🆕 '}${t.t}</b>${t.x}</div>`).join('')}<div class="faq"><label><input type="checkbox" id="tipToggle" ${META.tipsOff ? '' : 'checked'}> Hinweisfenster im Spiel anzeigen</label> <button class="go alt" id="tipReset" style="padding:5px 10px;font-size:12px;margin-left:8px">Tipps neu zeigen</button></div></details>`;
+  h += `<details><summary>⌨ Steuerung</summary><div class="keyt"><kbd>WASD / Pfeile</kbd><span>laufen (am Handy: Daumen-Stick)</span><kbd>Leertaste</kbd><span>angreifen</span><kbd>Q</kbd><span>Schwert / Bogen wechseln</span><kbd>B</kbd><span>Bauen-Übersicht</span><kbd>E</kbd><span>Ausrüstung</span><kbd>K</kbd><span>Fertigkeiten</span><kbd>T</kbd><span>Forschung</span><kbd>M</kbd><span>Meilensteine</span><kbd>H</kbd><span>Lieferverträge (am Handelsposten)</span><kbd>G</kbd><span>Wache folgt / bleibt</span><kbd>I</kbd><span>dieses Handbuch</span><kbd>P / Esc</kbd><span>Pause</span></div></details>`;
+  return h + '</div>';
+}
+// Hinweisfenster: Jeder Tipp erscheint einmal, wenn er zum ersten Mal passt (über alle Spiele gemerkt)
+const TIPS = [
+  { id: 'plot', t: 'Freie Bauplätze', x: 'Auf den markierten Bauplätzen entscheidest du selbst, was entsteht: Stell dich drauf und wähle Zelt, Werkstatt, Turm … Die Übersicht im Bauen-Tab (B) zeigt den Weg.', w: () => Object.keys(BDEFS).some(id => BDEFS[id].plot && BDEFS[id].req() && !G.buildings[id].kind) },
+  { id: 'night', t: 'Die Nacht kommt', x: 'Nachts wird es kälter und Wölfe greifen an. Bleib in der Wärme des Ofens, halte ihn mit Holz und Kohle am Brennen und hilf deinen Leuten am Zaun.', w: () => G.isNight && !G.nightsSurvived },
+  { id: 'conv', t: 'Betriebe steuern', x: 'Betriebe verarbeiten Rohstoffe weiter. Im Lager (Knopf „Lager ▾“) stellst du jeden auf „bis Lagerziel“, „ohne Grenze“ oder „angehalten“ – so verhinderst du, dass einer alles aufbraucht.', w: () => Object.keys(CONV).some(k => kCount(k) > 0) },
+  { id: 'reserve', t: 'Material wird zurückgelegt', x: 'Hast du an einem Bau angefangen abzuliefern, hält das Lager den Rest dafür zurück (🔒 im Lager). Betriebe, die etwas anderes daraus machen würden, warten so lange.', w: () => Object.keys(CONV).some(k => kCount(k) > 0) && Object.keys(G.reserve || {}).some(k => k !== 'coins' && CONV_IN.has(k)) },
+  { id: 'neck', t: 'Engpass erkennen', x: 'Ein Bau kommt nicht voran, weil ein Rohstoff fehlt. Das Handbuch (📖, Taste I) zeigt unter „Jetzt wichtig“, was fehlt, wer es herstellt und wer es verbraucht.', w: () => shortList().length > 0 },
+  { id: 'sp', t: 'Fertigkeitspunkte', x: 'Du hast einen Fertigkeitspunkt. Im Fertigkeiten-Tab (★, Taste K) baust du vier Äste aus – höhere Stufen brauchen Punkte im selben Ast.', w: () => G.hero.sp > 0 },
+  { id: 'jobs', t: 'Arbeiter und Zelte', x: 'Die Anzeige ⚒ oben zeigt belegte und freie Arbeitsplätze. Antippen öffnet die Liste. Nur Bewohner mit Bett arbeiten – „⛺!“ heißt, es fehlen Zelte.', w: () => { const ji = jobInfo(); return ji.slots > 0 && (ji.open >= 2 || ji.noBed >= 1); } },
+  { id: 'forge', t: 'Ausrüstung schmieden', x: 'Die Schmiede stellt bessere Äxte, Spitzhacken, Waffen und Kleidung her. Öffne sie über ★ und den Tab „Ausrüstung“ (am PC Taste E).', w: () => lvl('forge') > 0 },
+  { id: 'forester', t: 'Bäume wachsen nicht nach', x: 'Gefällte Bäume sind weg. Eine Forsthütte pflanzt neue – bau sie in die Nähe deiner Holzfäller, bevor der Wald leer ist.', w: () => BDEFS.forester.req() && !kCount('forester') },
+  { id: 'market', t: 'Lieferverträge', x: 'Am Handelsposten (📜, Taste H) schließt du Verträge: Händler liefern alle 30 Sekunden Rohstoffe gegen Münzen. Ideal, wenn eine Produktion hinterherhinkt.', w: () => lvl('market') > 0 },
+  { id: 'bow', t: 'Bogen', x: 'Du hast einen Bogen. Im Tab „Ausrüstung“ (am PC Taste Q) wechselst du zwischen Schwert und Bogen. Der Bogen trifft aus sicherer Entfernung.', w: () => G.gear && G.gear.bow > 0 },
+  { id: 'epoch', t: 'Neues Zeitalter', x: 'Der Ofen hat die Höchststufe dieses Zeitalters erreicht. Am lila Schild beim Ofen oder im Epochen-Tab steigst du ins nächste Zeitalter auf – erst dann wächst er weiter.', w: () => furnaceCapped() },
+  { id: 'coins', t: 'Münzen einsetzen', x: 'Du sammelst viele Münzen. Mit Lieferverträgen am Handelsposten wandelst du sie in Holz, Eisen, Stahl und mehr um.', w: () => lvl('market') > 0 && G.stock.coins > 3000 && !Object.values(G.contracts || {}).some(n => n > 0) },
+];
+let tipNow = null;
+function showTip(t){ tipNow = t; META.tips = META.tips || {}; META.tips[t.id] = 1; saveMeta(); $('tipT').textContent = t.t; $('tipX').textContent = t.x; $('tipCard').classList.add('on'); sfx('quest'); }
+function hideTip(){ tipNow = null; $('tipCard').classList.remove('on'); G.tipCool = 45; }
+function updateTips(dt){
+  if (tipNow){ G.tipShow = (G.tipShow || 0) + dt; if (G.tipShow > 25) hideTip(); return; }
+  G.tipCool = (G.tipCool === undefined ? 20 : G.tipCool) - dt; if (G.tipCool > 0 || META.tipsOff) return; G.tipCool = 2;
+  const seen = META.tips || {};
+  for (const t of TIPS){ if (seen[t.id]) continue; let ok = false; try { ok = t.w(); } catch (e) {} if (ok){ G.tipShow = 0; showTip(t); return; } }
 }
 function calcReserve(){
   const r = {};
@@ -4445,7 +4535,7 @@ function nodeHtml(kind, n, L, st, extra){
   return `<button class="node ${st}" data-k="${kind}" data-id="${n.id}" style="--c:${BR_COL[n.br] || '#ffd27a'}"><b>${n.name}</b><span class="lv">${L}/${n.max}</span><small>${n.d}</small><span class="pips">${pips}</span>${extra ? `<em>${extra}</em>` : ''}</button>`;
 }
 function renderPanel(){
-  const tabs = panelFrom === 'menu' ? [['erbe', 'Erbe']] : [['build', 'Bauen'], ['epoch', 'Epochen'], ['gear', 'Ausrüstung'], ['skills', 'Fertigkeiten'], ['tech', 'Forschung'], ['miles', 'Meilensteine']];
+  const tabs = panelFrom === 'menu' ? [['erbe', 'Erbe'], ['book', '📖 Handbuch']] : [['book', '📖 Handbuch'], ['build', 'Bauen'], ['epoch', 'Epochen'], ['gear', 'Ausrüstung'], ['skills', 'Fertigkeiten'], ['tech', 'Forschung'], ['miles', 'Meilensteine']];
   $('tabs').innerHTML = tabs.map(([k, t]) => `<button class="tab ${panelTab === k ? 'on' : ''}" data-tab="${k}">${t}</button>`).join('');
   let html = '';
   if (panelTab === 'skills'){
@@ -4490,6 +4580,8 @@ function renderPanel(){
       html += `<div class="tcol"><h3 style="--c:#ffb347"><img src="${ICON_URL[R.icon]}" alt="" style="width:18px;height:18px;vertical-align:-3px"> ${R.art}</h3><button class="node ${has ? 'max cur' : 'locked'}" style="--c:#ffb347"><b>${has ? '„' + R.n + '“' : '???'}</b><small>${has ? R.d : 'noch nicht gefunden'}</small><em>${hint}</em></button></div>`;
     }
     html += '</div>';
+  } else if (panelTab === 'book'){
+    html = bookHtml();
   } else if (panelTab === 'build'){
     html = `<p class="thead">Alle Gebäude auf einen Blick. <b>📍</b> zeigt den Weg zum Bauplatz. Freie Bauplätze belegst du selbst: Stell dich darauf und wähle, was entstehen soll.</p><div style="max-width:640px;margin:0 auto">`;
     const plots = Object.keys(BDEFS).filter(id => BDEFS[id].plot), open = plots.filter(id => BDEFS[id].req()), free = open.filter(id => !G.buildings[id].kind), nextNeed = Math.min(...plots.filter(id => !BDEFS[id].req()).map(id => BDEFS[id].need), 99);
@@ -4770,12 +4862,18 @@ $('bContract').onclick = () => openContracts();
 $('bGuard').onclick = toggleGuard;
 addEventListener('keydown', e => { if (e.code === 'KeyG' && G && G.started && !G.paused && !typing(e)) toggleGuard(); });
 $('bTreeClose').onclick = closePanel;
+$('bBook').onclick = () => openPanel('book'); $('bBookP').onclick = () => openPanel('book');
+$('tipOk').onclick = hideTip; $('tipMore').onclick = () => { hideTip(); openPanel('book'); };
+$('tipOff').onclick = () => { META.tipsOff = true; saveMeta(); hideTip(); toast('Hinweisfenster aus – im Handbuch (📖) wieder einschaltbar.', '', 3); };
+$('treeBody').addEventListener('change', e => { if (e.target.id === 'tipToggle'){ META.tipsOff = !e.target.checked; saveMeta(); } });
+$('treeBody').addEventListener('click', e => { if (e.target.id === 'tipReset'){ META.tips = {}; META.tipsOff = false; saveMeta(); renderPanel(); toast('Alle Tipps erscheinen wieder, wenn sie passen.', '', 2.5); } });
 $('bSkill').onclick = () => openPanel('skills'); $('bTech').onclick = () => openPanel('tech');
 addEventListener('keydown', e => {
   if (!G.started || G.over || $('sShare').classList.contains('on')) return;
-  if ($('sTree').classList.contains('on')){ if (['Escape', 'KeyK', 'KeyT', 'KeyM', 'KeyE', 'KeyB'].includes(e.code)) closePanel(); return; }
+  if ($('sTree').classList.contains('on')){ if (['Escape', 'KeyK', 'KeyT', 'KeyM', 'KeyE', 'KeyB', 'KeyI'].includes(e.code)) closePanel(); return; }
   if (e.code === 'KeyH' && nearMarket()) openContracts();
   if (e.code === 'KeyQ' && G.started && G.gear.bow) setWeapon(G.weapon === 'bow' ? 'sword' : 'bow');
+  if (e.code === 'KeyI') openPanel('book');
   if (e.code === 'KeyB') openPanel('build'); else if (e.code === 'KeyK') openPanel('skills'); else if (e.code === 'KeyT') openPanel('tech'); else if (e.code === 'KeyM') openPanel('miles'); else if (e.code === 'KeyE') openPanel('gear');
 });
 function updateStartScreen(){
