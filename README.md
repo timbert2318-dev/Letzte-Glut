@@ -289,6 +289,28 @@ Spiel automatisch die gezeichnete Grafik.
     150 Stahl, 60 Werkzeug, 5000 Münzen): Beton, Flachdächer mit Solarfeld, Straßenlaternen, Generatorspulen;
     Maschinenfabrik; nochmals +1 Stufe; +25 % Arbeit, +16 % Wärme; ab Ofen 10 auch Maschinenteile.
 
+## Friedliche Kindervariante
+
+Unter **NEUES SPIEL** wählt man oben zwischen **🧒 Friedlich – für Kinder** und **⚔ Abenteuer – für Erwachsene**.
+
+In der Kindervariante gilt:
+
+- **Keine Gegner:** keine Frostklingen, keine Wölfe, keine Eisbären und keine Angriffe in der Nacht. Waffen, Wachtürme, Kaserne und Waffenkammer gibt es nicht.
+- **Kein Fleisch:** Nahrung sind Früchte, also Beeren von Büschen, Äpfel und Fische.
+  - Die **Sammlerhütte** schickt Sammler zu den Beerenbüschen. Ab und zu bringen sie dabei Wolle mit.
+  - Im **Obstgarten** pflanzen Arbeiter Apfelbäume, die nachwachsen.
+  - Die **Marmeladenküche** macht aus Früchten Vorrat.
+  - Die **Nähstube** näht aus Wolle warme Wolljacken.
+- **Retten steht im Mittelpunkt:**
+  - Im Schnee warten viele eingefrorene Menschen, und nachts kommen mehr dazu.
+  - Man taut sie auf und bringt sie entweder ins Lager oder zum **Flugplatz**. Er wird freigeschaltet, sobald 3 Menschen gerettet sind oder der Ofen Stufe 3 erreicht hat. Sein Platz ist südwestlich des Lagers.
+  - **Rettungsflugzeuge** landen dort regelmäßig und fliegen die Wartenden in Sicherheit. Für jeden Ausgeflogenen gibt es Münzen und Erfahrung.
+  - Je höher die Stufe des Flugplatzes, desto öfter kommen Flugzeuge und desto mehr Plätze haben sie.
+- **Abzeichen:** Es gibt eigene Abzeichen für den ersten Rettungsflug, für 10, 25, 50 und 100 Ausgeflogene, für gerettete Menschen, gesammelte Früchte und gepflanzte Apfelbäume.
+- **Gewonnen:** Sobald 50 Menschen ausgeflogen sind, erscheint „ALLE IN SICHERHEIT!“. Danach kann man weiterspielen.
+- **Wenn der Ofen ausgeht:** Bleibt er zu lange aus, kommt ein Rettungsteam und zündet ihn wieder an. Das Spiel endet dadurch nicht.
+- **Eigene Aufgabenreihe:** Die Aufgaben sind an Sammeln, Bauen und Retten angepasst.
+
 ## Spielarten
 
 * **Geschichte:** Drei Kapitel mit kurzen Erzähltexten. Kapitel 1 (7 Nächte) das erste Feuer,

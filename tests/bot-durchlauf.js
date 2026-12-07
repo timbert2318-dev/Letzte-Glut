@@ -9,7 +9,7 @@ const path = require('path');
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + path.resolve(__dirname, '..', 'index.html'));
   await p.evaluate(() => localStorage.clear());
-  await p.click('#bStart'); await p.click('#bGo'); await p.waitForTimeout(200);
+  await p.click('#bStart'); if (process.env.KIDS) await p.click('#vKids'); await p.click('#bGo'); await p.waitForTimeout(200);
   // Standortwahl (Zufallskarte): wahlweise zufälliger Ort per Umgebungsvariable SITE=rnd
   if (await p.isVisible('#bSiteOk')){ if (process.env.SITE === 'rnd') await p.click('#bSiteRnd'); await p.click('#bSiteOk'); }
   const log = await p.evaluate(() => {

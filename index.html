@@ -287,7 +287,11 @@
 
 <div class="screen" id="sMode"><div class="card panel">
   <h2>Neues Spiel</h2>
-  <div class="modes">
+  <div class="modes vars">
+    <button class="mode" id="vKids"><b>🧒 Friedlich – für Kinder</b><span>Keine Wölfe, Bären oder Räuber. Pflücke Beeren und Äpfel, angle Fische, rette Eingefrorene aus dem Schnee und bring sie zum Flugplatz – Rettungsflugzeuge fliegen sie in Sicherheit. Abzeichen für jede Rettung.</span></button>
+    <button class="mode on" id="vAdult"><b>⚔ Abenteuer</b><span>Das ganze Spiel mit Wölfen, Eisbären, Plünderern und Kämpfen.</span></button>
+  </div>
+  <div class="modes" id="advModes">
     <button class="mode on" id="mStory"><b>📖 Geschichte</b><span>Drei Kapitel: das erste Feuer, die große Kälte und die Plünderer der Frostklingen. Aufgaben führen dich, am Ende wartet Häuptling Rauhreif. Danach geht es endlos weiter.</span></button>
     <button class="mode" id="mFree"><b>🗺 Freies Spiel</b><span>Endlos von Anfang an, alle Gebäude über ihre Voraussetzungen erreichbar. Stell Schwierigkeit, Plünderer und Startvorräte selbst ein.</span></button>
   </div>
@@ -348,7 +352,7 @@
   <h2>Pause</h2><p>Das Eis wartet.</p>
   <button class="go" id="bResume">WEITER</button><button class="go alt" id="bRestart1">MENÜ</button>
   <div class="startBtns small"><button class="go alt" id="bBookP">📖 HANDBUCH</button><button class="go alt" id="bCoop">SPIELER 2 BEITRETEN</button><button class="go alt" id="bShareP">ZWISCHENSTAND TEILEN</button><button class="go alt" id="bExport">SPIELSTAND-CODE</button><button class="go alt" id="bSkin">GRAFIK: KENNEY</button><button class="go alt" id="bPad">ABSTAND OBEN: AUTO</button><button class="go alt lbOnly" id="bLbPause">IN BESTENLISTE EINTRAGEN</button></div>
-  <div class="ver"><span id="mapNo"></span> · Version 04.12. 10:00 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
+  <div class="ver"><span id="mapNo"></span> · Version 07.12. 18:00 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
 </div></div>
 
 <div class="screen" id="sOver"><div class="card panel">
@@ -440,6 +444,15 @@ function drawIcon(g, type, x, y, s){
     pts.forEach((p, i) => i ? g.lineTo(p[0] * s, p[1] * s) : g.moveTo(p[0] * s, p[1] * s)); g.closePath(); g.fill(); g.stroke();
     g.fillStyle = '#4d5670'; g.beginPath(); g.moveTo(-.25 * s, -.2 * s); g.lineTo(-.02 * s, -.3 * s); g.lineTo(.12 * s, -.08 * s); g.lineTo(-.12 * s, 0); g.closePath(); g.fill();
     g.fillStyle = '#cfe0ff'; g.fillRect(.12 * s, -.18 * s, s * .07, s * .07);
+  } else if (type === 'meat' && KIDS_LOOK || type === 'fruit'){
+    g.fillStyle = '#3f8a4e'; g.beginPath(); g.ellipse(s * .05, -s * .36, s * .14, s * .06, -.5, 0, TAU); g.fill();
+    g.fillStyle = '#e23a2e'; g.strokeStyle = '#8e1f18'; g.lineWidth = s * .04; g.beginPath(); g.arc(s * .1, -s * .02, s * .27, 0, TAU); g.fill(); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.arc(s * .01, -s * .1, s * .07, 0, TAU); g.fill();
+    g.fillStyle = '#7a2a8a'; for (const [bx, by] of [[-.26, .16], [-.14, .3], [-.32, .32]]){ g.beginPath(); g.arc(s * bx, s * by, s * .1, 0, TAU); g.fill(); }
+  } else if (type === 'fur' && KIDS_LOOK || type === 'wool'){
+    g.fillStyle = '#f1e6d2'; g.strokeStyle = '#b8a48a'; g.lineWidth = s * .04; g.beginPath(); g.arc(0, 0, s * .34, 0, TAU); g.fill(); g.stroke();
+    g.strokeStyle = '#c9b59a'; g.lineWidth = s * .035; for (let i = 0; i < 4; i++){ g.beginPath(); g.arc(0, 0, s * (.1 + i * .065), i, i + 2.4); g.stroke(); }
+    g.strokeStyle = '#b8a48a'; g.beginPath(); g.moveTo(s * .3, s * .15); g.quadraticCurveTo(s * .46, s * .3, s * .38, s * .44); g.stroke();
   } else if (type === 'meat'){
     g.rotate(-0.5);
     g.fillStyle = '#efe6d2'; g.fillRect(s * .05, -s * .06, s * .34, s * .12);
@@ -532,8 +545,9 @@ function flamePath(g, x, y, w, h, wob){
   g.closePath();
 }
 function rr(g, x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+var KIDS_LOOK = false;
 const ICON = {};
-for (const t of ['wood', 'coal', 'meat', 'person', 'flame', 'heart', 'thermo', 'fish', 'portion', 'coin', 'plank', 'ration', 'stone', 'ore', 'iron', 'tools', 'fur', 'coat', 'axe', 'pick', 'rod', 'sword', 'bow', 'gun', 'ammo', 'steel', 'parts']){
+for (const t of ['fruit', 'wool', 'wood', 'coal', 'meat', 'person', 'flame', 'heart', 'thermo', 'fish', 'portion', 'coin', 'plank', 'ration', 'stone', 'ore', 'iron', 'tools', 'fur', 'coat', 'axe', 'pick', 'rod', 'sword', 'bow', 'gun', 'ammo', 'steel', 'parts']){
   const c = document.createElement('canvas'); c.width = c.height = 64; drawIcon(c.getContext('2d'), t, 32, 32, 60); ICON[t] = c;
 }
 document.querySelectorAll('img[data-icon]').forEach(im => im.src = ICON[im.dataset.icon].toDataURL());
@@ -807,7 +821,17 @@ const MILES = [
   { id: 'plank50', t: '50 Bretter gesägt', b: 'Arbeiter +10 % schneller', c: () => G.planksMade >= 50, k: 'work', v: .1 },
   { id: 'night10', t: '10 Nächte überlebt', b: '+2 Fertigkeitspunkte', c: () => G.nightsSurvived >= 10, sp: 2 },
   { id: 'fed500', t: '500 Hungrige gefüttert', b: '+25 % Münzen', c: () => G.fish.fedTotal >= 500, k: 'coins', v: .25 },
-  { id: 'kills25', t: '25 Tiere besiegt', b: '+10 % Schaden', c: () => G.kills >= 25, k: 'dmg', v: .1 },
+  { id: 'evac1', kids: true, t: '🛩 Erster Rettungsflug', b: '+1 Fertigkeitspunkt', c: () => (G.evacuated || 0) >= 1, sp: 1 },
+  { id: 'resc10', kids: true, t: '🧊 10 Menschen gerettet', b: '+10 % Sammeltempo', c: () => G.rescued >= 10, k: 'gather', v: .1 },
+  { id: 'fruit100', kids: true, t: '🍓 100 Früchte gepflückt', b: '+10 % Sammeltempo', c: () => (G.fruitPicked || 0) >= 100, k: 'gather', v: .1 },
+  { id: 'evac10', kids: true, t: '🛩 10 Menschen ausgeflogen', b: 'Arbeiter +10 % schneller', c: () => (G.evacuated || 0) >= 10, k: 'work', v: .1 },
+  { id: 'apple10', kids: true, t: '🍎 10 Apfelbäume gepflanzt', b: '+1 Fertigkeitspunkt', c: () => (G.applesPlanted || 0) >= 10, sp: 1 },
+  { id: 'resc30', kids: true, t: '🧊 30 Menschen gerettet', b: 'Arbeiter +10 % schneller', c: () => G.rescued >= 30, k: 'work', v: .1 },
+  { id: 'evac25', kids: true, t: '🛩 25 Menschen ausgeflogen', b: '+2 Fertigkeitspunkte', c: () => (G.evacuated || 0) >= 25, sp: 2 },
+  { id: 'fruit500', kids: true, t: '🍓 500 Früchte gepflückt', b: '+15 % Sammeltempo', c: () => (G.fruitPicked || 0) >= 500, k: 'gather', v: .15 },
+  { id: 'evac50', kids: true, t: '🏅 50 Menschen ausgeflogen – Rettungsheld!', b: '+25 % Münzen', c: () => (G.evacuated || 0) >= 50, k: 'coins', v: .25 },
+  { id: 'evac100', kids: true, t: '🏅 100 Menschen ausgeflogen', b: '+3 Fertigkeitspunkte', c: () => (G.evacuated || 0) >= 100, sp: 3 },
+  { id: 'kills25', kids: false, t: '25 Tiere besiegt', b: '+10 % Schaden', c: () => G.kills >= 25, k: 'dmg', v: .1 },
 ];
 // Erbe: dauerhaft über alle Durchgänge, gekauft mit Glutsplittern
 const ERBE = [
@@ -833,7 +857,8 @@ const ENDLESS_MILES = [
   { k: 'fed', t: 'Hungrige gefüttert', v: () => G.fish.fedTotal, base: 1000, mult: 2, bonus: 'coins', bv: .05, bt: '+5 % Münzen' },
   { k: 'nights', t: 'Nächte überlebt', v: () => G.nightsSurvived, base: 15, add: 5, bonus: 'dmg', bv: .05, bt: '+5 % Schaden' },
   { k: 'wood', t: 'Holz gesammelt', v: () => G.woodTotal, base: 1000, mult: 2, bonus: 'gather', bv: .05, bt: '+5 % Sammeltempo' },
-  { k: 'kills', t: 'Tiere besiegt', v: () => G.kills, base: 100, mult: 2, bonus: 'dmg', bv: .05, bt: '+5 % Schaden' },
+  { k: 'evac', kids: true, t: 'Menschen ausgeflogen', v: () => G.evacuated || 0, base: 150, add: 50, bonus: 'work', bv: .05, bt: '+5 % Arbeitstempo' },
+  { k: 'kills', kids: false, t: 'Tiere besiegt', v: () => G.kills, base: 100, mult: 2, bonus: 'dmg', bv: .05, bt: '+5 % Schaden' },
   { k: 'pop', t: 'Menschen in der Siedlung', v: () => campCount(), base: 20, add: 10, bonus: 'work', bv: .05, bt: '+5 % Arbeitstempo' },
   { k: 'furnace', t: 'Ofenstufe erreicht', v: () => lvl('furnace'), base: 6, add: 2, bonus: 'fuel', bv: .05, bt: '+5 % Brennwert' },
   { k: 'made', t: 'Waren hergestellt', v: () => Object.values(G.made || {}).reduce((a, b) => a + b, 0) + (G.planksMade || 0), base: 500, mult: 2, bonus: 'work', bv: .03, bt: '+3 % Arbeitstempo' },
@@ -921,7 +946,7 @@ const hasRelic = k => !!(G.relics && G.relics[k]);
 const toolMult = tl => Math.max(GEAR[tl].mult[G.gear[tl]], hasRelic(tl) ? RELICS[tl].mult : 0);
 function assignRelics(){
   G.relicAt = {}; const order = G.ruins.map((u, i) => [Math.hypot(u.x, u.y), i]).sort((a, b) => a[0] - b[0]), used = new Set();
-  for (const k in RELICS){ if (!order.length) break; let j = Math.min(order.length - 1, Math.floor(RELICS[k].p * (order.length - 1))); while (used.has(order[j][1]) && j > 0) j--; if (used.has(order[j][1])) continue; used.add(order[j][1]); G.relicAt[k] = order[j][1]; }
+  for (const k in RELICS){ if (!order.length) break; if (G.kids && k === 'sword') continue; let j = Math.min(order.length - 1, Math.floor(RELICS[k].p * (order.length - 1))); while (used.has(order[j][1]) && j > 0) j--; if (used.has(order[j][1])) continue; used.add(order[j][1]); G.relicAt[k] = order[j][1]; }
   markRelics();
 }
 function markRelics(){ for (const u of G.ruins) u.relic = null; for (const k in G.relicAt || {}){ const u = G.ruins[G.relicAt[k]]; if (u) u.relic = k; } }
@@ -1128,6 +1153,7 @@ function addCamp(x, y, tier, chief, force){
 // Totem als ortsfestes Ziel; Wachen erscheinen erst, wenn jemand näher kommt
 function spawnTotem(ci){ const c = G.camps[ci]; G.enemies.push({ kind: 'totem', camp: ci, x: c.x, y: c.y - 6, hp: c.hp, maxHp: c.maxHp, sp: 0, dmg: 0, r: 22, range: 0, atkT: 1, target: null, retT: 0, dir: 0, walk: 0, hit: 0, flee: false }); }
 function spawnRaider(x, y, o = {}){
+  if (G.kids) return null;
   const n = Math.max(1, G.nightsSurvived), f = DF().foe, chief = !!o.chief, tier = o.tier || 0;
   const hp = Math.round((chief ? 750 : 40 + n * 3) * f * (1 + .2 * tier) * (1 - .2 * TC('d4')));
   G.enemies.push({ kind: 'raider', chief, camp: o.camp, raid: !!o.raid, x, y, hp, maxHp: hp, sp: chief ? 84 : 112, dmg: Math.round((chief ? 20 : 6 + n * .35) * f * (1 + .1 * tier)), r: chief ? 20 : 13, range: chief ? 34 : 26,
@@ -1135,6 +1161,7 @@ function spawnRaider(x, y, o = {}){
 }
 const nearestCamp = () => { let b = null, bd = 1e9; for (const c of G.camps) if (c.alive){ const d = dist(c.x, c.y, G.hero.x, G.hero.y); if (d < bd){ bd = d; b = c; } } return b; };
 function updateCamps(dt){
+  if (G.kids) return;
   G.camps.forEach((c, ci) => {
     if (!c.alive) return;
     const near = heroList().some(h => !h.dead && dist(h.x, h.y, c.x, c.y) < 1000), guards = G.enemies.filter(e => e.kind === 'raider' && e.camp === ci);
@@ -1172,6 +1199,7 @@ function steal(e){
   floater(e.x, e.y - 60, `−${n} ${RES_NAME[t]}`, '#ff8a7a', 16); toast(`Ein Plünderer stiehlt ${n} ${RES_NAME[t]}! Hol es dir zurück, bevor er entkommt.`, 'bad', 2.8);
 }
 function updateRaids(dt){
+  if (G.kids) return;
   if (!raidF() || !G.cycleOn || G.isNight) return;
   if (G.nightsSurvived < (G.mode === 'story' ? 5 : 3) || lvl('furnace') < 3) return;
   const src = G.camps.filter(c => c.alive); if (!src.length) return;
@@ -1250,7 +1278,7 @@ const LORE = [
 ];
 function showStory(chap, title, text, cb){
   if (!G.started) return;
-  G.paused = true; $('stChap').textContent = chap; $('stTitle').textContent = title; $('stText').textContent = text;
+  G.paused = true; $('stChap').textContent = chap; $('stTitle').textContent = kidify(title); $('stText').textContent = kidify(text);
   $('sStory').classList.add('on'); storyCb = cb || null;
 }
 let storyCb = null;
@@ -1279,6 +1307,7 @@ function updateEvents(dt){
   G.evT -= dt; if (G.evT > 0) return; G.evT = rnd(170, 260);
   const L = lvl('furnace'), pool = ['trader', 'trader', 'aurora', 'supply', 'refugees'];
   if (G.nightsSurvived >= 3) pool.push('coldsnap', 'daywolves');
+  if (G.kids){ pool.splice(pool.indexOf('daywolves'), pool.includes('daywolves') ? 1 : 0); pool.push('refugees', 'refugees'); }
   const ev = pick(pool.filter(e => !(e === 'trader' && G.trader)));
   if (ev === 'trader'){
     const k = 1 + .25 * Math.max(0, L - 3), offers = [];
@@ -1516,7 +1545,7 @@ function renderPlot(){
   $('plTitle').textContent = built ? `${KIND_NAME[b.kind]} · Stufe ${b.level}` : 'Freier Bauplatz';
   $('plText').textContent = built ? 'Abreißen gibt die Hälfte der Baukosten zurück. Danach kannst du hier etwas anderes bauen, oder direkt unten umbauen.' : 'Was soll hier entstehen? Danach bringst du wie gewohnt das Material zum Bauplatz.';
   $('bPlotDemo').style.display = built ? '' : 'none';
-  for (const [k, , n, desc] of PLOT_KINDS){
+  for (const [k, , n, desc] of plotKinds()){
     const ok = kindAvail(k), btn = document.createElement('button'); btn.className = 'pbtn' + (b.kind === k ? ' cur' : ''); btn.disabled = !ok || b.kind === k;
     const t1 = document.createElement('b'), t2 = document.createElement('small'), t3 = document.createElement('div'); t3.className = 'pc';
     const cnt = kCount(k); t1.textContent = n + (cnt ? ` (schon ${cnt}×)` : ''); t2.textContent = desc;
@@ -1585,6 +1614,288 @@ const EXTRA_KINDS = {
 const kindDef = k => EXTRA_KINDS[k] || BDEFS[KIND_BASE[k]];
 const kLvl = k => { let m = 0; for (const id in G.buildings){ const b = G.buildings[id]; if (b.kind === k && b.level > m) m = b.level; } return m; };
 const kCount = k => Object.values(G.buildings).filter(b => b.kind === k && b.level > 0).length;
+// =====================================================================
+//  Friedliche Kindervariante: keine Feinde, Früchte statt Fleisch, Rettungsflüge
+// =====================================================================
+const KIDS_REPL = [[/Wildfleisch/g, 'Wildbeeren'], [/Fleisch/g, 'Früchte'], [/Pelzmänteln/g, 'Wolljacken'], [/Pelzmäntel/g, 'Wolljacken'], [/Pelzmantel/g, 'Wolljacke'], [/Mäntel/g, 'Jacken'],
+  [/Jagdhütten/g, 'Sammlerhütten'], [/Jagdhütte/g, 'Sammlerhütte'], [/Räuchereien/g, 'Marmeladenküchen'], [/Räucherei/g, 'Marmeladenküche'], [/räuchere Vorräte/g, 'koche Marmelade'],
+  [/Gerbereien/g, 'Nähstuben'], [/Gerberei/g, 'Nähstube'], [/Felle/g, 'Wolle'], [/\bFell\b/g, 'Wolle'], [/Jäger/g, 'Sammler'], [/Jage Schneehasen/g, 'Pflücke Beeren'],
+  [/von erlegten Tieren/g, 'beim Pflücken'], [/Jagdglück/g, 'Pflückglück'], [/\(Rotwild\)/g, '(Waldbeeren)'], [/Erfrorene/g, 'Eingefrorene'], [/erfroren/g, 'eingefroren'], [/, Stahl- und Munitionswerke/g, ' und Stahlwerke']];
+const kidify = s => { if (!G || !G.kids || typeof s !== 'string') return s; for (const [a, b] of KIDS_REPL) s = s.replace(a, b); return s; };
+const KIDS_HIDE = new Set(['tower1', 'tower2', 'barracks', 'armory']);
+const bVisible = id => G && G.kids ? !KIDS_HIDE.has(id) : !BDEFS[id].kidsOnly;
+const plotKinds = () => PLOT_KINDS.filter(k => G && G.kids ? !['tower', 'armory'].includes(k[0]) : k[0] !== 'orchard');
+const forVar = m => m.kids === undefined || m.kids === !!(G && G.kids);
+// Texte und Namen je Variante umschalten (Originale werden einmal gemerkt)
+const VAR_ORIG = new Map();
+function varStrings(obj){
+  if (!obj || typeof obj !== 'object') return;
+  let o = VAR_ORIG.get(obj); if (!o){ o = {}; for (const k of Object.keys(obj)) if (typeof obj[k] === 'string') o[k] = obj[k]; VAR_ORIG.set(obj, o); }
+  for (const k in o) obj[k] = G.kids ? kidify(o[k]) : o[k];
+}
+let ICON_KIDS = false;
+function applyVariant(){
+  const targets = [RES_NAME, ROLE_TXT, REQ_TXT, FIX_REQ, CONV_DESC, KIND_NAME, NECK_SRC, NECK_USE, RES_SRC, ...Object.values(CONV), ...Object.values(BDEFS), ...PLOT_KINDS, ...TECHS, ...ERBE, ...MILES, ...CONTRACTS, ...FAQ, ...TIPS];
+  for (const t of targets) varStrings(t);
+  if (ICON_KIDS !== !!G.kids){
+    ICON_KIDS = !!G.kids; KIDS_LOOK = ICON_KIDS;
+    for (const t of ['meat', 'fur']){ const c = ICON[t], g = c.getContext('2d'); g.clearRect(0, 0, 64, 64); drawIcon(g, t, 32, 32, 60); ICON_URL[t] = c.toDataURL(); }
+    document.querySelectorAll('img[data-icon]').forEach(im => im.src = ICON_URL[im.dataset.icon] || im.src);
+  }
+  BUILD_RES = null;
+}
+// Flugplatz im Südwesten vor dem Lager
+const AIR = { x: -725, y: 1255 }, RUNWAY = { x: -725, y: 1430, w: 620, h: 66 };
+BDEFS.airport = { name: 'Flugplatz', label0: 'Flugplatz bauen', kidsOnly: true, x: AIR.x, y: AIR.y, r: 44, levels: [{ wood: 60, coal: 20, coins: 30 }, { wood: 100, plank: 40, coins: 120 }, { plank: 120, stone: 60, coins: 300 }],
+  req: () => !!G.kids && (G.rescued >= 3 || lvl('furnace') >= 3) };
+NODE_DEF.bush = { amount: 4, s: [.8, 1.1] }; NODE_DEF.apple = { amount: 6, s: [.9, 1.15] }; CL_SIZE.bush = [4, 7];
+SLOTS.orchard = [0, 1, 2, 3];
+EXTRA_KINDS.orchard = { levels: [{ wood: 40, coins: 20 }, { wood: 60, plank: 20, coins: 60 }, { plank: 50, coal: 30, coins: 150 }], req: () => !!G.kids && (lvl('hunter') >= 1 || lvl('furnace') >= 3) };
+PLOT_KINDS.push(['orchard', null, 'Obstgarten', 'pflanzt Apfelbäume und erntet Äpfel · 1 bis 3 Gärtner']); KIND_NAME.orchard = 'Obstgarten'; KIND_BASE.orchard = null;
+REQ_TXT.orchard = 'nach der Sammlerhütte oder ab Ofen Stufe 3';
+ROLE_TXT.airport = 'Rettungsflüge'; FIX_REQ.airport = '3 Gerettete oder Ofen Stufe 3';
+BUILD_GROUPS.push(['Rettung', ['airport']]);
+// Welt der Kindervariante: keine Lager der Frostklingen, Beerenbüsche, Platz für den Flugplatz
+function kidsWorld(){
+  G.camps = []; G.enemies = G.enemies.filter(e => PREY[e.kind]);
+  const saved = RNG; RNG = mulberry32(((G.seed || 1) * 31 + 7) ^ 0xB0B5);
+  const polar = (a, r) => [Math.cos(a) * r, Math.sin(a) * r];
+  // Kleine Beerenbüsch-Gruppen zwischen den Wäldern (unabhängig von den großen Rohstoff-Feldern)
+  for (let gI = 0, tries = 0; gI < 34 && tries < 400; tries++){
+    const [cx, cy] = polar(rnd(TAU), rnd(560 * LS, 1300 * LS)); if (inZone(cx, cy) || Math.abs(Math.hypot(cx, cy) - WR) < 90) continue;
+    let placed = 0; const want = 3 + Math.floor(rnd(3));
+    for (let k = 0; k < 40 && placed < want; k++){ const a = rnd(TAU), r = rnd(0, 70); if (addNode('bush', cx + Math.cos(a) * r, cy + Math.sin(a) * r, 30)) placed++; }
+    if (placed) gI++;
+  }
+  RNG = saved;
+  const clear = o => o.x > RUNWAY.x - RUNWAY.w / 2 - 80 && o.x < RUNWAY.x + RUNWAY.w / 2 + 80 && o.y > AIR.y - 110 && o.y < RUNWAY.y + 90;
+  G.nodes = G.nodes.filter(n => !clear(n)); G.decor = G.decor.filter(d => !clear(d)); G.clusters = G.clusters.filter(c => !clear(c));
+  if (G.relicAt && G.relicAt.sword !== undefined){ delete G.relicAt.sword; if (typeof markRelics === 'function') markRelics(); }
+}
+// Zusätzliche Eingefrorene zu Beginn
+function kidsStartFrozen(){
+  for (let i = 0, k = 0; i < 6 && k < 200; k++){ const a = rnd(TAU), r = rnd(520 * LS, 1150 * LS), x = Math.cos(a) * r, y = Math.sin(a) * r; if (!inZone(x, y) && Math.abs(r - WR) > 45 && spotFree(x, y, 30)){ spawnFrozen(x, y); i++; } }
+}
+const KIDS_INTRO = 'Ein langer Winter hat das Land mit Schnee zugedeckt. Viele Menschen sind unterwegs eingefroren und brauchen Hilfe.\n\nEntzünde den alten Ofen, sammle Holz, Beeren und Fische und taue die Eingefrorenen auf. Wer im Lager keinen Platz findet, den bringst du später zum Flugplatz – Rettungsflugzeuge fliegen alle in Sicherheit.\n\nHier gibt es keine Wölfe und keine Räuber. Nur Schnee, Wärme und viele Menschen, die sich über deine Hilfe freuen.';
+// Rettungsflüge
+const planeEvery = () => [0, 60, 45, 32][Math.min(3, lvl('airport'))], planeCap = () => [0, 4, 6, 9][Math.min(3, lvl('airport'))];
+const evacWaiting = () => G.survivors.filter(s => s.mode === 'evac' && !s.gone);
+function toEvac(s){
+  s.mode = 'evac'; s.slot = (G.evacSlot = ((G.evacSlot || 0) + 1) % 24); s.board = false; s.bed = false; s.job = null; G.rescued++;
+  floater(s.x, s.y - 50, '+1 Gerettete/r', '#9fe0ff', 17); say(s, pick(['Ein Flugzeug? Wunderbar!', 'Danke, dass du mich herbringst!', 'Ich warte auf den Flieger!']), 2.6);
+}
+function evacTarget(){ return G.survivors.some(s => s.mode === 'follow') && lvl('airport') ? { x: AIR.x, y: AIR.y + 90, type: 'st' } : nearestFrozen(); }
+function freePlotPos(){ const ids = Object.keys(BDEFS).filter(id => BDEFS[id].plot && BDEFS[id].req() && !G.buildings[id].kind).sort((a, b) => dist(G.buildings[a].x, G.buildings[a].y, G.hero.x, G.hero.y) - dist(G.buildings[b].x, G.buildings[b].y, G.hero.x, G.hero.y)); return ids.length ? padPos(ids[0]) : null; }
+function kidsCampWants(){ return !!G.campWants; }
+function updateEvac(s, speed, dt){
+  const P = G.plane;
+  if (s.board && P && P.st === 'board'){
+    if (moveTo(s, P.x - 14, RUNWAY.y - 6, speed * 1.2, dt)){ s.gone = true; P.n++; burst(P.x - 14, RUNWAY.y - 24, '#ffffff', 6, 60); sfx('put'); }
+    return;
+  }
+  s.board = false;
+  const sl = s.slot || 0, tx = AIR.x + 70 + (sl % 6) * 24, ty = AIR.y + 30 + Math.floor(sl / 6) * 22;
+  if (moveTo(s, tx, ty, speed, dt)){ s.moving = false; s.dir = Math.PI / 2; if (!s.bubble && Math.random() < dt * .03) say(s, pick(['Wann kommt das Flugzeug?', 'Ich freue mich so!', 'Da hinten – ist es das?']), 2); }
+}
+function updateKids(dt){
+  if (!G.kids) return;
+  G.cwT = (G.cwT || 0) - dt; if (G.cwT <= 0){ G.cwT = .5; const ji = jobInfo(); G.campWants = bedCap() - G.survivors.filter(o => o.bed).length > 0 && ji.open > 0; }
+  // Immer wieder neue Eingefrorene draußen im Schnee
+  G.frzT = (G.frzT === undefined ? 30 : G.frzT) - dt;
+  if (G.frzT <= 0 && G.cycleOn){
+    G.frzT = 40; const frozen = G.survivors.filter(s => s.mode === 'frozen').length;
+    if (frozen < 5 + 2 * lvl('airport')) for (let k = 0; k < 40; k++){ const a = rnd(TAU), r = rnd(Math.max(450 * LS, G.heat + 150), Math.min(G.worldR - 80, G.heat + 850 * LS)), x = Math.cos(a) * r, y = Math.sin(a) * r; if (!inZone(x, y) && Math.abs(r - WR) > 45 && spotFree(x, y, 30)){ spawnFrozen(x, y); if (!frozen) toast(`🧊 Im ${dirName(a)} ist jemand im Schnee eingefroren – rette ihn!`, 'cold', 3); break; } }
+  }
+  if (!lvl('airport')) return;
+  const waiting = evacWaiting();
+  if (!G.plane){
+    G.planeT = Math.max(0, (G.planeT === undefined ? 20 : G.planeT) - dt);
+    if (G.planeT <= 0 && waiting.length){ G.plane = { st: 'in', x: RUNWAY.x - 1100, alt: 260, v: 330, n: 0, t: 0 }; toast('✈ Ein Rettungsflugzeug landet am Flugplatz!', 'big', 2.6); }
+  } else {
+    const P = G.plane; P.t += dt; P.prop = (P.prop || 0) + dt * 40;
+    if (P.st === 'in'){
+      const stopX = RUNWAY.x + 60, touch = RUNWAY.x - RUNWAY.w / 2 + 40;
+      P.alt = Math.max(0, 260 * (touch - P.x) / 800); if (P.alt > 0) P.alt = Math.min(260, P.alt);
+      P.v = P.x < touch ? 330 : Math.max(40, 330 * Math.sqrt(Math.max(0, (stopX - P.x) / (stopX - touch))));
+      P.x += P.v * dt; if (P.x >= stopX){ P.x = stopX; P.st = 'board'; P.t = 0; }
+    } else if (P.st === 'board'){
+      const cap = planeCap(); let seats = cap - P.n - waiting.filter(s => s.board).length;
+      for (const s of waiting) if (!s.board && seats > 0){ s.board = true; seats--; }
+      const still = G.survivors.some(s => s.mode === 'evac' && s.board && !s.gone);
+      if ((!still && (P.n >= cap || !waiting.some(s => !s.board)) && P.t > 2) || P.t > 18){ for (const s of G.survivors) if (s.board && !s.gone) s.board = false; P.st = 'out'; P.t = 0; }
+    } else if (P.st === 'out'){
+      P.v = Math.min(420, P.v + 160 * dt); P.x += P.v * dt; if (P.x > RUNWAY.x + 120) P.alt += (P.v * .45) * dt;
+      if (P.x > RUNWAY.x + 1400){
+        const n = P.n; G.plane = null; G.planeT = planeEvery();
+        if (n){
+          G.evacuated = (G.evacuated || 0) + n; const c = n * (6 + 2 * lvl('airport')); G.stock.coins += c; flow('coins', c); gainXp(8 * n); sfx('rescue');
+          toast(`✈ ${n} ${n === 1 ? 'Mensch ist' : 'Menschen sind'} in Sicherheit! (insgesamt ${G.evacuated}) · +${c} Münzen`, 'big', 3);
+          checkMiles();
+          if (!G.kidsWon && G.evacuated >= 50){ G.kidsWon = true; setTimeout(kidsWin, 1500); }
+        }
+      }
+    }
+  }
+  G.survivors = G.survivors.filter(s => !s.gone);
+}
+function kidsWin(){
+  if (!G.started || G.over) return;
+  G.won = true; G.paused = true; const n = awardShards(); saveGame();
+  $('winTitle').textContent = 'ALLE IN SICHERHEIT!';
+  $('winText').textContent = `Fünfzig Menschen sind mit den Rettungsflugzeugen in Sicherheit geflogen. Du bist ein echter Held der Rettungsstation! Im Schnee warten noch mehr – du kannst weiterspielen.`;
+  $('bEndless').textContent = 'WEITER RETTEN';
+  $('winStats').innerHTML = statsHtml(); $('winShards').textContent = `+${n} Glutsplitter fürs Erbe (jetzt ${META.shards})`; $('sWin').classList.add('on'); sfx('rescue');
+}
+// Sammler (Sammlerhütte) und Gärtner (Obstgarten)
+function nearestFruit(b, maxD){ let best = null, bd = maxD; for (const n of G.nodes){ if ((n.type !== 'bush' && n.type !== 'apple') || n.amount <= 0 || n.claimed > 0) continue; const d = dist(n.x, n.y, b.x, b.y); if (d < bd){ bd = d; best = n; } } return best; }
+function pickTrip(s, b, speed, work, dt, findFn, sayEmpty){
+  if (s.task === 'start' || s.task === 'find'){
+    if (s.target) s.target.claimed = Math.max(0, s.target.claimed - 1);
+    s.target = findFn(); if (s.target){ s.target.claimed++; s.task = 'go'; return true; }
+    return false;
+  } else if (s.task === 'go'){
+    if (!s.target || s.target.amount <= 0){ s.task = 'find'; return true; }
+    const a = Math.atan2(s.y - s.target.y, s.x - s.target.x);
+    if (moveTo(s, s.target.x + Math.cos(a) * 24, s.target.y + Math.sin(a) * 24, speed, dt)){ s.task = 'pick'; s.timer = 2.6; }
+  } else if (s.task === 'pick'){
+    s.timer -= dt * work; s.moving = false; s.dir = Math.atan2(s.target.y - s.y, s.target.x - s.x); s.conv = true;
+    if (Math.random() < dt * 3) s.target.shake = .6;
+    if (s.timer <= 0){
+      const t = s.target, got = Math.min(2 + lvl(s.job), t.amount); t.amount -= got; if (t.amount <= 0) t.regrow = t.type === 'apple' ? 40 : 35;
+      t.claimed = Math.max(0, t.claimed - 1); s.target = null;
+      s.carry = got > 0 ? { type: 'meat', n: got, fur: b.kind === 'hunter' && Math.random() < .4 ? 1 : 0 } : null; s.task = got > 0 ? 'back' : 'find';
+    }
+  } else if (s.task === 'back'){
+    if (moveTo(s, b.x, b.y + b.r + 12, speed, dt)){
+      const c = s.carry; G.stock.meat += c.n; flow('meat', c.n); bflow(s.job, 'meat', c.n); G.fruitPicked = (G.fruitPicked || 0) + c.n;
+      if (c.fur){ G.stock.fur += c.fur; flow('fur', c.fur); bflow(s.job, 'fur', c.fur); }
+      floater(b.x, b.y - 60, `+${c.n} Früchte${c.fur ? ', +1 Wolle' : ''}`, '#ff9aa8', 14); s.carry = null; s.task = 'find';
+    }
+  } else s.task = 'find';
+  return true;
+}
+function updatePicker(s, b, speed, work, dt){
+  if (!pickTrip(s, b, speed, work, dt, () => nearestFruit(b, 900 * LS) || nearestFruit(b, 1600 * LS))){
+    if (moveTo(s, b.x + 30, b.y + b.r + 16, speed, dt)) s.moving = false; if (!s.bubble && Math.random() < dt * .03) say(s, 'Alle Büsche sind leer – die Beeren wachsen nach …', 2.4);
+  }
+}
+function updateOrchard(s, b, speed, work, dt){
+  const L = b.level;
+  if (s.task === 'plantgo' || s.task === 'plant'){
+    const t = s.target; if (!t){ s.task = 'find'; return; }
+    if (s.task === 'plantgo'){ const a = Math.atan2(s.y - t.y, s.x - t.x); if (moveTo(s, t.x + Math.cos(a) * 22, t.y + Math.sin(a) * 22, speed, dt)){ s.task = 'plant'; s.timer = 2.5; } return; }
+    s.timer -= dt * work; s.moving = false; if (Math.random() < dt * 4) burst(t.x + rnd(-8, 8), t.y - 4, '#8a6a4a', 2, 50, 200, 2);
+    if (s.timer <= 0){ t.planting = false; t.regrow = Math.max(25, 55 - 8 * L); G.applesPlanted = (G.applesPlanted || 0) + 1; bflow(s.job, 'sapling', 1); burst(t.x, t.y - 10, '#7fd07a', 8, 70); s.target = null; s.task = 'find'; }
+    return;
+  }
+  const near = () => { let best = null, bd = 460 * LS; for (const n of G.nodes){ if (n.type !== 'apple' || n.amount <= 0 || n.claimed > 0) continue; const d = dist(n.x, n.y, b.x, b.y); if (d < bd){ bd = d; best = n; } } return best; };
+  if (pickTrip(s, b, speed, work, dt, near)) return;
+  const trees = G.nodes.filter(n => n.type === 'apple' && dist(n.x, n.y, b.x, b.y) < 460 * LS).length;
+  if (trees < 4 + 3 * L){
+    for (let k = 0; k < 14; k++){ const a = rnd(TAU), r = rnd(90, 330 * LS), x = b.x + Math.cos(a) * r, y = b.y + Math.sin(a) * r;
+      if (spotFree(x, y, 40) && !inZone(x, y)){ const n = { type: 'apple', x, y, amount: 0, max: NODE_DEF.apple.amount, regrow: 9999, young: true, planting: true, shake: 0, s: rnd(.9, 1.15), claimed: 0, fresh: true }; G.nodes.push(n); s.target = n; s.task = 'plantgo'; return; } }
+  }
+  if (moveTo(s, b.x + 30, b.y + b.r + 16, speed, dt)) s.moving = false; if (!s.bubble && Math.random() < dt * .03) say(s, 'Die Äpfel wachsen noch …', 2);
+}
+// Zeichnen: Beerenbusch, Apfelbaum, Flugplatz und Flugzeug
+function drawBush(n){
+  const { x, y } = n, s = n.s, sh = n.shake ? Math.sin(G.t * 50) * 2 * n.shake : 0;
+  shadow(x + 3, y + 2, 20 * s, 7 * s, .2);
+  ctx.save(); ctx.translate(x + sh, y); ctx.scale(s, s);
+  ctx.fillStyle = '#2f6a46'; for (const [dx, dy, r] of [[-12, -10, 12], [10, -11, 12], [0, -18, 13], [-4, -6, 11], [8, -4, 10]]){ ctx.beginPath(); ctx.arc(dx, dy, r, 0, TAU); ctx.fill(); }
+  ctx.fillStyle = '#3d8a5a'; ctx.beginPath(); ctx.arc(-4, -20, 7, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#f4f9ff'; ctx.beginPath(); ctx.ellipse(-2, -29, 11, 4, 0, 0, TAU); ctx.fill();
+  const spots = [[-12, -12], [9, -14], [1, -8], [-6, -20], [12, -5], [-14, -4], [4, -22], [-2, -14]];
+  for (let i = 0; i < Math.min(spots.length, n.amount * 2); i++){ const [bx, by] = spots[i]; ctx.fillStyle = '#d0234a'; ctx.beginPath(); ctx.arc(bx, by, 3.2, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillRect(bx - 1.5, by - 2, 1.4, 1.4); }
+  ctx.restore();
+}
+function drawApple(n){
+  const { x, y } = n, s = n.s, sh = n.shake ? Math.sin(G.t * 50) * 2 * n.shake : 0;
+  if (n.amount > 0) n.young = false;
+  ctx.save(); ctx.translate(x + sh, y); ctx.scale(s, s);
+  if (n.young){ shadow(0, 2, 8, 3, .2); ctx.strokeStyle = '#6a4a2a'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -16); ctx.stroke(); ctx.fillStyle = '#5fb06a'; ctx.beginPath(); ctx.ellipse(-5, -16, 6, 3, -.5, 0, TAU); ctx.ellipse(5, -18, 6, 3, .5, 0, TAU); ctx.fill(); ctx.restore(); return; }
+  shadow(0, 2, 24, 8, .22);
+  ctx.fillStyle = '#6a4a2a'; ctx.fillRect(-4, -26, 8, 26);
+  ctx.fillStyle = '#3f8048'; for (const [dx, dy, r] of [[-14, -38, 15], [14, -38, 15], [0, -50, 17], [0, -34, 15]]){ ctx.beginPath(); ctx.arc(dx, dy, r, 0, TAU); ctx.fill(); }
+  ctx.fillStyle = '#52985a'; ctx.beginPath(); ctx.arc(-6, -52, 8, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#f4f9ff'; ctx.beginPath(); ctx.ellipse(0, -65, 14, 5, 0, 0, TAU); ctx.fill();
+  const spots = [[-14, -40], [12, -44], [0, -30], [-4, -52], [16, -32], [-18, -30]];
+  for (let i = 0; i < Math.min(spots.length, n.amount); i++){ const [ax, ay] = spots[i]; ctx.fillStyle = '#e23a2e'; ctx.beginPath(); ctx.arc(ax, ay, 4.4, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillRect(ax - 2, ay - 2.5, 1.6, 1.6); }
+  ctx.restore();
+}
+function drawRunway(){
+  const R = RUNWAY, x0 = R.x - R.w / 2, y0 = R.y - R.h / 2;
+  ctx.fillStyle = 'rgba(60,66,78,.95)'; rr(ctx, x0, y0, R.w, R.h, 10); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.85)'; for (let x = x0 + 30; x < x0 + R.w - 40; x += 46) ctx.fillRect(x, R.y - 2, 24, 4);
+  for (let i = 0; i < 4; i++){ ctx.fillRect(x0 + 10, y0 + 8 + i * 14, 14, 6); ctx.fillRect(x0 + R.w - 24, y0 + 8 + i * 14, 14, 6); }
+  const on = Math.sin(G.t * 4) > 0;
+  for (let x = x0; x <= x0 + R.w; x += R.w / 8){ for (const yy of [y0 - 6, y0 + R.h + 6]){ ctx.fillStyle = on ? '#ffd27a' : '#7a6a40'; ctx.beginPath(); ctx.arc(x, yy, 3.2, 0, TAU); ctx.fill(); } }
+  // Wartebereich
+  ctx.fillStyle = 'rgba(255,210,122,.14)'; rr(ctx, AIR.x + 52, AIR.y + 14, 160, 80, 12); ctx.fill();
+}
+function drawAirport(b){
+  const { x, y } = b, L = b.level;
+  cabin(x, y, 66, 34, '#e8eef6', '#c0392b', 18); ctx.fillStyle = '#2a3446'; ctx.fillRect(x - 7, y - 20, 14, 20); windowGlow(x + 18, y - 24, 10, 8); windowGlow(x - 26, y - 24, 10, 8);
+  // Tower
+  ctx.fillStyle = '#d6dde8'; ctx.fillRect(x + 36, y - 74, 14, 74); ctx.fillStyle = '#8fd0ff'; ctx.fillRect(x + 32, y - 88, 22, 14); ctx.fillStyle = '#c0392b'; ctx.fillRect(x + 31, y - 92, 24, 5);
+  if (Math.sin(G.t * 3) > 0){ ctx.fillStyle = '#ff5a4a'; ctx.beginPath(); ctx.arc(x + 43, y - 96, 3, 0, TAU); ctx.fill(); }
+  // Windsack
+  ctx.strokeStyle = '#555'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 50, y); ctx.lineTo(x - 50, y - 50); ctx.stroke();
+  const w = Math.sin(G.t * 2) * 4; ctx.fillStyle = '#ff7a2a'; ctx.beginPath(); ctx.moveTo(x - 50, y - 50); ctx.lineTo(x - 22, y - 46 + w); ctx.lineTo(x - 22, y - 40 + w); ctx.lineTo(x - 50, y - 40); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.fillRect(x - 40, y - 49 + w * .5, 5, 8);
+  // Schild
+  ctx.fillStyle = 'rgba(0,0,0,.55)'; rr(ctx, x - 34, y + 6, 68, 16, 7); ctx.fill(); ctx.fillStyle = '#ffd27a'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center'; ctx.fillText(`✈ ${G.evacuated || 0} gerettet`, x, y + 18);
+}
+function drawPlane(P){
+  const gy = RUNWAY.y, py = gy - 18 - P.alt, x = P.x, sc = 1.15;
+  ctx.save(); ctx.globalAlpha = Math.max(.15, .35 - P.alt / 1200); ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(x + P.alt * .15, gy + 6, 52 * sc, 9 * sc, 0, 0, TAU); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.translate(x, py); ctx.scale(sc, sc);
+  ctx.fillStyle = '#c9d4e2'; ctx.beginPath(); ctx.moveTo(-6, 2); ctx.lineTo(-22, 22); ctx.lineTo(-8, 22); ctx.lineTo(14, 2); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#f6f9fc'; ctx.beginPath(); ctx.ellipse(0, 0, 52, 11, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#d63a2f'; ctx.fillRect(-44, 1, 88, 4);
+  ctx.fillStyle = '#f6f9fc'; ctx.beginPath(); ctx.moveTo(-40, -4); ctx.lineTo(-54, -26); ctx.lineTo(-44, -26); ctx.lineTo(-28, -6); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#d63a2f'; ctx.beginPath(); ctx.moveTo(-50, -20); ctx.lineTo(-54, -26); ctx.lineTo(-44, -26); ctx.lineTo(-40, -20); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(-49, -19, 6, 2); ctx.fillRect(-47, -21, 2, 6);
+  ctx.fillStyle = '#5aa0d8'; for (let i = -24; i < 30; i += 10){ ctx.beginPath(); ctx.arc(i, -3, 2.6, 0, TAU); ctx.fill(); }
+  ctx.fillStyle = '#2a3446'; ctx.beginPath(); ctx.ellipse(40, -3, 7, 4, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#b8c4d4'; ctx.beginPath(); ctx.moveTo(-4, -1); ctx.lineTo(-16, -14); ctx.lineTo(-6, -14); ctx.lineTo(10, -1); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#555'; ctx.fillRect(51, -2, 4, 4); ctx.save(); ctx.translate(55, 0); ctx.scale(1, Math.abs(Math.sin(P.prop || 0))); ctx.fillStyle = 'rgba(60,60,60,.7)'; ctx.fillRect(-1.5, -14, 3, 28); ctx.restore();
+  if (P.alt < 4){ ctx.fillStyle = '#333'; ctx.beginPath(); ctx.arc(-10, 13, 3, 0, TAU); ctx.arc(14, 13, 3, 0, TAU); ctx.fill(); }
+  if (P.st === 'board'){ ctx.fillStyle = '#2a3446'; ctx.fillRect(-16, -6, 7, 13); }
+  ctx.restore();
+}
+
+// Aufgaben der Kindervariante
+const QK = i => QUESTS[i];
+const KQUESTS = [
+  QK(0), QK(1), QK(2), QK(3), QK(4), QK(5),
+  { t: 'Pflücke 8 Beeren an den roten Büschen', n: 8, p: () => G.fruitPicked || 0, tgt: () => nearestNode('bush', G.hero), reward: { wood: 6 } },
+  QK(6), QK(7),
+  { t: 'Erlebe die erste Nacht – bleib in der Wärme am Ofen', n: 1, p: () => G.nightsSurvived, tgt: () => null, reward: { meat: 4 } },
+  QK(9), QK(10), QK(11), QK(12), QK(13), QK(14), QK(15), QK(17),
+  { t: 'Baue die Sammlerhütte – Sammler pflücken Beeren und finden Wolle', done: () => lvl('hunter') >= 1, tgt: () => padPos('hunter'), reward: { meat: 5 } },
+  { t: 'Baue den Flugplatz im Südwesten', done: () => lvl('airport') >= 1, tgt: () => padPos('airport') },
+  { t: 'Bring 3 Gerettete zum Flugplatz – ein Rettungsflugzeug holt sie ab', n: 3, p: () => G.evacuated || 0, tgt: () => evacTarget() },
+  QK(18), QK(16), QK(19), QK(20), QK(21),
+  { t: 'Rette insgesamt 10 Menschen', n: 10, p: () => G.rescued, tgt: () => nearestFrozen() },
+  { t: 'Baue die Schmiede für bessere Werkzeuge', done: () => lvl('forge') >= 1, tgt: () => padPos('forge') },
+  QK(25),
+  { t: 'Baue einen Obstgarten auf einem freien Bauplatz', done: () => kLvl('orchard') >= 1, tgt: () => freePlotPos() },
+  { t: 'Lass 5 Apfelbäume pflanzen', n: 5, p: () => G.applesPlanted || 0, tgt: () => null },
+  { t: 'Baue den Flugplatz auf Stufe 2 aus (größere Flugzeuge)', done: () => lvl('airport') >= 2, tgt: () => padPos('airport') },
+  { t: 'Bring 10 Menschen in Sicherheit', n: 10, p: () => G.evacuated || 0, tgt: () => evacTarget() },
+  { t: 'Baue einen Zaun um das Lager – er hält den Wind ab', done: () => lvl('wall') >= 1, tgt: () => padPos('wall'), reward: { wood: 15 } },
+  QK(27), QK(29),
+  { t: 'Erlebe sieben Nächte', n: 7, p: () => G.nightsSurvived, tgt: () => null },
+  QK(32), QK(33), QK(34), QK(35), QK(36), QK(37), QK(38),
+  { t: 'Rette insgesamt 25 Menschen', n: 25, p: () => G.rescued, tgt: () => nearestFrozen() },
+  { t: 'Baue den Flugplatz auf Stufe 3 aus', done: () => lvl('airport') >= 3, tgt: () => padPos('airport') },
+  { t: 'Bring 25 Menschen in Sicherheit', n: 25, p: () => G.evacuated || 0, tgt: () => evacTarget() },
+  QK(39), QK(40), QK(41), QK(42), QK(43), QK(44), QK(45),
+  { t: 'Bring 50 Menschen in Sicherheit – dann sind alle gerettet!', n: 50, p: () => G.evacuated || 0, tgt: () => evacTarget() },
+  QK(52), QK(53), QK(54),
+];
+const QL = () => G && G.kids ? KQUESTS : QUESTS;
 const bName = id => { const d = BDEFS[id], b = G.buildings[id]; return d.plot ? (b.kind ? KIND_NAME[b.kind] : 'Freier Bauplatz') : d.name; };
 // Neue Stufen durch Epochen: Produktion, Zelte, Türme und Wachhaus bekommen je Epoche eine Stufe dazu
 const EPOCH_KINDS = new Set(['tent', 'lumber', 'forester', 'mine', 'hunter', 'quarry', 'oremine', 'saw', 'smoke', 'smelter', 'toolmaker', 'tannery', 'armory', 'tower', 'barracks', 'steel']);
@@ -1599,11 +1910,11 @@ function levelsOf(id){
   return (LV_CACHE[key] = base.concat([e1, e2]));
 }
 const maxLv = id => { const b = G.buildings[id], base = baseLevels(id).length; return base + (EPOCH_KINDS.has(b.kind) && base ? Math.min(2, G.epoch || 0) : 0); };
-function padPos(id){ const b = G.buildings[id], d = BDEFS[id]; if (id === 'furnace' && furnaceCapped()) return null; if (id === 'fence' && G.fish.broken && lvl('fishzone')) return padXY(id); if (d.plot && !b.kind) return d.req() ? padXY(id) : null; if (id !== 'furnace' && b.level >= maxLv(id)) return null; if (!d.req()) return null; return padXY(id); }
+function padPos(id){ const b = G.buildings[id], d = BDEFS[id]; if (!bVisible(id)) return null; if (id === 'furnace' && furnaceCapped()) return null; if (id === 'fence' && G.fish.broken && lvl('fishzone')) return padXY(id); if (d.plot && !b.kind) return d.req() ? padXY(id) : null; if (id !== 'furnace' && b.level >= maxLv(id)) return null; if (!d.req()) return null; return padXY(id); }
 function getCost(id){ const L = G.buildings[id].level; return id === 'fence' && G.fish.broken ? { wood: 10 } : id === 'furnace' && L >= 5 ? furnaceCost(L) : BDEFS[id].plot && !G.buildings[id].kind ? {} : levelsOf(id)[L]; }
 function nearestHole(){ let best = null, bd = 1e9; for (const h of G.fish.holes){ const d = dist(h.x, h.y, G.hero.x, G.hero.y); if (d < bd){ bd = d; best = h; } } return best && { x: best.x, y: best.y, type: 'hole' }; }
 function padXY(id){ const b = G.buildings[id], d = BDEFS[id]; if (id === 'furnace') return { x: d.pad[0], y: d.pad[1] }; if (d.padAt) return { x: d.padAt[0], y: d.padAt[1] }; return b.level === 0 ? { x: b.x, y: b.y } : { x: b.x, y: b.y + b.r + 46 }; }
-function campCount(){ return G.survivors.filter(s => s.mode !== 'frozen' && s.mode !== 'follow').length; }
+function campCount(){ return G.survivors.filter(s => s.mode !== 'frozen' && s.mode !== 'follow' && s.mode !== 'evac').length; }
 function inHeat(x, y, m = 0){
   if (Math.hypot(x, y) < G.heat - m) return true;
   if (G.buildings.fishzone.level) for (const b of FZ.braziers) if (dist(x, y, b.x, b.y) < b.r - m) return true;
@@ -1614,19 +1925,19 @@ function inHeat(x, y, m = 0){
 // =====================================================================
 //  Effekte
 // =====================================================================
-function floater(x, y, text, color = '#fff', size = 16){ G.floaters.push({ x, y, text, color, size, life: 1.1, max: 1.1 }); }
+function floater(x, y, text, color = '#fff', size = 16){ G.floaters.push({ x, y, text: kidify(text), color, size, life: 1.1, max: 1.1 }); }
 function burst(x, y, color, n = 12, sp = 120, grav = 0, size = 3){
   for (let i = 0; i < n; i++){ const a = rnd(TAU), v = rnd(.3, 1) * sp; G.particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (grav ? sp * .5 : 0), life: rnd(.4, .9), max: .9, color, size: rnd(size * .6, size * 1.3), grav }); }
 }
 function flyer(type, x0, y0, x1, y1, dur = .35){ G.flyers.push({ type, x0, y0, x1, y1, t: 0, dur }); }
 const toastsEl = document.getElementById('toasts');
 function toast(text, cls = '', dur = 2.6){
-  dur = Math.min(dur, 2.8);
+  dur = Math.min(dur, 2.8); text = kidify(text);
   const d = document.createElement('div'); d.className = 'toast panel ' + cls; d.textContent = text; d.style.setProperty('--d', dur + 's');
   toastsEl.appendChild(d); setTimeout(() => d.remove(), (dur + .6) * 1000);
   while (toastsEl.children.length > 2) toastsEl.firstChild.remove();
 }
-function say(s, text, t = 2.6){ s.bubble = text; s.bubbleT = t; }
+function say(s, text, t = 2.6){ s.bubble = kidify(text); s.bubbleT = t; }
 
 // =====================================================================
 //  Eingabe
@@ -1732,7 +2043,7 @@ function update(dt){
   G.flowT = (G.flowT || 10) - dt; if (G.flowT <= 0){ G.flowT = 10; G.flowHist = (G.flowHist || []).concat([G.flowCur || {}]).slice(-6); G.flowCur = {}; G.bflowHist = (G.bflowHist || []).concat([G.bflowCur || {}]).slice(-6); G.bflowCur = {}; }
   G.resT = (G.resT || 0) - dt; if (G.resT <= 0){ G.resT = .25; G.reserve = calcReserve(); G.needSet = neededSet(G.reserve); }
   G.starveT = (G.starveT || 0) - dt; if (G.starveT <= 0){ G.starveT = 3; G.starve = G.starveCur || {}; G.starveCur = {}; }
-  updateTips(dt);
+  updateTips(dt); updateKids(dt);
   G.neckT = (G.neckT === undefined ? 45 : G.neckT) - dt; if (G.neckT <= 0){ G.neckT = 90; bottleneckHint(); }
   updateQuests();
   G.jobT = (G.jobT || 0) - dt; if (G.jobT <= 0){ G.jobT = 1; assignJobs(); }
@@ -1763,6 +2074,7 @@ function startNight(){
   const late = Math.max(0, n - 7);
   G.spawnQ = Math.min(18 + 2 * Math.max(0, lvl('furnace') - 5) + late, 2 + Math.floor(n * 1.5) + Math.floor(late ** 1.2)) + (G.blizzard ? 3 : 0); G.spawnT = 1.5;
   G.bigWave = n >= 8 && n % 3 === 2;
+  if (G.kids){ G.spawnQ = 0; G.bigWave = false; G.kingT = 0; G.bearT = 0; toast(G.blizzard ? '❄ SCHNEESTURM! Der Ofen braucht doppelt so viel Holz.' : `🌙 Nacht ${n} – bleib in der Wärme am Ofen!`, 'cold big', 3); return; }
   if (G.bigWave){ G.spawnQ = Math.round(G.spawnQ * 1.3); setTimeout(() => toast(`🐺 GROSSANGRIFF! Riesige Rudel stürmen das Lager – ${G.spawnQ} Wölfe!`, 'bad big', 4), 1800); }
   sfx('howl');
   if (G.blizzard) toast('❄ SCHNEESTURM! Der Ofen frisst doppelt so viel.', 'cold big', 3.4);
@@ -1782,7 +2094,7 @@ function endNight(){
   toast(`☀ Tag ${G.nightsSurvived + 1} – ihr habt die Nacht überlebt!`, 'big', 3);
   if (need) setTimeout(() => toast(G.hungry ? `Zu wenig Fleisch! ${need - eat} hungern und arbeiten langsamer. Jage Schneehasen!` : (useR ? `${useR} Vorräte und ${eatM} Fleisch gegessen. Alle sind satt.` : `${eat} Fleisch gegessen. Alle sind satt.`), G.hungry ? 'bad' : ''), 1200);
   // Neue Erfrorene draußen im Eis
-  for (let i = 0; i < 2; i++){ for (let k = 0; k < 30; k++){ const a = rnd(TAU), r = rnd(Math.max(450 * LS, G.heat + 120), Math.min(G.worldR - 80, G.heat + 800 * LS)), x = Math.cos(a) * r, y = Math.sin(a) * r; if (!inZone(x, y) && Math.abs(r - WR) > 45 && G.nodes.every(n => dist(n.x, n.y, x, y) > 40)){ spawnFrozen(x, y); break; } } }
+  for (let i = 0; i < (G.kids ? 4 : 2); i++){ for (let k = 0; k < 30; k++){ const a = rnd(TAU), r = rnd(Math.max(450 * LS, G.heat + 120), Math.min(G.worldR - 80, G.heat + 800 * LS)), x = Math.cos(a) * r, y = Math.sin(a) * r; if (!inZone(x, y) && Math.abs(r - WR) > 45 && G.nodes.every(n => dist(n.x, n.y, x, y) > 40)){ spawnFrozen(x, y); break; } } }
   if ((G.nightsSurvived === 7 || G.nightsSurvived === 14) && !G.endless) G.winT = 1.5;
 }
 
@@ -1798,7 +2110,8 @@ function updateFurnace(dt){
     if (G.fuel <= 0){
       G.furnaceOutT += dt;
       if (G.furnaceOutT > 0 && G.furnaceOutT - dt <= 0){ sfx('alarm'); toast('Der Ofen ist erloschen! Bring Holz oder Kohle!', 'bad big', 3); }
-      if (G.furnaceOutT >= 45) gameOver('Die Glut ist erloschen', 'Der Ofen blieb zu lange kalt. Die Siedlung ist erfroren.');
+      if (G.furnaceOutT >= 45 && G.kids){ G.fuel = maxFuel(L) * .3; G.furnaceOutT = 0; toast('🚁 Ein Rettungsteam hat den Ofen wieder angezündet! Halte ihn mit Holz am Brennen.', 'big', 3); }
+      else if (G.furnaceOutT >= 45) gameOver('Die Glut ist erloschen', 'Der Ofen blieb zu lange kalt. Die Siedlung ist erfroren.');
     } else G.furnaceOutT = 0;
     const target = G.fuel > 0 ? heatOf(L) * (1 + .03 * lvl('wonder')) * (1 + .08 * (G.epoch || 0)) : 70;
     G.heat = lerp(G.heat, target, 1 - Math.exp(-dt * (G.fuel > 0 ? 1.5 : .25)));
@@ -1904,7 +2217,7 @@ function updateHero(dt){
   // Kampf hat Vorrang
   h.atkT -= dt;
   let foe = null, fd = 62;
-  if (bowMain()){
+  if (G.kids){ /* friedlich: kein Kampf */ } else if (bowMain()){
     // Bogen: Gegner in Reichweite, Beutetiere nur aus der Nähe (sonst stören Herden beim Sammeln)
     const bw = gearItem('bow'), rng = bw.range * (1 + .15 * SK('k5'));
     for (const e of G.enemies){ if (e.dead || e.flee && !PREY[e.kind]) continue; const d = dist(e.x, e.y, h.x, h.y); if (d < (PREY[e.kind] ? Math.min(rng, 130) : rng) && d < fd + 1e9 && (!foe || d < fd)){ fd = d; foe = e; } }
@@ -1931,7 +2244,7 @@ function updateHero(dt){
     }
   } else {
     // Retten
-    const thawOk = (G.recruit || 'both') !== 'fence' || /Rette/.test((QUESTS[G.questIdx] || {}).t || '');
+    const thawOk = (G.recruit || 'both') !== 'fence' || /Rette/.test((QL()[G.questIdx] || {}).t || '');
     for (const s of G.survivors) if (thawOk && s.mode === 'frozen' && dist(s.x, s.y, h.x, h.y) < 58){
       s.thaw += dt; if (Math.random() < dt * 20) burst(s.x, s.y - 18, '#bfe6ff', 1, 50);
       if (s.thaw >= 1.3) rescue(s);
@@ -1942,14 +2255,14 @@ function updateHero(dt){
       let node = null, nd = 1e9;
       for (const n of G.nodes){ if (n.amount <= 0) continue; const d = dist(n.x, n.y, h.x, h.y) - 18 * n.s; if (d < 30 && d < nd){ if (n.type === 'ore' && G.gear.pick < 1 && !hasRelic('pick')){ if (!h.oreWarn){ h.oreWarn = true; floater(h.x, h.y - 70, 'Erz braucht eine geschmiedete Spitzhacke (Taste E)', '#ffb0a0', 13); } continue; } nd = d; node = n; } }
       if (node && h.actT <= 0){
-        const NT = { tree: [.36, 28, 'wood', 1], coal: [.5, 40, 'coal', 1.5], stone: [.55, 60, 'stone', 1.5], ore: [.7, 90, 'ore', 2] }[node.type];
-        const tl = node.type === 'tree' ? 'axe' : 'pick'; h.show = tl; h.showT = .8;
-        h.actT = NT[0] / (MOD.gather() * toolMult(tl)); h.swing = 1; h.dir = Math.atan2(node.y - h.y, node.x - h.x);
+        const NT = { tree: [.36, 28, 'wood', 1], coal: [.5, 40, 'coal', 1.5], stone: [.55, 60, 'stone', 1.5], ore: [.7, 90, 'ore', 2], bush: [.4, 35, 'meat', 1], apple: [.42, 40, 'meat', 1.2] }[node.type], fruit = node.type === 'bush' || node.type === 'apple';
+        const tl = node.type === 'tree' ? 'axe' : 'pick'; if (!fruit){ h.show = tl; h.showT = .8; }
+        h.actT = NT[0] / (MOD.gather() * (fruit ? 1 : toolMult(tl))); if (fruit) G.fruitPicked = (G.fruitPicked || 0) + 1; h.swing = 1; h.dir = Math.atan2(node.y - h.y, node.x - h.x);
         node.amount--; node.shake = 1; if (node.amount <= 0) node.regrow = NT[1];
         h.carry.push(NT[2]); gainXp(NT[3]);
         if (node.type === 'coal') G.coalCollected++; else if (node.type === 'tree') G.woodTotal++; else G.made[NT[2]] = (G.made[NT[2]] || 0) + 1;
-        sfx(node.type === 'tree' ? 'chop' : 'mine');
-        burst(node.x + rnd(-8, 8), node.y - 14, { tree: '#c08a52', coal: '#30303a', stone: '#b8b4aa', ore: '#b8642e' }[node.type], 5, 90, 300, 2.5);
+        sfx(node.type === 'tree' ? 'chop' : fruit ? 'put' : 'mine');
+        burst(node.x + rnd(-8, 8), node.y - 14, { tree: '#c08a52', coal: '#30303a', stone: '#b8b4aa', ore: '#b8642e', bush: '#d0234a', apple: '#e23a2e' }[node.type], 5, 90, 300, 2.5);
         if (node.type === 'tree') burst(node.x + rnd(-10, 10), node.y - 45 * node.s, '#ffffff', 4, 50, 200, 2.5);
         flyer(NT[2], node.x, node.y - 20, h.x, h.y - 40 - h.carry.length * 6, .25);
       }
@@ -2114,6 +2427,11 @@ const FAQ = [
   ['Wo bekomme ich mehr Bauplätze?', 'Neue Bauplätze öffnen sich mit jeder Ofenstufe, die letzten bis Ofen Stufe 13. Mit 🔨 kannst du ein Gebäude abreißen (halbe Kosten zurück) oder umbauen.'],
   ['Die Angriffe werden zu stark', 'Wachtürme und Kaserne verteidigen das Lager, die Bauhütte flickt den Zaun. Der Bogen (Taste Q) trifft aus der Entfernung, Munition kommt aus der Munitionswerkstatt.'],
 ];
+const KIDS_FAQ = [
+  ['Wie bringe ich Menschen in Sicherheit?', 'Taue Eingefrorene im Schnee auf (einfach daneben stehen bleiben). Sie folgen dir. Bring sie zum Flugplatz im Südwesten – dort landet regelmäßig ein Rettungsflugzeug und nimmt sie mit.'],
+  ['Woher bekomme ich Essen?', 'Pflücke Beeren an den roten Büschen, bau eine Sammlerhütte und später einen Obstgarten mit Apfelbäumen. Fische fängst du an den Eislöchern im Norden.'],
+  ['Wann bleiben Gerettete im Lager?', 'Wenn ein Zeltplatz frei ist und es Arbeit gibt, ziehen sie ins Lager. Sonst wollen sie zum Flugplatz.'],
+];
 function bookHtml(){
   let h = '<div class="book">';
   if (G.started){
@@ -2123,35 +2441,39 @@ function bookHtml(){
       return `<div class="rrow"><img src="${ICON_URL[k] || ''}" alt=""><span class="rt">${RES_NAME[k]} · ${(G.stock[k] || 0).toLocaleString('de-DE')} <small class="${p - c < 0 ? 'neg' : 'pos'}">${p || c ? `${p - c >= 0 ? '+' : ''}${p - c}/min` : ''}</small></span><span>Woher: ${RES_SRC[k] || mk.join(', ') || (k === 'ration' ? 'Räucherei' : '–')}${(G.reserve || {})[k] ? ` · 🔒 ${G.reserve[k]} für Bauten zurückgelegt` : ''}</span><span>Wofür: ${resUse(k)}</span></div>`; }).join('')}</details>`;
   }
   h += `<details><summary>⛓ Produktionsketten</summary>${Object.keys(CONV_DESC).map(k => `<div class="faq"><b>${KIND_NAME[k] || k}</b>${CONV_DESC[k]}${G.started ? ` · gebaut: ${kCount(k)}` : ''}</div>`).join('')}<div class="faq">Im Lager (Knopf „Lager ▾“) stellst du jeden Betrieb auf <b style="display:inline">▶ bis Lagerziel</b>, <b style="display:inline">⏩ ohne Grenze</b> oder <b style="display:inline">⏸ angehalten</b>.</div></details>`;
-  h += `<details><summary>❓ Häufige Fragen</summary>${FAQ.map(([q, a]) => `<div class="faq"><b>${q}</b>${a}</div>`).join('')}</details>`;
-  h += `<details><summary>💡 Alle Tipps</summary>${TIPS.map(t => `<div class="faq"><b>${(META.tips || {})[t.id] ? '' : '🆕 '}${t.t}</b>${t.x}</div>`).join('')}<div class="faq"><label><input type="checkbox" id="tipToggle" ${META.tipsOff ? '' : 'checked'}> Hinweisfenster im Spiel anzeigen</label> <button class="go alt" id="tipReset" style="padding:5px 10px;font-size:12px;margin-left:8px">Tipps neu zeigen</button></div></details>`;
+  h += `<details><summary>❓ Häufige Fragen</summary>${(G.kids ? KIDS_FAQ.concat(FAQ.filter(f => !/Angriffe/.test(f[0]))) : FAQ).map(([q, a]) => `<div class="faq"><b>${q}</b>${a}</div>`).join('')}</details>`;
+  h += `<details><summary>💡 Alle Tipps</summary>${TIPS.filter(forVar).map(t => `<div class="faq"><b>${(META.tips || {})[t.id] ? '' : '🆕 '}${t.t}</b>${(G.kids && t.kx) || t.x}</div>`).join('')}<div class="faq"><label><input type="checkbox" id="tipToggle" ${META.tipsOff ? '' : 'checked'}> Hinweisfenster im Spiel anzeigen</label> <button class="go alt" id="tipReset" style="padding:5px 10px;font-size:12px;margin-left:8px">Tipps neu zeigen</button></div></details>`;
   h += `<details><summary>⌨ Steuerung</summary><div class="keyt"><kbd>WASD / Pfeile</kbd><span>laufen (am Handy: Daumen-Stick)</span><kbd>Leertaste</kbd><span>angreifen</span><kbd>Q</kbd><span>Schwert / Bogen wechseln</span><kbd>B</kbd><span>Bauen-Übersicht</span><kbd>E</kbd><span>Ausrüstung</span><kbd>K</kbd><span>Fertigkeiten</span><kbd>T</kbd><span>Forschung</span><kbd>M</kbd><span>Meilensteine</span><kbd>H</kbd><span>Lieferverträge (am Handelsposten)</span><kbd>G</kbd><span>Wache folgt / bleibt</span><kbd>I</kbd><span>dieses Handbuch</span><kbd>P / Esc</kbd><span>Pause</span></div></details>`;
   return h + '</div>';
 }
 // Hinweisfenster: Jeder Tipp erscheint einmal, wenn er zum ersten Mal passt (über alle Spiele gemerkt)
 const TIPS = [
   { id: 'plot', t: 'Freie Bauplätze', x: 'Auf den markierten Bauplätzen entscheidest du selbst, was entsteht: Stell dich drauf und wähle Zelt, Werkstatt, Turm … Die Übersicht im Bauen-Tab (B) zeigt den Weg.', w: () => Object.keys(BDEFS).some(id => BDEFS[id].plot && BDEFS[id].req() && !G.buildings[id].kind) },
-  { id: 'night', t: 'Die Nacht kommt', x: 'Nachts wird es kälter und Wölfe greifen an. Bleib in der Wärme des Ofens, halte ihn mit Holz und Kohle am Brennen und hilf deinen Leuten am Zaun.', w: () => G.isNight && !G.nightsSurvived },
+  { id: 'night', t: 'Die Nacht kommt', x: 'Nachts wird es kälter und Wölfe greifen an. Bleib in der Wärme des Ofens, halte ihn mit Holz und Kohle am Brennen und hilf deinen Leuten am Zaun.', kx: 'Nachts wird es kälter. Bleib in der Wärme des Ofens und halte ihn mit Holz und Kohle am Brennen. Am Morgen geht es weiter!', w: () => G.isNight && !G.nightsSurvived },
   { id: 'conv', t: 'Betriebe steuern', x: 'Betriebe verarbeiten Rohstoffe weiter. Im Lager (Knopf „Lager ▾“) stellst du jeden auf „bis Lagerziel“, „ohne Grenze“ oder „angehalten“ – so verhinderst du, dass einer alles aufbraucht.', w: () => Object.keys(CONV).some(k => kCount(k) > 0) },
   { id: 'reserve', t: 'Material wird zurückgelegt', x: 'Hast du an einem Bau angefangen abzuliefern, hält das Lager den Rest dafür zurück (🔒 im Lager). Betriebe, die etwas anderes daraus machen würden, warten so lange.', w: () => Object.keys(CONV).some(k => kCount(k) > 0) && Object.keys(G.reserve || {}).some(k => k !== 'coins' && CONV_IN.has(k)) },
   { id: 'neck', t: 'Engpass erkennen', x: 'Ein Bau kommt nicht voran, weil ein Rohstoff fehlt. Das Handbuch (📖, Taste I) zeigt unter „Jetzt wichtig“, was fehlt, wer es herstellt und wer es verbraucht.', w: () => shortList().length > 0 },
   { id: 'sp', t: 'Fertigkeitspunkte', x: 'Du hast einen Fertigkeitspunkt. Im Fertigkeiten-Tab (★, Taste K) baust du vier Äste aus – höhere Stufen brauchen Punkte im selben Ast.', w: () => G.hero.sp > 0 },
   { id: 'jobs', t: 'Arbeiter und Zelte', x: 'Die Anzeige ⚒ oben zeigt belegte und freie Arbeitsplätze. Antippen öffnet die Liste. Nur Bewohner mit Bett arbeiten – „⛺!“ heißt, es fehlen Zelte.', w: () => { const ji = jobInfo(); return ji.slots > 0 && (ji.open >= 2 || ji.noBed >= 1); } },
-  { id: 'forge', t: 'Ausrüstung schmieden', x: 'Die Schmiede stellt bessere Äxte, Spitzhacken, Waffen und Kleidung her. Öffne sie über ★ und den Tab „Ausrüstung“ (am PC Taste E).', w: () => lvl('forge') > 0 },
+  { id: 'forge', t: 'Ausrüstung schmieden', kx: 'Die Schmiede stellt bessere Äxte, Spitzhacken, Angeln und warme Kleidung her. Öffne sie über ★ und den Tab „Ausrüstung“ (am PC Taste E).', x: 'Die Schmiede stellt bessere Äxte, Spitzhacken, Waffen und Kleidung her. Öffne sie über ★ und den Tab „Ausrüstung“ (am PC Taste E).', w: () => lvl('forge') > 0 },
   { id: 'forester', t: 'Bäume wachsen nicht nach', x: 'Gefällte Bäume sind weg. Eine Forsthütte pflanzt neue – bau sie in die Nähe deiner Holzfäller, bevor der Wald leer ist.', w: () => BDEFS.forester.req() && !kCount('forester') },
   { id: 'market', t: 'Lieferverträge', x: 'Am Handelsposten (📜, Taste H) schließt du Verträge: Händler liefern alle 30 Sekunden Rohstoffe gegen Münzen. Ideal, wenn eine Produktion hinterherhinkt.', w: () => lvl('market') > 0 },
-  { id: 'bow', t: 'Bogen', x: 'Du hast einen Bogen. Im Tab „Ausrüstung“ (am PC Taste Q) wechselst du zwischen Schwert und Bogen. Der Bogen trifft aus sicherer Entfernung.', w: () => G.gear && G.gear.bow > 0 },
+  { id: 'k_bush', kids: true, t: 'Beeren pflücken', x: 'Siehst du die Büsche mit roten Beeren? Lauf einfach hin – du pflückst automatisch. Beeren und Äpfel machen alle im Lager satt.', w: () => G.t > 25 },
+  { id: 'k_air', kids: true, t: 'Ein Flugplatz!', x: 'Du kannst jetzt im Südwesten den Flugplatz bauen. Dort holen Rettungsflugzeuge die Menschen ab, für die im Lager kein Platz ist.', w: () => BDEFS.airport.req() && !lvl('airport') },
+  { id: 'k_evac', kids: true, t: 'Rettungsflüge', x: 'Taue Eingefrorene auf und lauf mit ihnen zum Flugplatz. Dort warten sie, bis ein Flugzeug landet. Jeder Flug bringt Münzen und Abzeichen. Ist im Lager kein Zelt frei, wollen die Geretteten von selbst zum Flugplatz.', w: () => lvl('airport') > 0 },
+  { id: 'k_orchard', kids: true, t: 'Obstgarten', x: 'Auf einem freien Bauplatz kannst du jetzt einen Obstgarten anlegen. Die Gärtner pflanzen Apfelbäume und ernten die Äpfel – so wird nie jemand hungrig.', w: () => EXTRA_KINDS.orchard.req() && !kCount('orchard') },
+  { id: 'bow', kids: false, t: 'Bogen', x: 'Du hast einen Bogen. Im Tab „Ausrüstung“ (am PC Taste Q) wechselst du zwischen Schwert und Bogen. Der Bogen trifft aus sicherer Entfernung.', w: () => G.gear && G.gear.bow > 0 },
   { id: 'epoch', t: 'Neues Zeitalter', x: 'Der Ofen hat die Höchststufe dieses Zeitalters erreicht. Am lila Schild beim Ofen oder im Epochen-Tab steigst du ins nächste Zeitalter auf – erst dann wächst er weiter.', w: () => furnaceCapped() },
   { id: 'coins', t: 'Münzen einsetzen', x: 'Du sammelst viele Münzen. Mit Lieferverträgen am Handelsposten wandelst du sie in Holz, Eisen, Stahl und mehr um.', w: () => lvl('market') > 0 && G.stock.coins > 3000 && !Object.values(G.contracts || {}).some(n => n > 0) },
 ];
 let tipNow = null;
-function showTip(t){ tipNow = t; META.tips = META.tips || {}; META.tips[t.id] = 1; saveMeta(); $('tipT').textContent = t.t; $('tipX').textContent = t.x; $('tipCard').classList.add('on'); sfx('quest'); }
+function showTip(t){ tipNow = t; META.tips = META.tips || {}; META.tips[t.id] = 1; saveMeta(); $('tipT').textContent = t.t; $('tipX').textContent = (G.kids && t.kx) || t.x; $('tipCard').classList.add('on'); sfx('quest'); }
 function hideTip(){ tipNow = null; $('tipCard').classList.remove('on'); G.tipCool = 45; }
 function updateTips(dt){
   if (tipNow){ G.tipShow = (G.tipShow || 0) + dt; if (G.tipShow > 25) hideTip(); return; }
   G.tipCool = (G.tipCool === undefined ? 20 : G.tipCool) - dt; if (G.tipCool > 0 || META.tipsOff) return; G.tipCool = 2;
   const seen = META.tips || {};
-  for (const t of TIPS){ if (seen[t.id]) continue; let ok = false; try { ok = t.w(); } catch (e) {} if (ok){ G.tipShow = 0; showTip(t); return; } }
+  for (const t of TIPS){ if (seen[t.id] || !forVar(t)) continue; let ok = false; try { ok = t.w(); } catch (e) {} if (ok){ G.tipShow = 0; showTip(t); return; } }
 }
 function calcReserve(){
   const r = {};
@@ -2343,11 +2665,14 @@ function updateSurvivor(s, dt){
   const warm = inHeat(s.x, s.y, 5);
   if (warm) s.cold = Math.max(0, s.cold - 18 * dt); else { s.cold = Math.min(100, s.cold + (G.blizzard && G.isNight ? 7 : G.isNight ? 3.5 : 1.8) * MOD.survCold() * dt); if (s.mode !== 'follow') breath(s, dt); }
   if (s.moving) footprints(s, dt, warm);
+  if (s.mode === 'evac'){ updateEvac(s, 95, dt); return; }
   if (s.mode === 'follow'){
+    if (G.kids && lvl('airport') && dist(s.x, s.y, AIR.x, AIR.y + 60) < 260){ toEvac(s); return; }
     const idx = G.survivors.filter(o => o.mode === 'follow').indexOf(s);
     const h = s.leader === 2 && G.hero2 ? G.hero2 : G.hero, back = 38 + idx * 26, a = h.dir + Math.PI;
     if (dist(s.x, s.y, h.x, h.y) > back) moveTo(s, h.x + Math.cos(a) * back * .6, h.y + Math.sin(a) * back * .6, 200, dt); else s.moving = false;
-    if (inHeat(s.x, s.y, 30)){
+    if (G.kids && inHeat(s.x, s.y, 30) && (Math.hypot(s.x, s.y) > WR + 60 || (lvl('airport') && !kidsCampWants()))){ if (lvl('airport') && !kidsCampWants() && !s.toldAir){ s.toldAir = true; say(s, 'Im Lager ist gerade kein Platz – bring mich zum Flugplatz!', 3.2); } }
+    else if (inHeat(s.x, s.y, 30)){
       s.mode = 'camp'; G.rescued++; floater(s.x, s.y - 50, '+1 Überlebende/r', '#9fe0ff', 17);
       if (bedCap() - G.survivors.filter(o => o.bed).length <= 0) say(s, 'Ich brauche ein Zelt …', 3);
       assignJobs();
@@ -2458,6 +2783,8 @@ function updateSurvivor(s, dt){
       if (Math.random() < dt * 2.5 && dist(s.x, s.y, G.hero.x, G.hero.y) < 400) sfx('mine');
       if (s.timer <= 0){ s.timer = 5; G.stock.coal++; flow('coal', 1); bflow(s.job, 'coal', 1); G.coalCollected++; floater(b.x, b.y - 60, '+1', '#9aa8c8'); flyer('coal', b.x, b.y - 30, 70, 32, .9); }
     }
+  } else if (K === 'hunter' && G.kids){ updatePicker(s, b, speed, work, dt);
+  } else if (K === 'orchard'){ updateOrchard(s, b, speed, work, dt);
   } else if (K === 'hunter'){
     const L = lvl(s.job);
     if (s.task === 'start'){
@@ -2482,6 +2809,7 @@ function updateSurvivor(s, dt){
 }
 
 function spawnEnemy(kind, king, ang){
+  if (G.kids && !PREY[kind]) return null;
   const h = G.hero; let x, y;
   for (let k = 0; k < 20; k++){ const a = ang !== undefined && k < 15 ? ang + rnd(-.25, .25) : rnd(TAU), r = kind === 'hare' ? rnd(Math.max(420, G.heat + 60), Math.min(G.worldR - 60, G.heat + 900)) : Math.min(G.worldR - 60, Math.max(1000 * LS, G.heat + 400) + rnd(0, 220)); x = Math.cos(a) * r; y = Math.sin(a) * r; if (dist(x, y, h.x, h.y) > 380) break; }
   const n = G.nightNo || 1;
@@ -2615,7 +2943,7 @@ function updateDrops(dt){
 }
 let questFlashT = 0;
 function updateQuests(){
-  const q = QUESTS[G.questIdx]; if (!q) return;
+  const q = QL()[G.questIdx]; if (!q) return;
   const done = q.done ? q.done() : q.p() >= q.n;
   if (done){
     G.questIdx++; sfx('quest');
@@ -2992,11 +3320,13 @@ function breath(o, dt){
 }
 function checkMiles(){
   for (const m of MILES){
+    if (!forVar(m)) continue;
     if (G.miles.includes(m.id) || !m.c()) continue;
     G.miles.push(m.id); if (m.sp) G.hero.sp += m.sp; sfx('quest'); toast(`🏆 Meilenstein: ${m.t} · ${m.b}`, 'big', 3.2);
   }
   G.emiles = G.emiles || {};
   for (const m of ENDLESS_MILES){
+    if (!forVar(m)) continue;
     let n = 0;
     while (m.v() >= emGoal(m, emTier(m)) && n++ < 5){
       const goal = emGoal(m, emTier(m)); G.emiles[m.k] = emTier(m) + 1; G.hero.sp++; sfx('quest');
@@ -3047,13 +3377,13 @@ function saveData(){
   const h = G.hero, F = G.fish, h2 = G.hero2;
   return { v: 2, savedAt: Date.now(), t: G.t, clock: G.clock, cycleOn: G.cycleOn, phase: G.phase, isNight: G.isNight, nightNo: G.nightNo, nightsSurvived: G.nightsSurvived, blizzard: G.blizzard,
     stock: G.stock, fuel: G.fuel, heat: G.heat, hungry: G.hungry, questIdx: G.questIdx, rescued: G.rescued, kills: G.kills, coalCollected: G.coalCollected, woodTotal: G.woodTotal,
-    seed: G.seed, site: G.site || null, runId: G.runId || '', epoch: G.epoch || 0, convMode: G.convMode || {}, contracts: G.contracts || {}, contractT: G.contractT, recruit: G.recruit || 'both', mode: G.mode, set: G.set, camps: G.camps.map(c => [c.alive ? 1 : 0, Math.round(c.hp)]), campsDestroyed: G.campsDestroyed, chiefKilled: G.chiefKilled, storyDone: G.storyDone, raidT: Math.round(G.raidT), raidsSeen: G.raidsSeen, revenge: G.revenge, guardFollow: G.guardFollow, evT: Math.round(G.evT), loreIdx: G.loreIdx, flags: G.flags,
+    seed: G.seed, site: G.site || null, runId: G.runId || '', epoch: G.epoch || 0, convMode: G.convMode || {}, contracts: G.contracts || {}, contractT: G.contractT, recruit: G.recruit || 'both', kids: !!G.kids, evacuated: G.evacuated || 0, fruitPicked: G.fruitPicked || 0, applesPlanted: G.applesPlanted || 0, kidsWon: !!G.kidsWon, mode: G.mode, set: G.set, camps: G.camps.map(c => [c.alive ? 1 : 0, Math.round(c.hp)]), campsDestroyed: G.campsDestroyed, chiefKilled: G.chiefKilled, storyDone: G.storyDone, raidT: Math.round(G.raidT), raidsSeen: G.raidsSeen, revenge: G.revenge, guardFollow: G.guardFollow, evT: Math.round(G.evT), loreIdx: G.loreIdx, flags: G.flags,
     convOff: G.convOff || {}, ruinsDone: G.ruins.map((r, i) => r.looted ? i : -1).filter(i => i >= 0), ruinsLooted: G.ruinsLooted || 0, relics: G.relics || {}, relicAt: G.relicAt || null, emiles: G.emiles || {}, wonderDone: !!G.wonderDone, gear: G.gear, weapon: G.weapon || 'sword', made: G.made, chapter: G.chapter, planksMade: G.planksMade, rationsMade: G.rationsMade, endless: G.endless, won: G.won, shardsGiven: G.shardsGiven || 0, skills: G.skills, tech: G.tech, miles: G.miles, wallHp: G.wall.hp.map(Math.round),
     hero: { x: h.x, y: h.y, hp: h.hp, warmth: h.warmth, carry: h.carry, xp: h.xp, level: h.level, sp: h.sp },
     coop: h2 ? { x: h2.x, y: h2.y, hp: h2.hp, warmth: h2.warmth, carry: h2.carry } : null,
     b: Object.fromEntries(Object.entries(G.buildings).map(([k, b]) => [k, BDEFS[k].plot ? [b.level, b.paid, b.kind] : [b.level, b.paid]])),
     nodes: G.nodes.filter(n => !n.fresh).map(n => [n.amount, Math.round(n.type === 'tree' ? (n.grow || 0) : n.regrow)]),
-    planted: G.nodes.filter(n => n.fresh).map(n => [Math.round(n.x), Math.round(n.y), +n.s.toFixed(2), n.amount, Math.round(n.grow || 0), Math.round(n.growMax || 1)]),
+    planted: G.nodes.filter(n => n.fresh).map(n => [Math.round(n.x), Math.round(n.y), +n.s.toFixed(2), n.amount, Math.round(n.type === 'tree' ? (n.grow || 0) : Math.min(9999, n.regrow || 0)), Math.round(n.growMax || 1), n.type]),
     surv: G.survivors.map(s => ({ id: s.id, name: s.name, coat: s.coat, x: Math.round(s.x), y: Math.round(s.y), mode: s.mode, hp: s.hp, cold: s.cold, bed: s.bed, job: s.job })),
     fish: { unlocked: F.unlocked, tIn: F.tIn, tOut: F.tOut, cs: F.cs, dock: F.dock, trucksDone: F.trucksDone, hp: F.hp, broken: F.broken, fedTotal: F.fedTotal, fishCaught: F.fishCaught, portionsMade: F.portionsMade, coinAcc: F.coinAcc || 0 } };
 }
@@ -3063,7 +3393,8 @@ function loadGame(){
   let d; try { d = JSON.parse(localStorage.getItem('letzteGlut.save') || 'null'); } catch (e) { return false; }
   if (!d || d.v !== 2) return false;
   newGame(d.seed); if (d.site){ relocate(d.site); G.site = d.site; }
-  for (const k of ['t', 'clock', 'cycleOn', 'phase', 'isNight', 'nightNo', 'nightsSurvived', 'blizzard', 'stock', 'fuel', 'heat', 'hungry', 'questIdx', 'rescued', 'kills', 'coalCollected', 'woodTotal', 'endless', 'won', 'shardsGiven', 'skills', 'tech', 'miles', 'chapter', 'planksMade', 'rationsMade', 'made', 'gear', 'emiles', 'wonderDone', 'convOff', 'mode', 'set', 'campsDestroyed', 'chiefKilled', 'storyDone', 'raidT', 'raidsSeen', 'revenge', 'guardFollow', 'evT', 'loreIdx', 'flags', 'epoch', 'convMode', 'runId', 'contracts', 'contractT', 'recruit']) if (d[k] !== undefined) G[k] = d[k];
+  G.kids = !!d.kids; if (G.kids) kidsWorld();
+  for (const k of ['t', 'clock', 'cycleOn', 'phase', 'isNight', 'nightNo', 'nightsSurvived', 'blizzard', 'stock', 'fuel', 'heat', 'hungry', 'questIdx', 'rescued', 'kills', 'coalCollected', 'woodTotal', 'endless', 'won', 'shardsGiven', 'skills', 'tech', 'miles', 'chapter', 'planksMade', 'rationsMade', 'made', 'gear', 'emiles', 'wonderDone', 'convOff', 'mode', 'set', 'campsDestroyed', 'chiefKilled', 'storyDone', 'raidT', 'raidsSeen', 'revenge', 'guardFollow', 'evT', 'loreIdx', 'flags', 'epoch', 'convMode', 'runId', 'contracts', 'contractT', 'recruit', 'evacuated', 'fruitPicked', 'applesPlanted', 'kidsWon']) if (d[k] !== undefined) G[k] = d[k];
   G.stock = Object.assign({ steel: 0, parts: 0, wood: 0, coal: 0, meat: 0, coins: 0, plank: 0, ration: 0, stone: 0, ore: 0, iron: 0, tools: 0, fur: 0, coat: 0, ammo: 0 }, G.stock);
   Object.assign(G.hero, d.hero);
   // Alte Spielstände: Fertigkeiten über der neuen Höchststufe werden gekappt, die Punkte gibt es zurück
@@ -3078,12 +3409,12 @@ function loadGame(){
   G.enemies = G.enemies.filter(e => e.kind !== 'totem' || G.camps[e.camp].alive); for (const e of G.enemies) if (e.kind === 'totem') e.hp = G.camps[e.camp].hp;
   G.ruinsLooted = d.ruinsLooted || 0;
   d.nodes.forEach((v, i) => { const n = G.nodes[i]; if (!n) return; n.amount = v[0]; if (n.type === 'tree'){ n.grow = v[1]; n.growMax = Math.max(v[1], growTime(1)); } else n.regrow = v[1]; });
-  for (const [x, y, sc, amount, grow, growMax] of d.planted || []) G.nodes.push({ type: 'tree', x, y, amount, max: NODE_DEF.tree.amount, regrow: 0, grow, growMax, shake: 0, s: sc, claimed: 0, fresh: true });
+  for (const [x, y, sc, amount, grow, growMax, ty] of d.planted || []){ const type = ty || 'tree'; G.nodes.push(type === 'tree' ? { type, x, y, amount, max: NODE_DEF.tree.amount, regrow: 0, grow, growMax, shake: 0, s: sc, claimed: 0, fresh: true } : { type, x, y, amount, max: NODE_DEF[type].amount, regrow: grow, young: amount <= 0 && grow > 0, shake: 0, s: sc, claimed: 0, fresh: true }); }
   G.survivors = []; survId = 0;
   for (const o of d.surv){
     spawnFrozen(o.x, o.y); const sv = G.survivors[G.survivors.length - 1];
     Object.assign(sv, { id: o.id, name: o.name, coat: o.coat, mode: o.mode, hp: o.hp, cold: o.cold, bed: o.bed, job: o.job, task: 'start' });
-    if (sv.mode === 'injured' || sv.mode === 'sick') sv.rest = 3; survId = Math.max(survId, o.id);
+    if (sv.mode === 'injured' || sv.mode === 'sick') sv.rest = 3; if (sv.mode === 'evac') sv.slot = o.id % 24; survId = Math.max(survId, o.id);
   }
   Object.assign(G.fish, d.fish);
   if (!Array.isArray(d.fish.cs)) G.fish.cs = [d.fish.counter || 0, 0, 0];
@@ -3336,7 +3667,7 @@ function kNode(n){
   const S = (n.type === 'tree' ? (v ? 118 : 96) : 82) * n.s;
   return kSprite(f, n.x + sh, n.y, S, n.type === 'tree' ? .9 : .72);
 }
-const NODE_DRAW = { tree: n => kNode(n) || drawTree(n), coal: n => kNode(n) || drawCoal(n), stone: n => kNode(n) || drawStone(n), ore: n => kNode(n) || drawOre(n) };
+const NODE_DRAW = { bush: drawBush, apple: drawApple, tree: n => kNode(n) || drawTree(n), coal: n => kNode(n) || drawCoal(n), stone: n => kNode(n) || drawStone(n), ore: n => kNode(n) || drawOre(n) };
 function drawDecor(d){
   if (skinKenney && (d.kind === 'rock' || d.kind === 'bush')){ const v = (Math.round(d.x) & 1), f = d.kind === 'rock' ? (v ? 'e06' : 'e07') : (v ? 'e12' : 'e19'); if (kImg(f)){ kSprite(f, d.x, d.y, (d.kind === 'rock' ? 46 : 40) * d.s, .7); return; } }
   ctx.save(); ctx.translate(d.x, d.y); ctx.scale(d.s, d.s);
@@ -3527,6 +3858,7 @@ function drawBuilding(b){
       ctx.save(); ctx.translate(x + 26, y - 20); ctx.rotate(G.t * 1.5); drawIcon(ctx, 'parts', 0, 0, 20); ctx.restore();
       windowGlow(x - 28, y - 26, 10, 8); windowGlow(x - 12, y - 26, 10, 8); break;
     }
+    case 'orchard':
     case 'forester': {
       cabin(x, y, 54, 30, '#7a5a3a', '#3e6b45', 20); ctx.fillStyle = '#2a1c14'; ctx.fillRect(x - 6, y - 18, 12, 18); windowGlow(x + 12, y - 22, 8, 7);
       for (const [dx, h] of [[-40, 14], [-50, 20], [40, 18], [50, 12]]){ ctx.fillStyle = '#3a7a4e'; ctx.beginPath(); ctx.moveTo(x + dx - 6, y); ctx.lineTo(x + dx, y - h); ctx.lineTo(x + dx + 6, y); ctx.closePath(); ctx.fill(); }
@@ -3550,6 +3882,7 @@ function drawBuilding(b){
       ctx.fillStyle = '#c8962c'; ctx.fillRect(x - 10, y - 70 + Math.sin(G.t * 2) * 6, 12, 10);
       break;
     }
+    case 'airport': drawAirport(b); break;
     case 'wonder': {
       const W = L, top = y - 70 - 300;
       shadow(x + 10, y + 6, 110, 26, .32);
@@ -3922,9 +4255,10 @@ function render(){
   drawGlitter(v);
   if (lvl('rail')) drawRail();
   if (inV0(v, FZ.lake.x, FZ.lake.y, 260)) drawLake();
+  if (G.kids && lvl('airport') && inV0(v, RUNWAY.x, RUNWAY.y, 500)) drawRunway();
   // Bodenmarker
   for (const d of G.decor) if ((d.kind === 'drift' && !inHeat(d.x, d.y, -20)) || d.kind === 'bush') if (d.x > v.x0 && d.x < v.x1 && d.y > v.y0 && d.y < v.y1) drawDecor(d);
-  { const q = QUESTS[G.questIdx]; padFocus = q && q.tgt ? q.tgt() : null; }
+  { const q = QL()[G.questIdx]; padFocus = q && q.tgt ? q.tgt() : null; }
   for (const id in BDEFS) drawPadGround(id);
   for (const d of G.drops){ const b = Math.abs(Math.sin(d.t * 5)) * 4; shadow(d.x, d.y + 2, 7, 3, .25); drawIcon(ctx, d.type, d.x, d.y - 6 - b, 16); }
 
@@ -3951,6 +4285,7 @@ function render(){
   for (const s of G.survivors) if (inV(s.x, s.y)) list.push([s.y, drawSurvivor, s]);
   for (const e of G.enemies) if (inV(e.x, e.y)) list.push([e.y, e.kind === 'wolf' ? drawWolf : e.kind === 'bear' ? drawBear : e.kind === 'deer' ? drawDeer : e.kind === 'raider' ? drawRaider : e.kind === 'totem' ? drawTotem : drawHare, e]);
   list.push([G.hero.y, drawHero, G.hero]); if (G.hero2) list.push([G.hero2.y, drawHero, G.hero2]);
+  if (G.plane) list.push([G.plane.alt > 2 ? 1e9 : RUNWAY.y + 4, drawPlane, G.plane]);
   list.sort((a, b) => a[0] - b[0]);
   for (const [, fn, o] of list) fn(o);
 
@@ -4327,7 +4662,7 @@ function drawBreachArrow(){
 }
 function drawQuestArrow(){
   if (G.markPad){ const p = padPos(G.markPad); if (!p || dist(p.x, p.y, G.hero.x, G.hero.y) < 50) G.markPad = null; else { ctx.save(); ctx.fillStyle = '#7fd0ff'; drawArrowTo({ x: p.x, y: p.y, type: 'pad' }); ctx.restore(); } }
-  const q = QUESTS[G.questIdx]; if (!q || G.hero.dead) return; const t = q.tgt(); if (!t) return;
+  const q = QL()[G.questIdx]; if (!q || G.hero.dead) return; const t = q.tgt(); if (!t) return;
   ctx.fillStyle = '#ffd27a'; drawArrowTo(t);
 }
 function drawArrowTo(t){
@@ -4363,7 +4698,7 @@ function hud(){
       + (convs.length ? `<div class="sconv"><b>Betriebe</b> <i>(antippen: bis Lagerziel → ohne Grenze → angehalten)</i>${convs.map(id => { const m = convMode(id), out = Object.keys(CONV[G.buildings[id].kind].out)[0]; return `<button class="cbtn ${m === 2 ? 'off' : m === 1 ? 'free' : 'on'}" data-conv="${id}">${MODE_TXT[m].split(' ')[0]} ${bName(id)} <i>${MODE_TXT[m].slice(2)}</i><small>${CONV_DESC[G.buildings[id].kind]}${m === 0 ? ` · Lagerziel ${convGoal(out) >= 1e9 ? '–' : convGoal(out)} ${RES_NAME[out]}` : ''}</small></button>`; }).join('')}${resTxt ? `<small class="resv">🔒 Für angefangene Bauten zurückgelegt: ${resTxt}</small>` : ''}</div>` : '')
       + `<small>Werkzeug: +${Math.min(20, G.stock.tools)} % Arbeitstempo (max. 20)<br>Pelzmäntel: ${G.stock.coat >= cc && cc ? 'alle versorgt, Siedler frieren halb so schnell' : `${G.stock.coat} von ${cc} Leuten versorgt`}<br>Welt: Radius ${Math.round(G.worldR / 10)} m · Ofen Stufe ${lvl('furnace')}</small>`;
     // nur neu aufbauen, wenn sich etwas geändert hat (sonst gehen Antipper auf Knöpfen verloren)
-    if (storeHtml !== $('store')._html){ $('store')._html = storeHtml; $('store').innerHTML = storeHtml; }
+    if (storeHtml !== $('store')._html){ $('store')._html = storeHtml; $('store').innerHTML = kidify(storeHtml); }
     if (innerWidth > 600){ const mb = miniCv.getBoundingClientRect().bottom; Object.assign($('store').style, { top: (mb + 10) + 'px', left: 'auto', right: 'max(10px, env(safe-area-inset-right))', transform: 'none' }); }
     else Object.assign($('store').style, { top: ($('fuelWrap').getBoundingClientRect().bottom + 8) + 'px', left: '', right: '', transform: '' });
   }
@@ -4371,11 +4706,11 @@ function hud(){
   // Leisten unter der Rohstoffzeile mitwandern lassen, falls sie umbricht
   const tb = $('top').getBoundingClientRect().bottom; $('fuelWrap').style.top = (tb + 6) + 'px';
   const fb = $('fuelWrap').getBoundingClientRect().bottom; $('quest').style.top = (fb + 8) + 'px'; $('warn').style.top = (fb + 8) + 'px'; if (innerWidth > 600){ toastsEl.style.top = (fb + 6) + 'px'; } else toastsEl.style.top = '';
-  $('gearRow').innerHTML = ['axe', 'pick', 'rod', 'melee', 'bow', 'ranged'].map(k => { const L = G.gear[k]; if ((k === 'ranged' || k === 'bow') && !L) return ''; if (k === 'melee' && bowMain()) return ''; if (k === 'bow') return `<span title="${GEAR.bow.items[L].n}"><img src="${ICON_URL.bow}" alt="">${'I'.repeat(L)}</span>`; const rk = k === 'melee' ? 'sword' : k; if (hasRelic(rk)) return `<span title="${RELICS[rk].n}" style="color:#ffb347"><img src="${ICON_URL[RELICS[rk].icon]}" alt="">✨</span>`; return `<span title="${GEAR[k].items[L].n}"><img src="${ICON_URL[GEAR[k].icon]}" alt="">${'I'.repeat(L + 1).replace('IIII', 'IV')}</span>`; }).join('') + (gearItem('ranged').ammo ? `<span><img src="${ICON_URL.ammo}" alt="">${G.stock.ammo}</span>` : '');
+  $('gearRow').innerHTML = ['axe', 'pick', 'rod', 'melee', 'bow', 'ranged'].map(k => { const L = G.gear[k]; if ((k === 'ranged' || k === 'bow') && !L) return ''; if (k === 'melee' && (bowMain() || G.kids)) return ''; if (k === 'bow') return `<span title="${GEAR.bow.items[L].n}"><img src="${ICON_URL.bow}" alt="">${'I'.repeat(L)}</span>`; const rk = k === 'melee' ? 'sword' : k; if (hasRelic(rk)) return `<span title="${RELICS[rk].n}" style="color:#ffb347"><img src="${ICON_URL[RELICS[rk].icon]}" alt="">✨</span>`; return `<span title="${GEAR[k].items[L].n}"><img src="${ICON_URL[GEAR[k].icon]}" alt="">${'I'.repeat(L + 1).replace('IIII', 'IV')}</span>`; }).join('') + (gearItem('ranged').ammo ? `<span><img src="${ICON_URL.ammo}" alt="">${G.stock.ammo}</span>` : '');
   $('lvlTxt').textContent = 'St. ' + h.level; $('xpBar').firstElementChild.style.width = h.xp / xpNeed(h.level) * 100 + '%';
   const bd = $('spBadge'); bd.style.display = h.sp > 0 ? 'block' : 'none'; bd.textContent = h.sp;
   $('bTech').style.display = lvl('academy') ? '' : 'none';
-  const camp = campCount(); $('rPeople').textContent = `${camp}/${bedCap()}`;
+  const camp = campCount(); $('rPeople').textContent = `${camp}/${bedCap()}${G.kids && G.evacuated ? ` · ✈${G.evacuated}` : ''}`;
   $('bPlotHere').style.display = G.started && nearPlot() ? '' : 'none';
   $('bContract').style.display = G.started && nearMarket() ? '' : 'none';
   if (G.started && nearMarket() && !(G.flags || {}).contractHint){ (G.flags = G.flags || {}).contractHint = true; toast('📜 Am Handelsposten kannst du Lieferverträge abschließen (Knopf 📜 oben rechts oder Taste H).', 'big', 4); }
@@ -4399,8 +4734,8 @@ function hud(){
   $('fuelTxt').textContent = L === 0 ? 'nicht entzündet' : G.fuel <= 0 ? 'ERLOSCHEN' : `St.${L} · ${Math.round(G.fuel / maxFuel(L) * 100)}%`;
   $('hpBar').firstElementChild.style.width = h.hp / h.maxHp * 100 + '%';
   $('warmBar').firstElementChild.style.width = h.warmth + '%';
-  const q = QUESTS[G.questIdx];
-  if (q){ $('qHead').textContent = q.endless ? 'ENDLOS' : `AUFGABE ${G.questIdx + 1} / ${QUESTS.length - 1}`; $('qText').textContent = typeof q.t === 'function' ? q.t() : q.t; $('qProg').textContent = q.n ? `${Math.min(q.n, Math.max(0, q.p()))} / ${q.n}` : ''; }
+  const q = QL()[G.questIdx];
+  if (q){ $('qHead').textContent = q.endless ? 'ENDLOS' : `AUFGABE ${G.questIdx + 1} / ${QL().length - 1}`; $('qText').textContent = kidify(typeof q.t === 'function' ? q.t() : q.t); $('qProg').textContent = q.n ? `${Math.min(q.n, Math.max(0, q.p()))} / ${q.n}` : ''; }
   else { $('qHead').textContent = 'ENDLOS'; $('qText').textContent = 'Halte die Siedlung so lange wie möglich am Leben.'; $('qProg').textContent = `Nächte überlebt: ${G.nightsSurvived}`; }
   // Warnungen: am Handy kurz, am PC ausführlich
   const w = $('warn'), kurz = innerWidth < 700 || innerHeight < 520;
@@ -4417,7 +4752,7 @@ function hud(){
 //  Spielablauf
 // =====================================================================
 function statsHtml(){
-  return `<span>Nächte überlebt</span><b>${G.nightsSurvived}</b><span>Gerettet</span><b>${G.rescued}</b><span>Gefüttert</span><b>${G.fish.fedTotal}</b><span>Ofen-Stufe</span><b>${lvl('furnace')}</b><span>Heldenstufe</span><b>${G.hero.level}</b><span>Tiere besiegt</span><b>${G.kills}</b><span>Holz gesammelt</span><b>${G.woodTotal}</b><span>Kohle geschlagen</span><b>${G.coalCollected}</b><span>Bretter gesägt</span><b>${G.planksMade}</b><span>Kapitel</span><b>${G.chapter}</b><span>Spielzeit</span><b>${fmtTime(G.t)}</b>${lvl('wonder') ? `<span>Weltwunder</span><b>${lvl('wonder')}/10</b>` : ''}`;
+  return `<span>Nächte überlebt</span><b>${G.nightsSurvived}</b><span>Gerettet</span><b>${G.rescued}</b>${G.kids ? `<span>Ausgeflogen</span><b>${G.evacuated || 0}</b><span>Früchte gepflückt</span><b>${G.fruitPicked || 0}</b>` : ''}<span>Gefüttert</span><b>${G.fish.fedTotal}</b><span>Ofen-Stufe</span><b>${lvl('furnace')}</b><span>Heldenstufe</span><b>${G.hero.level}</b>${G.kids ? '' : `<span>Tiere besiegt</span><b>${G.kills}</b>`}<span>Holz gesammelt</span><b>${G.woodTotal}</b><span>Kohle geschlagen</span><b>${G.coalCollected}</b><span>Bretter gesägt</span><b>${G.planksMade}</b><span>Kapitel</span><b>${G.chapter}</b><span>Spielzeit</span><b>${fmtTime(G.t)}</b>${lvl('wonder') ? `<span>Weltwunder</span><b>${lvl('wonder')}/10</b>` : ''}`;
 }
 const fmtTime = s => { const m = Math.round(s / 60); return m >= 60 ? `${Math.floor(m / 60)} Std. ${m % 60} Min.` : `${m} Min.`; };
 function gameOver(title, text){
@@ -4436,6 +4771,8 @@ function win(){
   $('winStats').innerHTML = statsHtml(); $('winShards').textContent = `+${n} Glutsplitter fürs Erbe (jetzt ${META.shards})`; $('sWin').classList.add('on'); sfx('rescue');
 }
 function applyMode(m){
+  G.kids = !!m.kids;
+  if (G.kids){ G.mode = 'free'; G.set = { diff: m.diff, raid: 0, rich: 0 }; G.endless = true; G.chapter = 2; return; }
   G.mode = m.mode; G.set = { diff: m.diff, raid: m.mode === 'free' ? m.raid : 2, rich: m.mode === 'free' ? m.rich : 0 };
   if (m.mode === 'free'){ G.endless = true; G.chapter = 2; }
   if (G.set.rich){ const S = G.stock; S.wood += 60; S.coal += 30; S.meat += 15; S.coins += 80; S.plank += 20; }
@@ -4450,6 +4787,8 @@ function start(resume){
   beginGame(resume, fresh);
 }
 function beginGame(resume, fresh){
+  if (fresh && G.kids){ kidsWorld(); kidsStartFrozen(); }
+  applyVariant();
   G.started = true; cam.x = G.hero.x; cam.y = G.hero.y;
   for (const s of document.querySelectorAll('.screen')) s.classList.remove('on');
   if (resume && G.offline){
@@ -4457,7 +4796,7 @@ function beginGame(resume, fresh){
     if (o.g.coins) parts.push(`+${o.g.coins} Münzen`); if (o.g.wood) parts.push(`+${o.g.wood} Holz`); if (o.g.coal) parts.push(`+${o.g.coal} Kohle`);
     setTimeout(() => toast(`Willkommen zurück! ${m} Min. weg${parts.length ? ': ' + parts.join(', ') : '.'}`, 'big', 4.5), 300);
   } else if (!resume) setTimeout(() => toast('Der Ofen ist fast erloschen … Fälle Holz!', 'cold', 3.2), 400);
-  if (fresh){ if (modeSel.coop) joinP2(); if (G.mode === 'story') setTimeout(() => showStory('Prolog', 'Die letzte Glut', STORY.intro), 250); }
+  if (fresh){ if (modeSel.coop) joinP2(); if (G.kids) setTimeout(() => showStory('Willkommen', 'Die Rettungsstation im Schnee', KIDS_INTRO), 250); else if (G.mode === 'story') setTimeout(() => showStory('Prolog', 'Die letzte Glut', STORY.intro), 250); }
 }
 // ---------- Lager und Minikarte ----------
 let storeOpen = false;
@@ -4483,7 +4822,7 @@ function renderJobs(ji){
     + `<small style="display:block;opacity:.75;font-size:11px;margin-top:4px">${{ both: 'Gefütterte vom Zaun bleiben (wenn ein Bett frei ist) und du taust Erfrorene auf.', fence: 'Nur Gefütterte vom Zaun ziehen ein. Erfrorene lässt du im Eis (außer eine Aufgabe verlangt es).', frozen: 'Gefütterte ziehen weiter. Neue Leute kommen nur über gerettete Erfrorene.' }[G.recruit || 'both']}</small>`
     + (ji.rows.length ? `<h4>Betriebe</h4>` + ji.rows.map(r => `<div class="jrow"><span>${bName(r.id)}</span>${r.used}/${r.slots}<div class="jbar"><i style="width:${r.slots ? r.used / r.slots * 100 : 0}%"></i></div></div>`).join('') : '')
     + `<small style="display:block;margin-top:8px;opacity:.7;font-size:11px">Angler, Köche, Ausgeber und Verlader der Futterstelle kommen von außerhalb und zählen nicht mit.</small>`;
-  if (html !== el._html){ el._html = html; el.innerHTML = html; }
+  if (html !== el._html){ el._html = html; el.innerHTML = kidify(html); }
   const r = $('peopleChip').getBoundingClientRect();
   Object.assign(el.style, { top: (r.bottom + 8) + 'px', left: Math.max(12, Math.min(innerWidth - el.offsetWidth - 12, r.left + r.width / 2 - el.offsetWidth / 2)) + 'px' });
 }
@@ -4510,7 +4849,7 @@ function drawMini(){
   g.fillStyle = 'rgba(90,72,58,.85)'; g.beginPath(); g.arc(c, c, G.heat * k, 0, TAU); g.fill();
   if (lvl('wall')){ g.strokeStyle = '#7a5232'; g.lineWidth = 2; g.beginPath(); g.arc(c, c, WR * k, 0, TAU); g.stroke(); }
   g.fillStyle = '#8cc2e4'; const [lx, ly] = P(FZ.lake.x, FZ.lake.y); g.beginPath(); g.ellipse(lx, ly, FZ.lake.rx * k, FZ.lake.ry * k, 0, 0, TAU); g.fill();
-  for (const n of G.nodes){ if (n.amount <= 0) continue; const col = n.type === 'tree' ? '#2c6650' : n.type === 'coal' ? '#2a2a30' : n.type === 'stone' ? '#8a857a' : '#c8642a'; const [x, y] = P(n.x, n.y); g.fillStyle = col; g.fillRect(x - 1, y - 1, n.type === 'tree' ? 1.6 : 2.6, n.type === 'tree' ? 1.6 : 2.6); }
+  for (const n of G.nodes){ if (n.amount <= 0) continue; const col = n.type === 'tree' ? '#2c6650' : n.type === 'coal' ? '#2a2a30' : n.type === 'stone' ? '#8a857a' : n.type === 'bush' || n.type === 'apple' ? '#d0234a' : '#c8642a'; const [x, y] = P(n.x, n.y); g.fillStyle = col; g.fillRect(x - 1, y - 1, n.type === 'tree' ? 1.6 : 2.6, n.type === 'tree' ? 1.6 : 2.6); }
   for (const id in G.buildings){ const b = G.buildings[id]; if (!b.level || BDEFS[id].noCollide) continue; const [x, y] = P(b.x, b.y); g.fillStyle = '#ffd27a'; g.fillRect(x - 2.5, y - 2.5, 5, 5); }
   for (const c of G.camps){ const [x, y] = P(c.x, c.y); g.strokeStyle = c.alive ? '#e0302a' : '#6a6a70'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(x - 4, y - 4); g.lineTo(x + 4, y + 4); g.moveTo(x + 4, y - 4); g.lineTo(x - 4, y + 4); g.stroke(); }
   for (const u of G.crates){ const [x, y] = P(u.x, u.y); g.fillStyle = '#ffe040'; g.fillRect(x - 3, y - 3, 6, 6); }
@@ -4518,7 +4857,7 @@ function drawMini(){
   for (const u of G.ruins) if (!u.looted){ const [x, y] = P(u.x, u.y); if (u.relic && !hasRelic(u.relic)){ g.fillStyle = '#ffd27a'; g.strokeStyle = '#7a4a10'; g.lineWidth = 1.2; g.beginPath(); for (let k = 0; k < 10; k++){ const a = k / 10 * TAU - Math.PI / 2, r = k % 2 ? 2.6 : 6; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.closePath(); g.fill(); g.stroke(); continue; } g.fillStyle = '#e0a040'; g.strokeStyle = '#5a3a22'; g.lineWidth = 1; g.fillRect(x - 2.5, y - 2.5, 5, 5); g.strokeRect(x - 2.5, y - 2.5, 5, 5); }
   for (const sv of G.survivors) if (sv.mode === 'frozen'){ const [x, y] = P(sv.x, sv.y); g.fillStyle = '#29b6ff'; g.beginPath(); g.arc(x, y, 3, 0, TAU); g.fill(); }
   for (const e of G.enemies) if (e.kind === 'deer'){ const [x, y] = P(e.x, e.y); g.fillStyle = '#8a5a36'; g.fillRect(x - 1.5, y - 1.5, 3, 3); } else if (!PREY[e.kind]){ const [x, y] = P(e.x, e.y); g.fillStyle = e.kind === 'bear' ? '#ff2a2a' : '#e0503a'; g.beginPath(); g.arc(x, y, e.kind === 'bear' ? 3.5 : 2, 0, TAU); g.fill(); }
-  const q = QUESTS[G.questIdx], t = q && q.tgt ? q.tgt() : null;
+  const q = QL()[G.questIdx], t = q && q.tgt ? q.tgt() : null;
   if (t){ const [x, y] = P(t.x, t.y); g.strokeStyle = '#ffb000'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 5 + Math.sin(G.t * 5), 0, TAU); g.stroke(); }
   const [hx, hy] = P(G.hero.x, G.hero.y); g.fillStyle = '#fff'; g.strokeStyle = '#c4373a'; g.lineWidth = 2.5; g.beginPath(); g.arc(hx, hy, 4.5, 0, TAU); g.fill(); g.stroke();
   g.restore();
@@ -4557,13 +4896,14 @@ function renderPanel(){
   } else if (panelTab === 'tech'){
     html = lvl('academy') ? `<p class="thead">Forschung kostet Münzen und Rohstoffe aus Lager und Rucksack. Vorrat: ${costHtml({ coins: haveRes('coins'), wood: haveRes('wood'), coal: haveRes('coal'), meat: haveRes('meat') })}</p><div class="tgrid">`
       : `<p class="thead">Baue zuerst das <b>Forschungszentrum</b> (ab Ofen Stufe 2 oder nach der ersten Nacht).</p><div class="tgrid">`;
-    TECH_BR.forEach((br, i) => { html += `<div class="tcol"><h3 style="--c:${BR_COL[i]}">${br}</h3>` + TECHS.filter(t => t.br === i).map(t => {
+    TECH_BR.forEach((br, i) => { if (G.kids && i === 2) return; html += `<div class="tcol"><h3 style="--c:${BR_COL[i]}">${br}</h3>` + TECHS.filter(t => t.br === i).map(t => {
       const st = techState(t), req = t.req && !reqOk(t.req, TC) ? `🔒 benötigt zuerst „${TECHS.find(x => x.id === t.req[0]).name}“ Stufe ${t.req[1]}` : st === 'max' ? '' : !lvl('academy') ? '🔒 Forschungszentrum fehlt' : (st === 'can' ? 'Antippen zum Erforschen · ' : '') + 'Kosten: ' + costNeed(techCost(t));
       return nodeHtml('tech', t, TC(t.id), st, req); }).join('') + '</div>'; });
     html += '</div>';
   } else if (panelTab === 'gear'){
-    html = `<div class="wsel"><span>Hauptwaffe:</span><button class="node ${bowMain() ? '' : 'on'}" data-k="weapon" data-id="sword"><b>⚔ Schwert</b></button><button class="node ${bowMain() ? 'on' : G.gear.bow ? '' : 'off'}" data-k="weapon" data-id="bow"><b>🏹 Bogen</b>${G.gear.bow ? '' : '<small>erst schmieden</small>'}</button><small>Taste Q wechselt · Schwert: stark aus der Nähe · Bogen: schwächer, aber auf Abstand</small></div>` + `<p class="thead">Ausrüstung wird in der <b>Schmiede</b> hergestellt (Schmiede Stufe ${lvl('forge')}). Vorrat: ${costHtml({ coins: G.stock.coins, wood: G.stock.wood, coal: G.stock.coal, plank: G.stock.plank, iron: G.stock.iron, tools: G.stock.tools, ammo: G.stock.ammo })}</p><div class="tgrid gear">`;
+    html = G.kids ? '' : `<div class="wsel"><span>Hauptwaffe:</span><button class="node ${bowMain() ? '' : 'on'}" data-k="weapon" data-id="sword"><b>⚔ Schwert</b></button><button class="node ${bowMain() ? 'on' : G.gear.bow ? '' : 'off'}" data-k="weapon" data-id="bow"><b>🏹 Bogen</b>${G.gear.bow ? '' : '<small>erst schmieden</small>'}</button><small>Taste Q wechselt · Schwert: stark aus der Nähe · Bogen: schwächer, aber auf Abstand</small></div>` + `<p class="thead">Ausrüstung wird in der <b>Schmiede</b> hergestellt (Schmiede Stufe ${lvl('forge')}). Vorrat: ${costHtml({ coins: G.stock.coins, wood: G.stock.wood, coal: G.stock.coal, plank: G.stock.plank, iron: G.stock.iron, tools: G.stock.tools, ammo: G.stock.ammo })}</p><div class="tgrid gear">`;
     for (const k in GEAR){
+      if (G.kids && ['melee', 'ranged', 'bow'].includes(k)) continue;
       const Gd = GEAR[k], L = G.gear[k];
       html += `<div class="tcol"><h3 style="--c:#ffd27a"><img src="${ICON_URL[Gd.icon]}" alt="" style="width:18px;height:18px;vertical-align:-3px"> ${Gd.name}</h3><p class="gdesc">${Gd.d}</p>` + Gd.items.map((it, i) => {
         const owned = i <= L, next = i === L + 1, st = owned ? 'max' : next ? gearState(k) : 'locked';
@@ -4588,8 +4928,9 @@ function renderPanel(){
     const near = free.slice().sort((a, b) => dist(G.buildings[a].x, G.buildings[a].y, G.hero.x, G.hero.y) - dist(G.buildings[b].x, G.buildings[b].y, G.hero.x, G.hero.y))[0];
     const used = {}; for (const id of plots){ const k = G.buildings[id].kind; if (k) used[k] = (used[k] || 0) + 1; }
     html += `<div class="bgrp">Freie Bauplätze</div><div class="brow"><b>${free.length} frei · ${open.length - free.length} belegt · ${plots.length - open.length} gesperrt</b><small>${Object.entries(used).map(([k, n]) => `${n}× ${KIND_NAME[k]}`).join(', ') || 'noch nichts gebaut'}${nextNeed < 99 ? ` · nächste Plätze ab Ofen Stufe ${nextNeed}` : ''}</small>${near ? `<button data-mark="${near}">📍 Zeigen</button>` : ''}</div>`;
-    for (const [g, ids] of BUILD_GROUPS){
-      html += `<div class="bgrp">${g}</div>`;
+    for (const [g, ids0] of BUILD_GROUPS){
+      const ids = ids0.filter(bVisible); if (!ids.length) continue;
+      html += `<div class="bgrp">${G.kids && g === 'Verteidigung' ? 'Schutz' : g}</div>`;
       for (const id of ids){
         const b = G.buildings[id], d = BDEFS[id], p = padPos(id), mx = id === 'furnace' ? (furnaceCap() === Infinity ? '∞' : furnaceCap()) : maxLv(id);
         let st; if (id === 'furnace' && furnaceCapped()) st = `Grenze des Zeitalters · weiter nur mit Aufstieg ins ${EPOCHS[(G.epoch || 0) + 1].n} (Reiter Epochen)`; else if (p) st = b.level === 0 && !d.req() ? FIX_REQ[id] : `${b.level ? 'Ausbau' : 'Bau'}: ${costTxt(getCost(id))}`; else if (b.level >= maxLv(id) && b.level > 0) st = 'höchste Stufe' + (EPOCH_KINDS.has(b.kind) && (G.epoch || 0) < 2 ? ' · nächste Epoche bringt mehr' : ''); else st = 'gesperrt: ' + (FIX_REQ[id] || '');
@@ -4606,15 +4947,15 @@ function renderPanel(){
         + `<div>Kosten: ${costNeed(nx.cost)}</div></div><div style="text-align:center"><button class="go" id="bAscend" ${epochReady() ? '' : 'disabled style="opacity:.5"'}>AUFSTEIGEN</button></div>`;
     } else html += '<p class="thead">Die höchste Epoche ist erreicht. Bau weiter, so weit das Eis reicht.</p>';
   } else if (panelTab === 'miles'){
-    html = `<p class="thead">Meilensteine geben dauerhafte Boni für diesen Durchgang.</p>` + MILES.map(m => `<div class="mrow ${G.miles.includes(m.id) ? 'done' : ''}">${G.miles.includes(m.id) ? '✔' : '○'} <span>${m.t}</span><small>${m.b}</small></div>`).join('')
+    html = `<p class="thead">Meilensteine geben dauerhafte Boni für diesen Durchgang.</p>` + MILES.filter(forVar).sort((a, b) => (b.kids === true) - (a.kids === true)).map(m => `<div class="mrow ${G.miles.includes(m.id) ? 'done' : ''}">${G.miles.includes(m.id) ? '✔' : '○'} <span>${m.t}</span><small>${m.b}</small></div>`).join('')
       + `<h3 class="mhead">Endlose Meilensteine</h3><p class="thead"><small>Jede Stufe: +1 Fertigkeitspunkt und ein Bonus, das nächste Ziel liegt jeweils höher.</small></p>`
-      + ENDLESS_MILES.map(m => { const T = emTier(m), goal = emGoal(m, T), v = Math.floor(m.v()), pct = Math.min(100, v / goal * 100);
+      + ENDLESS_MILES.filter(forVar).map(m => { const T = emTier(m), goal = emGoal(m, T), v = Math.floor(m.v()), pct = Math.min(100, v / goal * 100);
         return `<div class="mrow"><span>${m.t}: <b>${v.toLocaleString('de-DE')}</b> / ${goal.toLocaleString('de-DE')}<i class="mbar"><i style="width:${pct}%"></i></i></span><small>Stufe ${T}${T ? ' · ' + m.bt.replace(/\d+/, n => n * T) + ' gesamt' : ''}</small></div>`; }).join('');
   } else {
     html = `<p class="thead">Glutsplitter: <b class="shards">${META.shards}</b> · Bestleistung: ${META.best} Nächte · Durchgänge: ${META.runs}<br><small>Glutsplitter bekommst du am Ende jedes Durchgangs. Das Erbe wirkt in allen künftigen Spielen.</small></p><div class="tgrid mgrid">`
       + ERBE.map(e => { const L = ER(e.id), st = L >= e.max ? 'max' : META.shards >= erbeCost(e) ? 'can' : 'need'; return nodeHtml('erbe', Object.assign({ br: 3 }, e), L, st, st === 'max' ? '' : `Kosten: ${erbeCost(e)} Glutsplitter`); }).join('') + '</div>';
   }
-  $('treeBody').innerHTML = html;
+  $('treeBody').innerHTML = kidify(html);
 }
 function openPanel(tab, from = 'game'){
   if (from === 'game' && (!G.started || G.over || $('sWin').classList.contains('on'))) return;
@@ -4787,7 +5128,7 @@ function drawSite(){
   g.clearRect(0, 0, S, S); g.save(); g.beginPath(); g.arc(c, c, c, 0, TAU); g.clip();
   g.fillStyle = '#1a2c48'; g.fillRect(0, 0, S, S); g.fillStyle = '#dfe9f3'; g.beginPath(); g.arc(c, c, G.worldR * kk, 0, TAU); g.fill();
   for (const d of G.decor) if (d.kind === 'rock'){ const [x, y] = Pp(d.x, d.y); g.fillStyle = 'rgba(120,130,150,.35)'; g.fillRect(x - 1, y - 1, 2, 2); }
-  for (const n of G.nodes){ const [x, y] = Pp(n.x, n.y); g.fillStyle = { tree: '#2c6650', coal: '#2a2a30', stone: '#8a857a', ore: '#c8642a' }[n.type]; g.beginPath(); g.arc(x, y, n.type === 'tree' ? 2.2 : 3, 0, TAU); g.fill(); }
+  for (const n of G.nodes){ const [x, y] = Pp(n.x, n.y); g.fillStyle = { tree: '#2c6650', coal: '#2a2a30', stone: '#8a857a', ore: '#c8642a', bush: '#d0234a', apple: '#e05040' }[n.type]; g.beginPath(); g.arc(x, y, n.type === 'tree' ? 2.2 : 3, 0, TAU); g.fill(); }
   for (const h of G.herds) if (!h.gone){ const [x, y] = Pp(h.x, h.y); g.fillStyle = '#8a5a36'; g.beginPath(); g.arc(x, y, 6, 0, TAU); g.fill(); }
   for (const u of G.ruins){ const [x, y] = Pp(u.x, u.y); g.fillStyle = '#e0a040'; g.fillRect(x - 5, y - 5, 10, 10); }
   for (const sv of G.survivors){ const [x, y] = Pp(sv.x, sv.y); g.fillStyle = '#29b6ff'; g.beginPath(); g.arc(x, y, 4, 0, TAU); g.fill(); }
@@ -4816,24 +5157,26 @@ $('siteCv').addEventListener('pointermove', e => { if (e.buttons) sitePick(e); }
 $('bSiteRnd').onclick = () => { const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * siteMax(); site = { x: Math.round(Math.cos(a) * r), y: Math.round(Math.sin(a) * r) }; drawSite(); };
 $('bSiteOk').onclick = () => { relocate(site); G.site = { ...site }; $('sSite').classList.remove('on'); const d = siteDone; siteDone = null; if (d) d(); };
 // ---------- Moduswahl, Geschichte, Händler, Wache ----------
-let modeSel = { mode: 'story', diff: 1, raid: 2, rich: 0, coop: false, map: 'random' };
+let modeSel = { mode: 'story', diff: 1, raid: 2, rich: 0, coop: false, map: 'random', kids: false };
 try { Object.assign(modeSel, JSON.parse(localStorage.getItem('letzteGlut.mode') || '{}'), { coop: false }); } catch (e) {}
 function renderMode(){
   const m = modeSel; $('mStory').classList.toggle('on', m.mode === 'story'); $('mFree').classList.toggle('on', m.mode === 'free');
-  $('freeOpts').style.display = m.mode === 'free' ? '' : 'none';
+  $('vKids').classList.toggle('on', !!m.kids); $('vAdult').classList.toggle('on', !m.kids); $('advModes').style.display = m.kids ? 'none' : '';
+  $('freeOpts').style.display = m.mode === 'free' && !m.kids ? '' : 'none';
   $('oDiff').textContent = `Schwierigkeit: ${DIFFS[m.diff].n}`; $('oRaid').textContent = `Plünderer: ${RAIDS[m.raid].n}`; $('oRich').textContent = `Startvorräte: ${m.rich ? 'reichlich' : 'normal'}`;
   $('oCoop').textContent = `Spieler: ${m.coop ? '2 (ein Gerät)' : '1'}`;
   $('oMap').textContent = `Karte: ${m.map === 'classic' ? 'klassisch' : 'zufällig'}`;
   $('oMult').textContent = `Glutsplitter fürs Erbe: × ${scoreMult(m.mode, m).toFixed(2).replace('.', ',')}`;
 }
 function openMode(coop){ modeSel.coop = !!coop; for (const sc of document.querySelectorAll('.screen')) sc.classList.remove('on'); $('sMode').classList.add('on'); renderMode(); }
+$('vKids').onclick = () => { modeSel.kids = true; if (modeSel.diff > 1) modeSel.diff = 0; renderMode(); }; $('vAdult').onclick = () => { modeSel.kids = false; renderMode(); };
 $('mStory').onclick = () => { modeSel.mode = 'story'; renderMode(); }; $('mFree').onclick = () => { modeSel.mode = 'free'; renderMode(); };
 $('oDiff').onclick = () => { modeSel.diff = (modeSel.diff + 1) % DIFFS.length; renderMode(); };
 $('oRaid').onclick = () => { modeSel.raid = (modeSel.raid + 1) % RAIDS.length; renderMode(); };
 $('oRich').onclick = () => { modeSel.rich = modeSel.rich ? 0 : 1; renderMode(); };
 $('oMap').onclick = () => { modeSel.map = modeSel.map === 'classic' ? 'random' : 'classic'; renderMode(); };
 $('oCoop').onclick = () => { modeSel.coop = !modeSel.coop; renderMode(); };
-$('bGo').onclick = () => { try { localStorage.setItem('letzteGlut.mode', JSON.stringify({ mode: modeSel.mode, diff: modeSel.diff, raid: modeSel.raid, rich: modeSel.rich, map: modeSel.map })); } catch (e) {} start(false); };
+$('bGo').onclick = () => { try { localStorage.setItem('letzteGlut.mode', JSON.stringify({ mode: modeSel.mode, diff: modeSel.diff, raid: modeSel.raid, rich: modeSel.rich, map: modeSel.map, kids: !!modeSel.kids })); } catch (e) {} start(false); };
 $('bModeBack').onclick = () => { $('sMode').classList.remove('on'); $('sStart').classList.add('on'); };
 $('bStoryOk').onclick = () => { $('sStory').classList.remove('on'); if (!['sWin', 'sPause', 'sTree', 'sTrade'].some(id => $(id).classList.contains('on'))) G.paused = false; const cb = storyCb; storyCb = null; if (cb) cb(); };
 $('bPlotClose').onclick = closePlot;
