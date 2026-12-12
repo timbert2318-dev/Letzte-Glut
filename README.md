@@ -311,6 +311,28 @@ In der Kindervariante gilt:
 - **Wenn der Ofen ausgeht:** Bleibt er zu lange aus, kommt ein Rettungsteam und zündet ihn wieder an. Das Spiel endet dadurch nicht.
 - **Eigene Aufgabenreihe:** Die Aufgaben sind an Sammeln, Bauen und Retten angepasst.
 
+## Flugplatz, Beeren und Obstgarten (beide Varianten)
+
+- **Flugplatz:** Er liegt jetzt weit draußen im Südwesten, ein ordentlicher Fußweg vom Lager entfernt.
+  - **Erwachsene:** freigeschaltet ab Ofen Stufe 5 und 8 Geretteten. Es gibt 5 Stufen: Stufe 4 ab dem Zeitalter des Stroms, Stufe 5 ab dem Zeitalter der Luftfahrt.
+  - **Kinder:** 3 Stufen.
+- **Reiter „✈ Flugplatz“:** Dort stellst du mit −5/−1/+1/+5 ein, wie viele Bewohner aus dem Lager zum Flugplatz gehen.
+  - Wer keine Arbeit hat, geht zuerst, und mindestens eine Person bleibt im Lager.
+  - „Alle zurückholen“ schickt die Wartenden wieder heim.
+- **Rettungsflüge für Erwachsene:**
+  - Jeder Ausgeflogene bringt Münzen und Erfahrung, fehlt danach aber als Arbeitskraft.
+  - Jede Landung bringt **Hilfsgüter** mit: Bretter und Kohle, ab Stufe 2 Stein, ab Stufe 3 Eisen und Werkzeug, ab Stufe 4 Stahl, ab Stufe 5 Maschinenteile.
+  - Draußen tauchen dann immer wieder neue Eingefrorene auf.
+- **Beerenbüsche** gibt es auch bei den Erwachsenen, etwa halb so viele wie bei den Kindern. Beeren zählen als Nahrung.
+- **Obstgarten:** für Erwachsene ab Ofen Stufe 4, mit teureren Stufen als bei den Kindern.
+- **Vierte Epoche „Zeitalter der Luftfahrt“:**
+  - Voraussetzungen: Ofen Stufe 13, 40 Bewohner, 80 Maschinenteile, Flugplatz voll ausgebaut, 30 Ausgeflogene.
+  - Sie bringt noch eine Stufe für jedes Gebäude, +40 % Arbeitstempo und +24 % Wärme.
+  - Der Ofen wächst im Zeitalter des Stroms bis Stufe 13 und danach ohne Grenze.
+- **Kapitel 4:** zehn neue Aufgaben rund um Flugplatz, Obstgarten und Rettungsflüge.
+- **Rettungs-Meilensteine** gelten jetzt in beiden Varianten.
+- **Eissee:** Er wird jetzt mit der Karte mitskaliert, deshalb liegen alle Eislöcher im Eis. Am Ufer gibt es Schilf und Schneewehen.
+
 ## Spielarten
 
 * **Geschichte:** Drei Kapitel mit kurzen Erzähltexten. Kapitel 1 (7 Nächte) das erste Feuer,

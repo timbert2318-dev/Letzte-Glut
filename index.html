@@ -239,6 +239,7 @@
 #stText{white-space:pre-line}
   .wsel{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;font-weight:800}.wsel .node{width:auto;min-width:130px;margin:0;padding:8px 14px;text-align:center;box-shadow:none;border-color:rgba(255,255,255,.2)}.wsel .node::before{display:none}.wsel .node b{padding:0}.wsel .node.on{background:#ffb347;border-color:#ffb347;color:#3a2410}.wsel .node.off{opacity:.45;cursor:default}.wsel>small{opacity:.6;font-weight:600;width:100%;text-align:center}
   .jrec{display:flex;gap:4px}.jrec button{flex:1;border:0;border-radius:9px;padding:7px 4px;font:inherit;font-weight:800;font-size:12px;background:#33445c;color:#dfe8f5;cursor:pointer}.jrec button.on{background:#ffb347;color:#3a2410}
+.evs{display:flex;gap:6px;align-items:center;justify-content:center;margin-top:6px}.evs button{min-width:44px;padding:6px 8px;border-radius:8px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font-weight:700;cursor:pointer}.evs b{min-width:44px;text-align:center;font-size:20px}.evb{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}.evb .go[disabled]{opacity:.45}
 </style>
 </head>
 <body>
@@ -352,7 +353,7 @@
   <h2>Pause</h2><p>Das Eis wartet.</p>
   <button class="go" id="bResume">WEITER</button><button class="go alt" id="bRestart1">MENÜ</button>
   <div class="startBtns small"><button class="go alt" id="bBookP">📖 HANDBUCH</button><button class="go alt" id="bCoop">SPIELER 2 BEITRETEN</button><button class="go alt" id="bShareP">ZWISCHENSTAND TEILEN</button><button class="go alt" id="bExport">SPIELSTAND-CODE</button><button class="go alt" id="bSkin">GRAFIK: KENNEY</button><button class="go alt" id="bPad">ABSTAND OBEN: AUTO</button><button class="go alt lbOnly" id="bLbPause">IN BESTENLISTE EINTRAGEN</button></div>
-  <div class="ver"><span id="mapNo"></span> · Version 07.12. 18:00 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
+  <div class="ver"><span id="mapNo"></span> · Version 12.12. 1 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
 </div></div>
 
 <div class="screen" id="sOver"><div class="card panel">
@@ -735,7 +736,9 @@ const FZ = {
   fenceY: -692, fenceX0: -110, fenceX1: 235,
   braziers: [{ x: -195, y: -562, r: 235 }, { x: 108, y: -608, r: 180 }],
 };
-{ const k = v => Math.round(v * LS); FZ.lake.x = k(FZ.lake.x); FZ.lake.y = k(FZ.lake.y); FZ.holes = FZ.holes.map(h => [k(h[0]), k(h[1])]);
+{ const k = v => Math.round(v * LS), L0 = { ...FZ.lake }; FZ.lake.x = k(FZ.lake.x); FZ.lake.y = k(FZ.lake.y); FZ.lake.rx = k(FZ.lake.rx); FZ.lake.ry = k(FZ.lake.ry);
+  // Eislöcher relativ zum See skalieren und sicher ins Eis legen (mit Rand für Lochgröße)
+  FZ.holes = FZ.holes.map(h => { let dx = (h[0] - L0.x) * LS, dy = (h[1] - L0.y) * LS; const q = Math.hypot(dx / (FZ.lake.rx - 30), dy / (FZ.lake.ry - 18)); if (q > 1){ dx /= q; dy /= q; } return [Math.round(FZ.lake.x + dx), Math.round(FZ.lake.y + dy)]; });
   for (const o of [FZ.table, FZ.counter]){ o.x = k(o.x); o.y = k(o.y); } FZ.fenceY = k(FZ.fenceY); FZ.fenceX0 = k(FZ.fenceX0); FZ.fenceX1 = k(FZ.fenceX1);
   for (const b of FZ.braziers){ b.x = k(b.x); b.y = k(b.y); b.r = k(b.r); } }
 // Weitere Ausgabestellen am Zaun und Halteplatz für die Versorgungs-LKWs
@@ -821,16 +824,16 @@ const MILES = [
   { id: 'plank50', t: '50 Bretter gesägt', b: 'Arbeiter +10 % schneller', c: () => G.planksMade >= 50, k: 'work', v: .1 },
   { id: 'night10', t: '10 Nächte überlebt', b: '+2 Fertigkeitspunkte', c: () => G.nightsSurvived >= 10, sp: 2 },
   { id: 'fed500', t: '500 Hungrige gefüttert', b: '+25 % Münzen', c: () => G.fish.fedTotal >= 500, k: 'coins', v: .25 },
-  { id: 'evac1', kids: true, t: '🛩 Erster Rettungsflug', b: '+1 Fertigkeitspunkt', c: () => (G.evacuated || 0) >= 1, sp: 1 },
+  { id: 'evac1', t: '🛩 Erster Rettungsflug', b: '+1 Fertigkeitspunkt', c: () => (G.evacuated || 0) >= 1, sp: 1 },
   { id: 'resc10', kids: true, t: '🧊 10 Menschen gerettet', b: '+10 % Sammeltempo', c: () => G.rescued >= 10, k: 'gather', v: .1 },
-  { id: 'fruit100', kids: true, t: '🍓 100 Früchte gepflückt', b: '+10 % Sammeltempo', c: () => (G.fruitPicked || 0) >= 100, k: 'gather', v: .1 },
-  { id: 'evac10', kids: true, t: '🛩 10 Menschen ausgeflogen', b: 'Arbeiter +10 % schneller', c: () => (G.evacuated || 0) >= 10, k: 'work', v: .1 },
-  { id: 'apple10', kids: true, t: '🍎 10 Apfelbäume gepflanzt', b: '+1 Fertigkeitspunkt', c: () => (G.applesPlanted || 0) >= 10, sp: 1 },
+  { id: 'fruit100', t: '🍓 100 Früchte gepflückt', b: '+10 % Sammeltempo', c: () => (G.fruitPicked || 0) >= 100, k: 'gather', v: .1 },
+  { id: 'evac10', t: '🛩 10 Menschen ausgeflogen', b: 'Arbeiter +10 % schneller', c: () => (G.evacuated || 0) >= 10, k: 'work', v: .1 },
+  { id: 'apple10', t: '🍎 10 Apfelbäume gepflanzt', b: '+1 Fertigkeitspunkt', c: () => (G.applesPlanted || 0) >= 10, sp: 1 },
   { id: 'resc30', kids: true, t: '🧊 30 Menschen gerettet', b: 'Arbeiter +10 % schneller', c: () => G.rescued >= 30, k: 'work', v: .1 },
-  { id: 'evac25', kids: true, t: '🛩 25 Menschen ausgeflogen', b: '+2 Fertigkeitspunkte', c: () => (G.evacuated || 0) >= 25, sp: 2 },
-  { id: 'fruit500', kids: true, t: '🍓 500 Früchte gepflückt', b: '+15 % Sammeltempo', c: () => (G.fruitPicked || 0) >= 500, k: 'gather', v: .15 },
-  { id: 'evac50', kids: true, t: '🏅 50 Menschen ausgeflogen – Rettungsheld!', b: '+25 % Münzen', c: () => (G.evacuated || 0) >= 50, k: 'coins', v: .25 },
-  { id: 'evac100', kids: true, t: '🏅 100 Menschen ausgeflogen', b: '+3 Fertigkeitspunkte', c: () => (G.evacuated || 0) >= 100, sp: 3 },
+  { id: 'evac25', t: '🛩 25 Menschen ausgeflogen', b: '+2 Fertigkeitspunkte', c: () => (G.evacuated || 0) >= 25, sp: 2 },
+  { id: 'fruit500', t: '🍓 500 Früchte gepflückt', b: '+15 % Sammeltempo', c: () => (G.fruitPicked || 0) >= 500, k: 'gather', v: .15 },
+  { id: 'evac50', t: '🏅 50 Menschen ausgeflogen – Rettungsheld!', b: '+25 % Münzen', c: () => (G.evacuated || 0) >= 50, k: 'coins', v: .25 },
+  { id: 'evac100', t: '🏅 100 Menschen ausgeflogen', b: '+3 Fertigkeitspunkte', c: () => (G.evacuated || 0) >= 100, sp: 3 },
   { id: 'kills25', kids: false, t: '25 Tiere besiegt', b: '+10 % Schaden', c: () => G.kills >= 25, k: 'dmg', v: .1 },
 ];
 // Erbe: dauerhaft über alle Durchgänge, gekauft mit Glutsplittern
@@ -857,7 +860,7 @@ const ENDLESS_MILES = [
   { k: 'fed', t: 'Hungrige gefüttert', v: () => G.fish.fedTotal, base: 1000, mult: 2, bonus: 'coins', bv: .05, bt: '+5 % Münzen' },
   { k: 'nights', t: 'Nächte überlebt', v: () => G.nightsSurvived, base: 15, add: 5, bonus: 'dmg', bv: .05, bt: '+5 % Schaden' },
   { k: 'wood', t: 'Holz gesammelt', v: () => G.woodTotal, base: 1000, mult: 2, bonus: 'gather', bv: .05, bt: '+5 % Sammeltempo' },
-  { k: 'evac', kids: true, t: 'Menschen ausgeflogen', v: () => G.evacuated || 0, base: 150, add: 50, bonus: 'work', bv: .05, bt: '+5 % Arbeitstempo' },
+  { k: 'evac', t: 'Menschen ausgeflogen', v: () => G.evacuated || 0, base: 150, add: 50, bonus: 'work', bv: .05, bt: '+5 % Arbeitstempo' },
   { k: 'kills', kids: false, t: 'Tiere besiegt', v: () => G.kills, base: 100, mult: 2, bonus: 'dmg', bv: .05, bt: '+5 % Schaden' },
   { k: 'pop', t: 'Menschen in der Siedlung', v: () => campCount(), base: 20, add: 10, bonus: 'work', bv: .05, bt: '+5 % Arbeitstempo' },
   { k: 'furnace', t: 'Ofenstufe erreicht', v: () => lvl('furnace'), base: 6, add: 2, bonus: 'fuel', bv: .05, bt: '+5 % Brennwert' },
@@ -876,7 +879,7 @@ const MOD = {
   speed: () => (1 + .07 * SK('g1')) * (1 + .02 * ER('e11')),
   gather: () => (1 + .03 * ER('e7')) * (1 + .15 * SK('g3')) * msBonus('gather') * (1 + .05 * SK('m3')),
   fishSpeed: () => (1 + .04 * ER('e12')) * (1 + .05 * SK('m3')) * (1 + .15 * SK('g3')) * (1 + .25 * TC('f1')) * msBonus('fish'),
-  work: () => [1, 1.1, 1.25][G.epoch || 0] * (G.evWorkT > 0 ? 1.3 : 1) * (1 + .04 * lvl('wonder')) * (1 + .03 * SK('m5')) * (1 + .15 * TC('w2')) * msBonus('work') * (1 + Math.min(20, G.stock.tools) * .01) * (1 + .03 * Math.max(0, lvl('furnace') - 5)),
+  work: () => [1, 1.1, 1.25, 1.4][G.epoch || 0] * (G.evWorkT > 0 ? 1.3 : 1) * (1 + .04 * lvl('wonder')) * (1 + .03 * SK('m5')) * (1 + .15 * TC('w2')) * msBonus('work') * (1 + Math.min(20, G.stock.tools) * .01) * (1 + .03 * Math.max(0, lvl('furnace') - 5)),
   fuelUse: () => (1 - .1 * TC('w1')) * Math.max(.35, .97 ** SK('m6')),
   coalVal: () => 4 * (1 + .25 * TC('w4')) * msBonus('fuel'),
   yield: () => 2 + TC('f2'),
@@ -1033,6 +1036,16 @@ const QUESTS = [
   { t: 'Besiege Häuptling Rauhreif in seinem Lager', done: () => !!G.chiefKilled, tgt: () => G.enemies.find(e => e.chief) || G.camps.find(c => c.chief) || null },
   { t: 'Füttere 500 Hungrige', n: 500, p: () => G.fish.fedTotal, tgt: () => null },
   { t: 'Errichte das Weltwunder „Die Ewige Glut“ vor dem Osttor (10 Abschnitte)', n: 10, p: () => lvl('wonder'), tgt: () => padPos('wonder') },
+  { t: 'Kapitel 4: Baue den Flugplatz weit draußen im Südwesten (ab Ofen Stufe 5 und 8 Geretteten)', done: () => lvl('airport') >= 1, tgt: () => padPos('airport') },
+  { t: 'Lege einen Obstgarten auf einem freien Bauplatz an', done: () => kLvl('orchard') >= 1, tgt: () => freePlotPos() },
+  { t: 'Schick 5 Menschen mit dem Rettungsflugzeug in Sicherheit (Reiter ✈ Flugplatz)', n: 5, p: () => G.evacuated || 0, tgt: () => evacTarget() },
+  { t: 'Baue den Flugplatz auf Stufe 3 aus', done: () => lvl('airport') >= 3, tgt: () => padPos('airport') },
+  { t: 'Bring 15 Menschen in Sicherheit', n: 15, p: () => G.evacuated || 0, tgt: () => evacTarget() },
+  { t: 'Baue den Flugplatz auf Stufe 4 aus (Zeitalter des Stroms)', done: () => lvl('airport') >= 4, tgt: () => padPos('airport') },
+  { t: 'Bring 30 Menschen in Sicherheit', n: 30, p: () => G.evacuated || 0, tgt: () => evacTarget() },
+  { t: 'Steige auf ins Zeitalter der Luftfahrt', done: () => (G.epoch || 0) >= 3, tgt: () => null },
+  { t: 'Baue den Flugplatz auf Stufe 5 aus – das Luftkreuz des Nordens', done: () => lvl('airport') >= 5, tgt: () => padPos('airport') },
+  { t: 'Bring 100 Menschen in Sicherheit', n: 100, p: () => G.evacuated || 0, tgt: () => evacTarget() },
   { endless: true, t: () => `Endlos: Baue den Ofen auf Stufe ${lvl('furnace') + 1} – jede Stufe öffnet neues Land`, done: () => false, tgt: () => padPos('furnace') },
 ];
 
@@ -1509,10 +1522,13 @@ const EPOCHS = [
   { n: 'Zeitalter des Stroms', d: 'Beton, Glas und elektrisches Licht. Neu: Maschinenfabrik (Maschinenteile), Straßenlaternen. Noch eine Stufe je Gebäude. +25 % Arbeitstempo, +16 % Wärme.',
     req: [['Ofen Stufe 9', () => lvl('furnace') >= 9], ['28 Bewohner', () => campCount() >= 28], ['100 Stahl hergestellt', () => (G.made.steel || 0) >= 100], ['3 Gebäude auf Dampf-Stufe ausgebaut', () => Object.keys(G.buildings).filter(id => EPOCH_KINDS.has(G.buildings[id].kind) && baseLevels(id).length && G.buildings[id].level > baseLevels(id).length).length >= 3]],
     cost: { plank: 400, steel: 150, tools: 60, coins: 5000 } },
+  { n: 'Zeitalter der Luftfahrt', d: 'Funkturm, Flugfeld und Leuchtfeuer. Der Flugplatz wächst auf Stufe 5 (größere Maschinen, mehr Hilfsgüter). Noch eine Stufe je Gebäude. +40 % Arbeitstempo, +24 % Wärme.',
+    req: [['Ofen Stufe 13', () => lvl('furnace') >= 13], ['40 Bewohner', () => campCount() >= 40], ['80 Maschinenteile hergestellt', () => (G.made.parts || 0) >= 80], ['Flugplatz voll ausgebaut', () => lvl('airport') >= airMax()], ['30 Menschen ausgeflogen', () => (G.evacuated || 0) >= 30]],
+    cost: { steel: 300, parts: 150, tools: 100, coins: 12000 } },
 ];
 // Jede Epoche begrenzt den Ofen: Glut bis Stufe 6, Dampf bis Stufe 9, danach offen. Weiter geht es nur über den Aufstieg.
-const FURNACE_CAP = [6, 9, Infinity];
-const furnaceCap = () => FURNACE_CAP[Math.min(2, G.epoch || 0)];
+const FURNACE_CAP = [6, 9, 13, Infinity];
+const furnaceCap = () => FURNACE_CAP[Math.min(3, G.epoch || 0)];
 const furnaceCapped = () => lvl('furnace') >= furnaceCap();
 function epochGate(dt){
   if (!furnaceCapped()) return;
@@ -1624,7 +1640,7 @@ const KIDS_REPL = [[/Wildfleisch/g, 'Wildbeeren'], [/Fleisch/g, 'Früchte'], [/P
 const kidify = s => { if (!G || !G.kids || typeof s !== 'string') return s; for (const [a, b] of KIDS_REPL) s = s.replace(a, b); return s; };
 const KIDS_HIDE = new Set(['tower1', 'tower2', 'barracks', 'armory']);
 const bVisible = id => G && G.kids ? !KIDS_HIDE.has(id) : !BDEFS[id].kidsOnly;
-const plotKinds = () => PLOT_KINDS.filter(k => G && G.kids ? !['tower', 'armory'].includes(k[0]) : k[0] !== 'orchard');
+const plotKinds = () => PLOT_KINDS.filter(k => G && G.kids ? !['tower', 'armory'].includes(k[0]) : true);
 const forVar = m => m.kids === undefined || m.kids === !!(G && G.kids);
 // Texte und Namen je Variante umschalten (Originale werden einmal gemerkt)
 const VAR_ORIG = new Map();
@@ -1642,35 +1658,61 @@ function applyVariant(){
     for (const t of ['meat', 'fur']){ const c = ICON[t], g = c.getContext('2d'); g.clearRect(0, 0, 64, 64); drawIcon(g, t, 32, 32, 60); ICON_URL[t] = c.toDataURL(); }
     document.querySelectorAll('img[data-icon]').forEach(im => im.src = ICON_URL[im.dataset.icon] || im.src);
   }
+  REQ_TXT.orchard = G.kids ? 'nach der Sammlerhütte oder ab Ofen Stufe 3' : 'ab Ofen Stufe 4';
+  FIX_REQ.airport = G.kids ? '3 Gerettete oder Ofen Stufe 3' : 'Ofen Stufe 5 und 8 Gerettete';
   BUILD_RES = null;
 }
-// Flugplatz im Südwesten vor dem Lager
-const AIR = { x: -725, y: 1255 }, RUNWAY = { x: -725, y: 1430, w: 620, h: 66 };
-BDEFS.airport = { name: 'Flugplatz', label0: 'Flugplatz bauen', kidsOnly: true, x: AIR.x, y: AIR.y, r: 44, levels: [{ wood: 60, coal: 20, coins: 30 }, { wood: 100, plank: 40, coins: 120 }, { plank: 120, stone: 60, coins: 300 }],
-  req: () => !!G.kids && (G.rescued >= 3 || lvl('furnace') >= 3) };
+// Flugplatz weit draußen im Südwesten (ein ordentlicher Fußweg vom Lager)
+const AIR = { x: -1400, y: 2150 }, RUNWAY = { x: -1400, y: 2325, w: 620, h: 66 };
+const AIR_OLD = { x: -725, y: 1255 }, RUNWAY_OLD = { x: -725, y: 1430, w: 620, h: 66 };
+const AIR_LV_KIDS = [{ wood: 60, coal: 20, coins: 30 }, { wood: 100, plank: 40, coins: 120 }, { plank: 120, stone: 60, coins: 300 }];
+const AIR_LV_ADULT = [{ wood: 160, plank: 60, coal: 40, coins: 200 }, { plank: 160, stone: 100, iron: 30, coins: 600 }, { plank: 260, stone: 200, iron: 80, tools: 15, coins: 1500 },
+  { steel: 90, plank: 200, tools: 40, coins: 4000 }, { steel: 180, parts: 60, tools: 60, coins: 9000 }];
+BDEFS.airport = { name: 'Flugplatz', label0: 'Flugplatz bauen', x: AIR.x, y: AIR.y, r: 44, get levels(){ return G && !G.kids ? AIR_LV_ADULT : AIR_LV_KIDS; },
+  req: () => G.kids ? (G.rescued >= 3 || lvl('furnace') >= 3) : (lvl('furnace') >= 5 && G.rescued >= 8) };
+// Erwachsene: Stufe 4 ab Zeitalter des Stroms, Stufe 5 ab Zeitalter der Luftfahrt
+const airMax = () => G.kids ? 3 : 3 + ((G.epoch || 0) >= 2 ? 1 : 0) + ((G.epoch || 0) >= 3 ? 1 : 0);
 NODE_DEF.bush = { amount: 4, s: [.8, 1.1] }; NODE_DEF.apple = { amount: 6, s: [.9, 1.15] }; CL_SIZE.bush = [4, 7];
 SLOTS.orchard = [0, 1, 2, 3];
-EXTRA_KINDS.orchard = { levels: [{ wood: 40, coins: 20 }, { wood: 60, plank: 20, coins: 60 }, { plank: 50, coal: 30, coins: 150 }], req: () => !!G.kids && (lvl('hunter') >= 1 || lvl('furnace') >= 3) };
+const ORCH_KIDS = [{ wood: 40, coins: 20 }, { wood: 60, plank: 20, coins: 60 }, { plank: 50, coal: 30, coins: 150 }];
+const ORCH_ADULT = [{ wood: 90, plank: 20, coins: 80 }, { plank: 70, stone: 40, coins: 250 }, { plank: 120, iron: 30, tools: 5, coins: 600 }];
+EXTRA_KINDS.orchard = { get levels(){ return G && !G.kids ? ORCH_ADULT : ORCH_KIDS; }, req: () => G.kids ? (lvl('hunter') >= 1 || lvl('furnace') >= 3) : lvl('furnace') >= 4 };
 PLOT_KINDS.push(['orchard', null, 'Obstgarten', 'pflanzt Apfelbäume und erntet Äpfel · 1 bis 3 Gärtner']); KIND_NAME.orchard = 'Obstgarten'; KIND_BASE.orchard = null;
 REQ_TXT.orchard = 'nach der Sammlerhütte oder ab Ofen Stufe 3';
 ROLE_TXT.airport = 'Rettungsflüge'; FIX_REQ.airport = '3 Gerettete oder Ofen Stufe 3';
 BUILD_GROUPS.push(['Rettung', ['airport']]);
 // Welt der Kindervariante: keine Lager der Frostklingen, Beerenbüsche, Platz für den Flugplatz
+// G.aw: 2 = aktuelle Welt (Büsche in beiden Varianten); 1 = alter Spielstand (Erwachsene: keine Büsche, Kinder: alte Räumung)
 function kidsWorld(){
-  G.camps = []; G.enemies = G.enemies.filter(e => PREY[e.kind]);
+  const legacy = (G.aw || 2) < 2; if (legacy && !G.kids){ clearAirfield(); return; }
+  if (G.kids){ G.camps = []; G.enemies = G.enemies.filter(e => PREY[e.kind]); }
   const saved = RNG; RNG = mulberry32(((G.seed || 1) * 31 + 7) ^ 0xB0B5);
+  const groups = G.kids ? 34 : 18;
   const polar = (a, r) => [Math.cos(a) * r, Math.sin(a) * r];
   // Kleine Beerenbüsch-Gruppen zwischen den Wäldern (unabhängig von den großen Rohstoff-Feldern)
-  for (let gI = 0, tries = 0; gI < 34 && tries < 400; tries++){
+  for (let gI = 0, tries = 0; gI < groups && tries < 400; tries++){
     const [cx, cy] = polar(rnd(TAU), rnd(560 * LS, 1300 * LS)); if (inZone(cx, cy) || Math.abs(Math.hypot(cx, cy) - WR) < 90) continue;
     let placed = 0; const want = 3 + Math.floor(rnd(3));
     for (let k = 0; k < 40 && placed < want; k++){ const a = rnd(TAU), r = rnd(0, 70); if (addNode('bush', cx + Math.cos(a) * r, cy + Math.sin(a) * r, 30)) placed++; }
     if (placed) gI++;
   }
   RNG = saved;
-  const clear = o => o.x > RUNWAY.x - RUNWAY.w / 2 - 80 && o.x < RUNWAY.x + RUNWAY.w / 2 + 80 && o.y > AIR.y - 110 && o.y < RUNWAY.y + 90;
-  G.nodes = G.nodes.filter(n => !clear(n)); G.decor = G.decor.filter(d => !clear(d)); G.clusters = G.clusters.filter(c => !clear(c));
-  if (G.relicAt && G.relicAt.sword !== undefined){ delete G.relicAt.sword; if (typeof markRelics === 'function') markRelics(); }
+  // Alte Kinder-Spielstände räumten noch die alte Fläche (Knoten entfernt) – nur dafür nachstellen
+  if (legacy){ const A = AIR_OLD, W = RUNWAY_OLD, old = o => o.x > W.x - W.w / 2 - 80 && o.x < W.x + W.w / 2 + 80 && o.y > A.y - 110 && o.y < W.y + 90; G.nodes = G.nodes.filter(n => !old(n)); }
+  clearAirfield();
+  if (G.kids && G.relicAt && G.relicAt.sword !== undefined){ delete G.relicAt.sword; if (typeof markRelics === 'function') markRelics(); }
+}
+// Fläche für Flugplatz und Piste: Bäume und Felsen werden zur Seite gerückt (Reihenfolge bleibt für Spielstände gleich)
+const inAirfield = (x, y, m = 0) => x > RUNWAY.x - RUNWAY.w / 2 - 80 - m && x < RUNWAY.x + RUNWAY.w / 2 + 80 + m && y > AIR.y - 110 - m && y < RUNWAY.y + 90 + m;
+function clearAirfield(){
+  const top = AIR.y - 110, bot = RUNWAY.y + 90;
+  const shove = (o, i) => { if (!inAirfield(o.x, o.y)) return; const off = 40 + (i * 37) % 170; o.y = (o.y - top < bot - o.y) ? top - off : bot + off; };
+  G.nodes.forEach(shove); G.ruins.forEach(shove);
+  G.decor = G.decor.filter(d => !inAirfield(d.x, d.y)); G.clusters = G.clusters.filter(c => !inAirfield(c.x, c.y));
+  // Lager der Frostklingen nicht direkt neben den Flugplatz
+  G.camps.forEach((c, i) => { const d = dist(c.x, c.y, AIR.x, RUNWAY.y); if (d < 650){ const a = Math.atan2(c.y - RUNWAY.y, c.x - AIR.x), k = 650 - d, mx = Math.cos(a) * k, my = Math.sin(a) * k;
+    c.x += mx; c.y += my; for (const e of G.enemies) if (e.camp === i){ e.x += mx; e.y += my; if (e.hx !== undefined){ e.hx += mx; e.hy += my; } } } });
+  G.enemies.forEach(e => { if (e.camp === undefined && inAirfield(e.x, e.y, 60)) e.y = RUNWAY.y + 260; });
 }
 // Zusätzliche Eingefrorene zu Beginn
 function kidsStartFrozen(){
@@ -1678,12 +1720,25 @@ function kidsStartFrozen(){
 }
 const KIDS_INTRO = 'Ein langer Winter hat das Land mit Schnee zugedeckt. Viele Menschen sind unterwegs eingefroren und brauchen Hilfe.\n\nEntzünde den alten Ofen, sammle Holz, Beeren und Fische und taue die Eingefrorenen auf. Wer im Lager keinen Platz findet, den bringst du später zum Flugplatz – Rettungsflugzeuge fliegen alle in Sicherheit.\n\nHier gibt es keine Wölfe und keine Räuber. Nur Schnee, Wärme und viele Menschen, die sich über deine Hilfe freuen.';
 // Rettungsflüge
-const planeEvery = () => [0, 60, 45, 32][Math.min(3, lvl('airport'))], planeCap = () => [0, 4, 6, 9][Math.min(3, lvl('airport'))];
+const planeEvery = () => (G.kids ? [0, 60, 45, 32] : [0, 75, 60, 48, 38, 30])[Math.min(G.kids ? 3 : 5, lvl('airport'))], planeCap = () => (G.kids ? [0, 4, 6, 9] : [0, 4, 6, 8, 12, 16])[Math.min(G.kids ? 3 : 5, lvl('airport'))];
+// Erwachsene: Lohn je Ausgeflogenem und Hilfsgüter, die jedes landende Flugzeug mitbringt
+const evacCoins = () => G.kids ? 6 + 2 * lvl('airport') : 14 + 6 * lvl('airport');
+function airSupplies(){ const L = lvl('airport'), o = { plank: 10 * L, coal: 12 * L }; if (L >= 2) o.stone = 8 * L; if (L >= 3){ o.iron = 4 * L; o.tools = L; } if (L >= 4) o.steel = 3 * L; if (L >= 5) o.parts = 6; return o; }
 const evacWaiting = () => G.survivors.filter(s => s.mode === 'evac' && !s.gone);
-function toEvac(s){
-  s.mode = 'evac'; s.slot = (G.evacSlot = ((G.evacSlot || 0) + 1) % 24); s.board = false; s.bed = false; s.job = null; G.rescued++;
-  floater(s.x, s.y - 50, '+1 Gerettete/r', '#9fe0ff', 17); say(s, pick(['Ein Flugzeug? Wunderbar!', 'Danke, dass du mich herbringst!', 'Ich warte auf den Flieger!']), 2.6);
+function toEvac(s, fromCamp){
+  s.mode = 'evac'; s.slot = (G.evacSlot = ((G.evacSlot || 0) + 1) % 24); s.board = false; s.bed = false; s.job = null; s.task = 'start';
+  if (fromCamp){ say(s, pick(['Ich mache mich auf den Weg zum Flugplatz.', 'Endlich nach Hause!', 'Bis bald – passt auf die Glut auf!']), 2.6); return; }
+  G.rescued++; floater(s.x, s.y - 50, '+1 Gerettete/r', '#9fe0ff', 17); say(s, pick(['Ein Flugzeug? Wunderbar!', 'Danke, dass du mich herbringst!', 'Ich warte auf den Flieger!']), 2.6);
 }
+const atAirfield = s => dist(s.x, s.y, AIR.x + 130, AIR.y + 50) < 340;
+function sendToAir(n){
+  const pool = G.survivors.filter(s => s.mode === 'camp').sort((a, b) => (!!a.job - !!b.job) || ((a.job === 'helper') - (b.job === 'helper')));
+  // Mindestens einer bleibt im Lager
+  const k = Math.max(0, Math.min(n, pool.length - 1)); for (let i = 0; i < k; i++) toEvac(pool[i], true);
+  if (k){ assignJobs(); toast(`✈ ${k} ${k === 1 ? 'Bewohner macht' : 'Bewohner machen'} sich auf den Weg zum Flugplatz.`, '', 2.6); }
+  return k;
+}
+function recallFromAir(){ let k = 0; for (const s of G.survivors) if (s.mode === 'evac' && !s.board && !s.gone){ s.mode = 'camp'; s.task = 'start'; s.tx = s.x; s.ty = s.y; k++; } if (k){ G.rescued = Math.max(0, G.rescued); assignJobs(); toast(`${k} Wartende gehen zurück ins Lager.`, '', 2.2); } return k; }
 function evacTarget(){ return G.survivors.some(s => s.mode === 'follow') && lvl('airport') ? { x: AIR.x, y: AIR.y + 90, type: 'st' } : nearestFrozen(); }
 function freePlotPos(){ const ids = Object.keys(BDEFS).filter(id => BDEFS[id].plot && BDEFS[id].req() && !G.buildings[id].kind).sort((a, b) => dist(G.buildings[a].x, G.buildings[a].y, G.hero.x, G.hero.y) - dist(G.buildings[b].x, G.buildings[b].y, G.hero.x, G.hero.y)); return ids.length ? padPos(ids[0]) : null; }
 function kidsCampWants(){ return !!G.campWants; }
@@ -1698,7 +1753,7 @@ function updateEvac(s, speed, dt){
   if (moveTo(s, tx, ty, speed, dt)){ s.moving = false; s.dir = Math.PI / 2; if (!s.bubble && Math.random() < dt * .03) say(s, pick(['Wann kommt das Flugzeug?', 'Ich freue mich so!', 'Da hinten – ist es das?']), 2); }
 }
 function updateKids(dt){
-  if (!G.kids) return;
+  if (!G.kids){ updateAirAdult(dt); updateAir(dt); return; }
   G.cwT = (G.cwT || 0) - dt; if (G.cwT <= 0){ G.cwT = .5; const ji = jobInfo(); G.campWants = bedCap() - G.survivors.filter(o => o.bed).length > 0 && ji.open > 0; }
   // Immer wieder neue Eingefrorene draußen im Schnee
   G.frzT = (G.frzT === undefined ? 30 : G.frzT) - dt;
@@ -1706,8 +1761,20 @@ function updateKids(dt){
     G.frzT = 40; const frozen = G.survivors.filter(s => s.mode === 'frozen').length;
     if (frozen < 5 + 2 * lvl('airport')) for (let k = 0; k < 40; k++){ const a = rnd(TAU), r = rnd(Math.max(450 * LS, G.heat + 150), Math.min(G.worldR - 80, G.heat + 850 * LS)), x = Math.cos(a) * r, y = Math.sin(a) * r; if (!inZone(x, y) && Math.abs(r - WR) > 45 && spotFree(x, y, 30)){ spawnFrozen(x, y); if (!frozen) toast(`🧊 Im ${dirName(a)} ist jemand im Schnee eingefroren – rette ihn!`, 'cold', 3); break; } }
   }
+  updateAir(dt);
+}
+// Erwachsene: ab dem Flugplatz tauchen draußen gelegentlich weitere Eingefrorene auf
+function updateAirAdult(dt){
   if (!lvl('airport')) return;
-  const waiting = evacWaiting();
+  G.frzT = (G.frzT === undefined ? 45 : G.frzT) - dt;
+  if (G.frzT <= 0 && G.cycleOn){
+    G.frzT = 70 - 6 * lvl('airport'); const frozen = G.survivors.filter(s => s.mode === 'frozen').length;
+    if (frozen < 2 + lvl('airport')) for (let k = 0; k < 40; k++){ const a = rnd(TAU), r = rnd(Math.max(600 * LS, G.heat + 200), Math.min(G.worldR - 80, G.heat + 1100 * LS)), x = Math.cos(a) * r, y = Math.sin(a) * r; if (!inZone(x, y) && !inAirfield(x, y, 80) && Math.abs(r - WR) > 45 && spotFree(x, y, 30)){ spawnFrozen(x, y); break; } }
+  }
+}
+function updateAir(dt){
+  if (!lvl('airport')) return;
+  const waiting = evacWaiting().filter(atAirfield);
   if (!G.plane){
     G.planeT = Math.max(0, (G.planeT === undefined ? 20 : G.planeT) - dt);
     if (G.planeT <= 0 && waiting.length){ G.plane = { st: 'in', x: RUNWAY.x - 1100, alt: 260, v: 330, n: 0, t: 0 }; toast('✈ Ein Rettungsflugzeug landet am Flugplatz!', 'big', 2.6); }
@@ -1717,7 +1784,8 @@ function updateKids(dt){
       const stopX = RUNWAY.x + 60, touch = RUNWAY.x - RUNWAY.w / 2 + 40;
       P.alt = Math.max(0, 260 * (touch - P.x) / 800); if (P.alt > 0) P.alt = Math.min(260, P.alt);
       P.v = P.x < touch ? 330 : Math.max(40, 330 * Math.sqrt(Math.max(0, (stopX - P.x) / (stopX - touch))));
-      P.x += P.v * dt; if (P.x >= stopX){ P.x = stopX; P.st = 'board'; P.t = 0; }
+      P.x += P.v * dt; if (P.x >= stopX){ P.x = stopX; P.st = 'board'; P.t = 0;
+        if (!G.kids){ const o = airSupplies(); for (const k in o){ G.stock[k] = (G.stock[k] || 0) + o[k]; flow(k, o[k]); } floater(P.x, RUNWAY.y - 60, '📦 Hilfsgüter: ' + costTxt(o), '#ffe08a', 15); } }
     } else if (P.st === 'board'){
       const cap = planeCap(); let seats = cap - P.n - waiting.filter(s => s.board).length;
       for (const s of waiting) if (!s.board && seats > 0){ s.board = true; seats--; }
@@ -1728,7 +1796,7 @@ function updateKids(dt){
       if (P.x > RUNWAY.x + 1400){
         const n = P.n; G.plane = null; G.planeT = planeEvery();
         if (n){
-          G.evacuated = (G.evacuated || 0) + n; const c = n * (6 + 2 * lvl('airport')); G.stock.coins += c; flow('coins', c); gainXp(8 * n); sfx('rescue');
+          G.evacuated = (G.evacuated || 0) + n; const c = n * evacCoins() * (G.kids ? 1 : msBonus('coins')) | 0; G.stock.coins += c; flow('coins', c); gainXp((G.kids ? 8 : 12) * n); sfx('rescue');
           toast(`✈ ${n} ${n === 1 ? 'Mensch ist' : 'Menschen sind'} in Sicherheit! (insgesamt ${G.evacuated}) · +${c} Münzen`, 'big', 3);
           checkMiles();
           if (!G.kidsWon && G.evacuated >= 50){ G.kidsWon = true; setTimeout(kidsWin, 1500); }
@@ -1874,7 +1942,7 @@ const KQUESTS = [
   { t: 'Erlebe die erste Nacht – bleib in der Wärme am Ofen', n: 1, p: () => G.nightsSurvived, tgt: () => null, reward: { meat: 4 } },
   QK(9), QK(10), QK(11), QK(12), QK(13), QK(14), QK(15), QK(17),
   { t: 'Baue die Sammlerhütte – Sammler pflücken Beeren und finden Wolle', done: () => lvl('hunter') >= 1, tgt: () => padPos('hunter'), reward: { meat: 5 } },
-  { t: 'Baue den Flugplatz im Südwesten', done: () => lvl('airport') >= 1, tgt: () => padPos('airport') },
+  { t: 'Baue den Flugplatz weit draußen im Südwesten', done: () => lvl('airport') >= 1, tgt: () => padPos('airport') },
   { t: 'Bring 3 Gerettete zum Flugplatz – ein Rettungsflugzeug holt sie ab', n: 3, p: () => G.evacuated || 0, tgt: () => evacTarget() },
   QK(18), QK(16), QK(19), QK(20), QK(21),
   { t: 'Rette insgesamt 10 Menschen', n: 10, p: () => G.rescued, tgt: () => nearestFrozen() },
@@ -1893,7 +1961,7 @@ const KQUESTS = [
   { t: 'Bring 25 Menschen in Sicherheit', n: 25, p: () => G.evacuated || 0, tgt: () => evacTarget() },
   QK(39), QK(40), QK(41), QK(42), QK(43), QK(44), QK(45),
   { t: 'Bring 50 Menschen in Sicherheit – dann sind alle gerettet!', n: 50, p: () => G.evacuated || 0, tgt: () => evacTarget() },
-  QK(52), QK(53), QK(54),
+  QK(52), QK(53), QUESTS[QUESTS.length - 1],
 ];
 const QL = () => G && G.kids ? KQUESTS : QUESTS;
 const bName = id => { const d = BDEFS[id], b = G.buildings[id]; return d.plot ? (b.kind ? KIND_NAME[b.kind] : 'Freier Bauplatz') : d.name; };
@@ -1905,11 +1973,12 @@ function baseLevels(id){ const d = BDEFS[id]; return d.plot ? (G.buildings[id].k
 function levelsOf(id){
   const b = G.buildings[id], base = baseLevels(id); if (!EPOCH_KINDS.has(b.kind) || !base.length) return base;
   const key = (BDEFS[id].plot ? 'k:' + b.kind : id); if (LV_CACHE[key]) return LV_CACHE[key];
-  const last = base[base.length - 1], e1 = Object.assign(scaleCost(last, 1.6), { steel: 10 + 5 * base.length }), e2 = Object.assign(scaleCost(last, 2.4), { steel: 20 + 8 * base.length, parts: 8 + 4 * base.length });
-  delete e1.wood; delete e2.wood; delete e2.meat;
-  return (LV_CACHE[key] = base.concat([e1, e2]));
+  const last = base[base.length - 1], e1 = Object.assign(scaleCost(last, 1.6), { steel: 10 + 5 * base.length }), e2 = Object.assign(scaleCost(last, 2.4), { steel: 20 + 8 * base.length, parts: 8 + 4 * base.length }),
+    e3 = Object.assign(scaleCost(last, 3.4), { steel: 40 + 12 * base.length, parts: 20 + 8 * base.length, tools: 10 + 3 * base.length });
+  delete e1.wood; delete e2.wood; delete e2.meat; delete e3.wood; delete e3.meat; delete e3.fur;
+  return (LV_CACHE[key] = base.concat([e1, e2, e3]));
 }
-const maxLv = id => { const b = G.buildings[id], base = baseLevels(id).length; return base + (EPOCH_KINDS.has(b.kind) && base ? Math.min(2, G.epoch || 0) : 0); };
+const maxLv = id => { if (id === 'airport') return airMax(); const b = G.buildings[id], base = baseLevels(id).length; return base + (EPOCH_KINDS.has(b.kind) && base ? Math.min(3, G.epoch || 0) : 0); };
 function padPos(id){ const b = G.buildings[id], d = BDEFS[id]; if (!bVisible(id)) return null; if (id === 'furnace' && furnaceCapped()) return null; if (id === 'fence' && G.fish.broken && lvl('fishzone')) return padXY(id); if (d.plot && !b.kind) return d.req() ? padXY(id) : null; if (id !== 'furnace' && b.level >= maxLv(id)) return null; if (!d.req()) return null; return padXY(id); }
 function getCost(id){ const L = G.buildings[id].level; return id === 'fence' && G.fish.broken ? { wood: 10 } : id === 'furnace' && L >= 5 ? furnaceCost(L) : BDEFS[id].plot && !G.buildings[id].kind ? {} : levelsOf(id)[L]; }
 function nearestHole(){ let best = null, bd = 1e9; for (const h of G.fish.holes){ const d = dist(h.x, h.y, G.hero.x, G.hero.y); if (d < bd){ bd = d; best = h; } } return best && { x: best.x, y: best.y, type: 'hole' }; }
@@ -2458,10 +2527,10 @@ const TIPS = [
   { id: 'forge', t: 'Ausrüstung schmieden', kx: 'Die Schmiede stellt bessere Äxte, Spitzhacken, Angeln und warme Kleidung her. Öffne sie über ★ und den Tab „Ausrüstung“ (am PC Taste E).', x: 'Die Schmiede stellt bessere Äxte, Spitzhacken, Waffen und Kleidung her. Öffne sie über ★ und den Tab „Ausrüstung“ (am PC Taste E).', w: () => lvl('forge') > 0 },
   { id: 'forester', t: 'Bäume wachsen nicht nach', x: 'Gefällte Bäume sind weg. Eine Forsthütte pflanzt neue – bau sie in die Nähe deiner Holzfäller, bevor der Wald leer ist.', w: () => BDEFS.forester.req() && !kCount('forester') },
   { id: 'market', t: 'Lieferverträge', x: 'Am Handelsposten (📜, Taste H) schließt du Verträge: Händler liefern alle 30 Sekunden Rohstoffe gegen Münzen. Ideal, wenn eine Produktion hinterherhinkt.', w: () => lvl('market') > 0 },
-  { id: 'k_bush', kids: true, t: 'Beeren pflücken', x: 'Siehst du die Büsche mit roten Beeren? Lauf einfach hin – du pflückst automatisch. Beeren und Äpfel machen alle im Lager satt.', w: () => G.t > 25 },
-  { id: 'k_air', kids: true, t: 'Ein Flugplatz!', x: 'Du kannst jetzt im Südwesten den Flugplatz bauen. Dort holen Rettungsflugzeuge die Menschen ab, für die im Lager kein Platz ist.', w: () => BDEFS.airport.req() && !lvl('airport') },
-  { id: 'k_evac', kids: true, t: 'Rettungsflüge', x: 'Taue Eingefrorene auf und lauf mit ihnen zum Flugplatz. Dort warten sie, bis ein Flugzeug landet. Jeder Flug bringt Münzen und Abzeichen. Ist im Lager kein Zelt frei, wollen die Geretteten von selbst zum Flugplatz.', w: () => lvl('airport') > 0 },
-  { id: 'k_orchard', kids: true, t: 'Obstgarten', x: 'Auf einem freien Bauplatz kannst du jetzt einen Obstgarten anlegen. Die Gärtner pflanzen Apfelbäume und ernten die Äpfel – so wird nie jemand hungrig.', w: () => EXTRA_KINDS.orchard.req() && !kCount('orchard') },
+  { id: 'k_bush', t: 'Beeren pflücken', x: 'Die Büsche mit roten Beeren kannst du im Vorbeigehen abernten – ganz ohne Werkzeug. Beeren zählen als Nahrung (wie Fleisch) und wachsen nach.', kx: 'Siehst du die Büsche mit roten Beeren? Lauf einfach hin – du pflückst automatisch. Beeren und Äpfel machen alle im Lager satt.', w: () => G.t > 25 && G.nodes.some(n => n.type === 'bush') },
+  { id: 'k_air', t: 'Ein Flugplatz!', x: 'Weit draußen im Südwesten kannst du jetzt den Flugplatz bauen. Rettungsflugzeuge fliegen dort Menschen aus und bringen bei jeder Landung Hilfsgüter mit.', kx: 'Du kannst jetzt weit draußen im Südwesten den Flugplatz bauen. Dort holen Rettungsflugzeuge die Menschen ab, für die im Lager kein Platz ist.', w: () => BDEFS.airport.req() && !lvl('airport') },
+  { id: 'k_evac', t: 'Rettungsflüge', x: 'Im Reiter „✈ Flugplatz“ legst du fest, wie viele Bewohner zum Flugplatz gehen. Aufgetaute Eingefrorene kannst du auch direkt hinführen. Jeder Ausgeflogene bringt Münzen und Erfahrung – fehlt aber als Arbeitskraft.', kx: 'Taue Eingefrorene auf und lauf mit ihnen zum Flugplatz. Dort warten sie, bis ein Flugzeug landet. Jeder Flug bringt Münzen und Abzeichen. Im Reiter „✈ Flugplatz“ kannst du auch Leute aus dem Lager hinschicken.', w: () => lvl('airport') > 0 },
+  { id: 'k_orchard', t: 'Obstgarten', x: 'Auf einem freien Bauplatz kannst du jetzt einen Obstgarten anlegen. Gärtner pflanzen Apfelbäume und ernten Äpfel als Nahrung – eine ruhige Ergänzung zur Jagd.', kx: 'Auf einem freien Bauplatz kannst du jetzt einen Obstgarten anlegen. Die Gärtner pflanzen Apfelbäume und ernten die Äpfel – so wird nie jemand hungrig.', w: () => EXTRA_KINDS.orchard.req() && !kCount('orchard') },
   { id: 'bow', kids: false, t: 'Bogen', x: 'Du hast einen Bogen. Im Tab „Ausrüstung“ (am PC Taste Q) wechselst du zwischen Schwert und Bogen. Der Bogen trifft aus sicherer Entfernung.', w: () => G.gear && G.gear.bow > 0 },
   { id: 'epoch', t: 'Neues Zeitalter', x: 'Der Ofen hat die Höchststufe dieses Zeitalters erreicht. Am lila Schild beim Ofen oder im Epochen-Tab steigst du ins nächste Zeitalter auf – erst dann wächst er weiter.', w: () => furnaceCapped() },
   { id: 'coins', t: 'Münzen einsetzen', x: 'Du sammelst viele Münzen. Mit Lieferverträgen am Handelsposten wandelst du sie in Holz, Eisen, Stahl und mehr um.', w: () => lvl('market') > 0 && G.stock.coins > 3000 && !Object.values(G.contracts || {}).some(n => n > 0) },
@@ -2667,7 +2736,7 @@ function updateSurvivor(s, dt){
   if (s.moving) footprints(s, dt, warm);
   if (s.mode === 'evac'){ updateEvac(s, 95, dt); return; }
   if (s.mode === 'follow'){
-    if (G.kids && lvl('airport') && dist(s.x, s.y, AIR.x, AIR.y + 60) < 260){ toEvac(s); return; }
+    if (lvl('airport') && dist(s.x, s.y, AIR.x, AIR.y + 60) < 260){ toEvac(s); return; }
     const idx = G.survivors.filter(o => o.mode === 'follow').indexOf(s);
     const h = s.leader === 2 && G.hero2 ? G.hero2 : G.hero, back = 38 + idx * 26, a = h.dir + Math.PI;
     if (dist(s.x, s.y, h.x, h.y) > back) moveTo(s, h.x + Math.cos(a) * back * .6, h.y + Math.sin(a) * back * .6, 200, dt); else s.moving = false;
@@ -3377,7 +3446,7 @@ function saveData(){
   const h = G.hero, F = G.fish, h2 = G.hero2;
   return { v: 2, savedAt: Date.now(), t: G.t, clock: G.clock, cycleOn: G.cycleOn, phase: G.phase, isNight: G.isNight, nightNo: G.nightNo, nightsSurvived: G.nightsSurvived, blizzard: G.blizzard,
     stock: G.stock, fuel: G.fuel, heat: G.heat, hungry: G.hungry, questIdx: G.questIdx, rescued: G.rescued, kills: G.kills, coalCollected: G.coalCollected, woodTotal: G.woodTotal,
-    seed: G.seed, site: G.site || null, runId: G.runId || '', epoch: G.epoch || 0, convMode: G.convMode || {}, contracts: G.contracts || {}, contractT: G.contractT, recruit: G.recruit || 'both', kids: !!G.kids, evacuated: G.evacuated || 0, fruitPicked: G.fruitPicked || 0, applesPlanted: G.applesPlanted || 0, kidsWon: !!G.kidsWon, mode: G.mode, set: G.set, camps: G.camps.map(c => [c.alive ? 1 : 0, Math.round(c.hp)]), campsDestroyed: G.campsDestroyed, chiefKilled: G.chiefKilled, storyDone: G.storyDone, raidT: Math.round(G.raidT), raidsSeen: G.raidsSeen, revenge: G.revenge, guardFollow: G.guardFollow, evT: Math.round(G.evT), loreIdx: G.loreIdx, flags: G.flags,
+    seed: G.seed, site: G.site || null, runId: G.runId || '', epoch: G.epoch || 0, convMode: G.convMode || {}, contracts: G.contracts || {}, contractT: G.contractT, recruit: G.recruit || 'both', kids: !!G.kids, aw: G.aw || 2, evacSend: G.evacSend || 0, evacuated: G.evacuated || 0, fruitPicked: G.fruitPicked || 0, applesPlanted: G.applesPlanted || 0, kidsWon: !!G.kidsWon, mode: G.mode, set: G.set, camps: G.camps.map(c => [c.alive ? 1 : 0, Math.round(c.hp)]), campsDestroyed: G.campsDestroyed, chiefKilled: G.chiefKilled, storyDone: G.storyDone, raidT: Math.round(G.raidT), raidsSeen: G.raidsSeen, revenge: G.revenge, guardFollow: G.guardFollow, evT: Math.round(G.evT), loreIdx: G.loreIdx, flags: G.flags,
     convOff: G.convOff || {}, ruinsDone: G.ruins.map((r, i) => r.looted ? i : -1).filter(i => i >= 0), ruinsLooted: G.ruinsLooted || 0, relics: G.relics || {}, relicAt: G.relicAt || null, emiles: G.emiles || {}, wonderDone: !!G.wonderDone, gear: G.gear, weapon: G.weapon || 'sword', made: G.made, chapter: G.chapter, planksMade: G.planksMade, rationsMade: G.rationsMade, endless: G.endless, won: G.won, shardsGiven: G.shardsGiven || 0, skills: G.skills, tech: G.tech, miles: G.miles, wallHp: G.wall.hp.map(Math.round),
     hero: { x: h.x, y: h.y, hp: h.hp, warmth: h.warmth, carry: h.carry, xp: h.xp, level: h.level, sp: h.sp },
     coop: h2 ? { x: h2.x, y: h2.y, hp: h2.hp, warmth: h2.warmth, carry: h2.carry } : null,
@@ -3393,7 +3462,7 @@ function loadGame(){
   let d; try { d = JSON.parse(localStorage.getItem('letzteGlut.save') || 'null'); } catch (e) { return false; }
   if (!d || d.v !== 2) return false;
   newGame(d.seed); if (d.site){ relocate(d.site); G.site = d.site; }
-  G.kids = !!d.kids; if (G.kids) kidsWorld();
+  G.kids = !!d.kids; G.aw = d.aw || 1; kidsWorld();
   for (const k of ['t', 'clock', 'cycleOn', 'phase', 'isNight', 'nightNo', 'nightsSurvived', 'blizzard', 'stock', 'fuel', 'heat', 'hungry', 'questIdx', 'rescued', 'kills', 'coalCollected', 'woodTotal', 'endless', 'won', 'shardsGiven', 'skills', 'tech', 'miles', 'chapter', 'planksMade', 'rationsMade', 'made', 'gear', 'emiles', 'wonderDone', 'convOff', 'mode', 'set', 'campsDestroyed', 'chiefKilled', 'storyDone', 'raidT', 'raidsSeen', 'revenge', 'guardFollow', 'evT', 'loreIdx', 'flags', 'epoch', 'convMode', 'runId', 'contracts', 'contractT', 'recruit', 'evacuated', 'fruitPicked', 'applesPlanted', 'kidsWon']) if (d[k] !== undefined) G[k] = d[k];
   G.stock = Object.assign({ steel: 0, parts: 0, wood: 0, coal: 0, meat: 0, coins: 0, plank: 0, ration: 0, stone: 0, ore: 0, iron: 0, tools: 0, fur: 0, coat: 0, ammo: 0 }, G.stock);
   Object.assign(G.hero, d.hero);
@@ -4254,8 +4323,8 @@ function render(){
   drawPrints(v);
   drawGlitter(v);
   if (lvl('rail')) drawRail();
-  if (inV0(v, FZ.lake.x, FZ.lake.y, 260)) drawLake();
-  if (G.kids && lvl('airport') && inV0(v, RUNWAY.x, RUNWAY.y, 500)) drawRunway();
+  if (inV0(v, FZ.lake.x, FZ.lake.y, 360)) drawLake();
+  if (lvl('airport') && inV0(v, RUNWAY.x, RUNWAY.y, 500)) drawRunway();
   // Bodenmarker
   for (const d of G.decor) if ((d.kind === 'drift' && !inHeat(d.x, d.y, -20)) || d.kind === 'bush') if (d.x > v.x0 && d.x < v.x1 && d.y > v.y0 && d.y < v.y1) drawDecor(d);
   { const q = QL()[G.questIdx]; padFocus = q && q.tgt ? q.tgt() : null; }
@@ -4403,9 +4472,13 @@ function drawLake(){
   const g = ctx.createLinearGradient(L.x - L.rx, L.y - L.ry, L.x + L.rx, L.y + L.ry); g.addColorStop(0, '#d6f1ff'); g.addColorStop(.55, '#a7d4ef'); g.addColorStop(1, '#86bfe2');
   ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(L.x, L.y, L.rx, L.ry, 0, 0, TAU); ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
-  for (let i = 0; i < 5; i++){ const x = L.x - 90 + i * 42, y = L.y - 30 + (i % 2) * 22; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 18, y - 9); ctx.stroke(); }
+  for (let i = 0; i < 5; i++){ const x = L.x + (-90 + i * 42) * LS, y = L.y + (-30 + (i % 2) * 22) * LS; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 18, y - 9); ctx.stroke(); }
   ctx.strokeStyle = 'rgba(70,125,170,.4)'; ctx.lineWidth = 1.2;
-  for (const c of CRACKS){ ctx.beginPath(); c.forEach((pt, i) => i ? ctx.lineTo(L.x + pt[0], L.y + pt[1]) : ctx.moveTo(L.x + pt[0], L.y + pt[1])); ctx.stroke(); }
+  for (const c of CRACKS){ ctx.beginPath(); c.forEach((pt, i) => i ? ctx.lineTo(L.x + pt[0] * LS, L.y + pt[1] * LS) : ctx.moveTo(L.x + pt[0] * LS, L.y + pt[1] * LS)); ctx.stroke(); }
+  // Uferschilf und Schneewehen am Rand (immer außerhalb des Eises)
+  for (let i = 0; i < 14; i++){ const a = i / 14 * TAU + .2, ex = L.x + Math.cos(a) * (L.rx + 16), ey = L.y + Math.sin(a) * (L.ry + 13);
+    if (i % 3 === 0){ ctx.strokeStyle = '#8a7a52'; ctx.lineWidth = 2; for (let j = -1; j <= 1; j++){ ctx.beginPath(); ctx.moveTo(ex + j * 4, ey + 4); ctx.lineTo(ex + j * 6, ey - 14 - (j === 0 ? 5 : 0)); ctx.stroke(); } }
+    else { ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.ellipse(ex, ey, 14, 6, a + Math.PI / 2, 0, TAU); ctx.fill(); } }
   for (const h of G.fish.holes){
     ctx.fillStyle = '#f1f8ff'; ctx.beginPath(); ctx.ellipse(h.x, h.y + 1, 19, 10, 0, 0, TAU); ctx.fill();
     ctx.fillStyle = '#103650'; ctx.beginPath(); ctx.ellipse(h.x, h.y, 14, 7.5, 0, 0, TAU); ctx.fill();
@@ -4710,7 +4783,7 @@ function hud(){
   $('lvlTxt').textContent = 'St. ' + h.level; $('xpBar').firstElementChild.style.width = h.xp / xpNeed(h.level) * 100 + '%';
   const bd = $('spBadge'); bd.style.display = h.sp > 0 ? 'block' : 'none'; bd.textContent = h.sp;
   $('bTech').style.display = lvl('academy') ? '' : 'none';
-  const camp = campCount(); $('rPeople').textContent = `${camp}/${bedCap()}${G.kids && G.evacuated ? ` · ✈${G.evacuated}` : ''}`;
+  const camp = campCount(); $('rPeople').textContent = `${camp}/${bedCap()}${G.evacuated ? ` · ✈${G.evacuated}` : ''}`;
   $('bPlotHere').style.display = G.started && nearPlot() ? '' : 'none';
   $('bContract').style.display = G.started && nearMarket() ? '' : 'none';
   if (G.started && nearMarket() && !(G.flags || {}).contractHint){ (G.flags = G.flags || {}).contractHint = true; toast('📜 Am Handelsposten kannst du Lieferverträge abschließen (Knopf 📜 oben rechts oder Taste H).', 'big', 4); }
@@ -4752,7 +4825,7 @@ function hud(){
 //  Spielablauf
 // =====================================================================
 function statsHtml(){
-  return `<span>Nächte überlebt</span><b>${G.nightsSurvived}</b><span>Gerettet</span><b>${G.rescued}</b>${G.kids ? `<span>Ausgeflogen</span><b>${G.evacuated || 0}</b><span>Früchte gepflückt</span><b>${G.fruitPicked || 0}</b>` : ''}<span>Gefüttert</span><b>${G.fish.fedTotal}</b><span>Ofen-Stufe</span><b>${lvl('furnace')}</b><span>Heldenstufe</span><b>${G.hero.level}</b>${G.kids ? '' : `<span>Tiere besiegt</span><b>${G.kills}</b>`}<span>Holz gesammelt</span><b>${G.woodTotal}</b><span>Kohle geschlagen</span><b>${G.coalCollected}</b><span>Bretter gesägt</span><b>${G.planksMade}</b><span>Kapitel</span><b>${G.chapter}</b><span>Spielzeit</span><b>${fmtTime(G.t)}</b>${lvl('wonder') ? `<span>Weltwunder</span><b>${lvl('wonder')}/10</b>` : ''}`;
+  return `<span>Nächte überlebt</span><b>${G.nightsSurvived}</b><span>Gerettet</span><b>${G.rescued}</b>${G.kids || G.evacuated ? `<span>Ausgeflogen</span><b>${G.evacuated || 0}</b><span>Früchte gepflückt</span><b>${G.fruitPicked || 0}</b>` : ''}<span>Gefüttert</span><b>${G.fish.fedTotal}</b><span>Ofen-Stufe</span><b>${lvl('furnace')}</b><span>Heldenstufe</span><b>${G.hero.level}</b>${G.kids ? '' : `<span>Tiere besiegt</span><b>${G.kills}</b>`}<span>Holz gesammelt</span><b>${G.woodTotal}</b><span>Kohle geschlagen</span><b>${G.coalCollected}</b><span>Bretter gesägt</span><b>${G.planksMade}</b><span>Kapitel</span><b>${G.chapter}</b><span>Spielzeit</span><b>${fmtTime(G.t)}</b>${lvl('wonder') ? `<span>Weltwunder</span><b>${lvl('wonder')}/10</b>` : ''}`;
 }
 const fmtTime = s => { const m = Math.round(s / 60); return m >= 60 ? `${Math.floor(m / 60)} Std. ${m % 60} Min.` : `${m} Min.`; };
 function gameOver(title, text){
@@ -4787,7 +4860,7 @@ function start(resume){
   beginGame(resume, fresh);
 }
 function beginGame(resume, fresh){
-  if (fresh && G.kids){ kidsWorld(); kidsStartFrozen(); }
+  if (fresh){ G.aw = 2; kidsWorld(); if (G.kids) kidsStartFrozen(); }
   applyVariant();
   G.started = true; cam.x = G.hero.x; cam.y = G.hero.y;
   for (const s of document.querySelectorAll('.screen')) s.classList.remove('on');
@@ -4874,7 +4947,7 @@ function nodeHtml(kind, n, L, st, extra){
   return `<button class="node ${st}" data-k="${kind}" data-id="${n.id}" style="--c:${BR_COL[n.br] || '#ffd27a'}"><b>${n.name}</b><span class="lv">${L}/${n.max}</span><small>${n.d}</small><span class="pips">${pips}</span>${extra ? `<em>${extra}</em>` : ''}</button>`;
 }
 function renderPanel(){
-  const tabs = panelFrom === 'menu' ? [['erbe', 'Erbe'], ['book', '📖 Handbuch']] : [['book', '📖 Handbuch'], ['build', 'Bauen'], ['epoch', 'Epochen'], ['gear', 'Ausrüstung'], ['skills', 'Fertigkeiten'], ['tech', 'Forschung'], ['miles', 'Meilensteine']];
+  const tabs = panelFrom === 'menu' ? [['erbe', 'Erbe'], ['book', '📖 Handbuch']] : [['book', '📖 Handbuch'], ['build', 'Bauen'], ...(G.started && lvl('airport') ? [['air', '✈ Flugplatz']] : []), ['epoch', 'Epochen'], ['gear', 'Ausrüstung'], ['skills', 'Fertigkeiten'], ['tech', 'Forschung'], ['miles', 'Meilensteine']];
   $('tabs').innerHTML = tabs.map(([k, t]) => `<button class="tab ${panelTab === k ? 'on' : ''}" data-tab="${k}">${t}</button>`).join('');
   let html = '';
   if (panelTab === 'skills'){
@@ -4933,7 +5006,7 @@ function renderPanel(){
       html += `<div class="bgrp">${G.kids && g === 'Verteidigung' ? 'Schutz' : g}</div>`;
       for (const id of ids){
         const b = G.buildings[id], d = BDEFS[id], p = padPos(id), mx = id === 'furnace' ? (furnaceCap() === Infinity ? '∞' : furnaceCap()) : maxLv(id);
-        let st; if (id === 'furnace' && furnaceCapped()) st = `Grenze des Zeitalters · weiter nur mit Aufstieg ins ${EPOCHS[(G.epoch || 0) + 1].n} (Reiter Epochen)`; else if (p) st = b.level === 0 && !d.req() ? FIX_REQ[id] : `${b.level ? 'Ausbau' : 'Bau'}: ${costTxt(getCost(id))}`; else if (b.level >= maxLv(id) && b.level > 0) st = 'höchste Stufe' + (EPOCH_KINDS.has(b.kind) && (G.epoch || 0) < 2 ? ' · nächste Epoche bringt mehr' : ''); else st = 'gesperrt: ' + (FIX_REQ[id] || '');
+        let st; if (id === 'furnace' && furnaceCapped()) st = `Grenze des Zeitalters · weiter nur mit Aufstieg ins ${EPOCHS[(G.epoch || 0) + 1].n} (Reiter Epochen)`; else if (p) st = b.level === 0 && !d.req() ? FIX_REQ[id] : `${b.level ? 'Ausbau' : 'Bau'}: ${costTxt(getCost(id))}`; else if (b.level >= maxLv(id) && b.level > 0) st = 'höchste Stufe' + ((EPOCH_KINDS.has(b.kind) && (G.epoch || 0) < 3) || (id === 'airport' && !G.kids && (G.epoch || 0) < 3) ? ' · nächste Epoche bringt mehr' : ''); else st = 'gesperrt: ' + (FIX_REQ[id] || '');
         html += `<div class="brow"><b>${d.name}</b><span class="bs">St. ${b.level}/${mx}</span><small>${ROLE_TXT[id] ? ROLE_TXT[id] + ' · ' : ''}${st}</small>${p ? `<button data-mark="${id}">📍</button>` : ''}</div>`;
       }
     }
@@ -4946,6 +5019,18 @@ function renderPanel(){
       html += `<h3 class="mhead">Nächste Epoche: ${nx.n}</h3><p class="thead"><small>${nx.d}</small></p><div class="eps">` + nx.req.map(([t, f]) => `<div class="${f() ? 'ok' : 'no'}">${f() ? '✔' : '✘'} ${t}</div>`).join('')
         + `<div>Kosten: ${costNeed(nx.cost)}</div></div><div style="text-align:center"><button class="go" id="bAscend" ${epochReady() ? '' : 'disabled style="opacity:.5"'}>AUFSTEIGEN</button></div>`;
     } else html += '<p class="thead">Die höchste Epoche ist erreicht. Bau weiter, so weit das Eis reicht.</p>';
+  } else if (panelTab === 'air'){
+    const L = lvl('airport'), wait = evacWaiting(), there = wait.filter(atAirfield).length, camp = G.survivors.filter(s => s.mode === 'camp').length, P = G.plane;
+    G.evacSend = Math.max(0, Math.min(G.evacSend || 0, Math.max(0, camp - 1)));
+    const st = P ? (P.st === 'board' ? 'steht auf der Piste – Einsteigen!' : P.st === 'in' ? 'ist im Landeanflug' : 'fliegt gerade ab') : there ? `kommt in etwa ${Math.ceil(G.planeT || 0)} s` : 'kommt, sobald jemand am Flugplatz wartet';
+    html = `<p class="thead">Rettungsflugzeuge holen alle ab, die am Flugplatz warten, und bringen sie in Sicherheit.${G.kids ? '' : ' Jede Landung bringt außerdem <b>Hilfsgüter</b> mit.'}</p><div style="max-width:560px;margin:0 auto">`
+      + `<div class="brow"><b>Flugplatz Stufe ${L}/${airMax()}</b><small>Ein Flugzeug alle ${planeEvery()} s · ${planeCap()} Plätze · ${evacCoins()} Münzen je Person${G.kids ? '' : ' · Hilfsgüter: ' + costTxt(airSupplies())}</small></div>`
+      + `<div class="brow"><b>Das Flugzeug ${st}</b><small>Am Flugplatz warten: ${there} · unterwegs dorthin: ${wait.length - there} · schon ausgeflogen: ${G.evacuated || 0}</small></div>`
+      + `<div class="bgrp">Bewohner aus dem Lager ausfliegen lassen</div>`
+      + `<div class="brow"><b>Wie viele sollen zum Flugplatz gehen?</b><small>Im Lager: ${camp}. Wer keine Arbeit hat, geht zuerst. Mindestens eine Person bleibt im Lager.${G.kids ? '' : ' Jeder Ausgeflogene fehlt danach als Arbeitskraft, bringt aber Münzen, Erfahrung und Rettungs-Meilensteine.'}</small>`
+      + `</div><div class="evs"><button data-air="-5">−5</button><button data-air="-1">−1</button><b>${G.evacSend}</b><button data-air="1">+1</button><button data-air="5">+5</button></div>`
+      + `<div class="evb"><button class="go" data-air="send" ${G.evacSend ? '' : 'disabled'}>LOSSCHICKEN</button>${wait.some(s => !s.board) ? '<button class="go alt" data-air="recall">ALLE ZURÜCKHOLEN</button>' : ''}</div>`
+      + `<div class="brow"><small>Eingefrorene, die du auftaust, kannst du auch direkt zum Flugplatz führen: Lauf mit ihnen bis zum Terminal.</small></div></div>`;
   } else if (panelTab === 'miles'){
     html = `<p class="thead">Meilensteine geben dauerhafte Boni für diesen Durchgang.</p>` + MILES.filter(forVar).sort((a, b) => (b.kids === true) - (a.kids === true)).map(m => `<div class="mrow ${G.miles.includes(m.id) ? 'done' : ''}">${G.miles.includes(m.id) ? '✔' : '○'} <span>${m.t}</span><small>${m.b}</small></div>`).join('')
       + `<h3 class="mhead">Endlose Meilensteine</h3><p class="thead"><small>Jede Stufe: +1 Fertigkeitspunkt und ein Bonus, das nächste Ziel liegt jeweils höher.</small></p>`
@@ -4966,6 +5051,9 @@ function closePanel(){ $('sTree').classList.remove('on'); if (panelFrom === 'gam
 $('treeBody').addEventListener('click', e => {
   const m = e.target.closest && e.target.closest('[data-mark]'); if (m){ G.markPad = m.dataset.mark; closePanel(); toast(`📍 ${bName(G.markPad)}: folge dem blauen Pfeil.`, '', 2.4); return; }
   if (e.target.id === 'bAscend') ascend();
+  const ab = e.target.closest && e.target.closest('[data-air]'); if (ab){ const v = ab.dataset.air;
+    if (v === 'send'){ sendToAir(G.evacSend || 0); G.evacSend = 0; } else if (v === 'recall') recallFromAir(); else G.evacSend = Math.max(0, (G.evacSend || 0) + (+v));
+    sfx('put'); renderPanel(); }
 });
 $('tabs').onclick = e => { const t = e.target.closest('[data-tab]'); if (t){ panelTab = t.dataset.tab; renderPanel(); } };
 $('treeBody').onclick = e => { const n = e.target.closest('.node'); if (!n) return; ({ skill: buySkill, tech: buyTech, erbe: buyErbe, gear: buyGear, mastery: buyMastery, weapon: setWeapon })[n.dataset.k](n.dataset.id); };
@@ -5062,7 +5150,7 @@ const LB = { url: '', key: '' };
 const lbOn = () => !!(LB.url && LB.key);
 if (lbOn()) document.body.classList.add('lb');
 function lbScore(){
-  const s = G.nightsSurvived * 100 + lvl('furnace') * 60 + G.fish.fedTotal + G.rescued * 15 + lvl('wonder') * 250 + (G.campsDestroyed || 0) * 150 + (G.chiefKilled ? 600 : 0) + (G.won ? 1000 : 0) + (G.epoch || 0) * 500;
+  const s = G.nightsSurvived * 100 + lvl('furnace') * 60 + G.fish.fedTotal + G.rescued * 15 + lvl('wonder') * 250 + (G.campsDestroyed || 0) * 150 + (G.chiefKilled ? 600 : 0) + (G.won ? 1000 : 0) + (G.epoch || 0) * 500 + (G.evacuated || 0) * 20;
   return Math.round(s * DIFFS[(G.set || DEF_SET).diff].mult);
 }
 const lbHeaders = () => ({ apikey: LB.key, Authorization: 'Bearer ' + LB.key, 'Content-Type': 'application/json' });
