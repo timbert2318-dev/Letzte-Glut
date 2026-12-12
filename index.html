@@ -360,7 +360,7 @@
   <h2>Pause</h2><p>Das Eis wartet.</p>
   <button class="go" id="bResume">WEITER</button><button class="go alt" id="bRestart1">MENÜ</button>
   <div class="startBtns small"><button class="go alt" id="bBookP">📖 HANDBUCH</button><button class="go alt" id="bCoop">SPIELER 2 BEITRETEN</button><button class="go alt" id="bShareP">ZWISCHENSTAND TEILEN</button><button class="go alt" id="bExport">SPIELSTAND-CODE</button><button class="go alt" id="bSkin">GRAFIK: KENNEY</button><button class="go alt" id="bPad">ABSTAND OBEN: AUTO</button><button class="go alt lbOnly" id="bLbPause">IN BESTENLISTE EINTRAGEN</button></div>
-  <div class="ver"><span id="mapNo"></span> · Version 12.12. 14 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
+  <div class="ver"><span id="mapNo"></span> · Version 12.12. 15 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
 </div></div>
 
 <div class="screen" id="sOver"><div class="card panel">
@@ -2298,7 +2298,7 @@ const CRASH_Q = [
 ];
 const qOff = () => G && G.crash ? CRASH_Q.length : 0;
 let QL_A = null, QL_K = null;
-const Q_FURN = QUESTS.find(q => q.t.startsWith('Tippe den Ofen an')), Q_WRECK = Object.assign({}, Q_FURN, { t: 'Tippe das Wrack an und bau daraus den Ofen' });
+const Q_FURN = QUESTS.find(q => q.t.startsWith('Tippe den Ofen an')), Q_WRECK = Object.assign({}, Q_FURN, { t: 'Tippe das Wrack an und bau daraus den Ofen', tgt: () => ({ x: 0, y: -10 }) });
 const crashList = L => CRASH_Q.concat(L.map(q => q === Q_FURN ? Q_WRECK : q));
 const QL = () => { if (!G) return QUESTS; if (!G.crash) return G.kids ? KQUESTS : QUESTS; return G.kids ? (QL_K || (QL_K = crashList(KQUESTS))) : (QL_A || (QL_A = crashList(QUESTS))); };
 const bName = id => { const d = BDEFS[id], b = G.buildings[id]; return d.plot ? (b.kind ? KIND_NAME[b.kind] : 'Freier Bauplatz') : d.name; };
@@ -4778,6 +4778,7 @@ function nearestUp(){ if (upCache.t === G.t) return upCache.id; const h = G.hero
 function drawPadGround(id){
   // Keine Zahlflächen mehr: unfertige Gebäude zeigen Pflöcke und Schnur, fertige ein kleines Pfeilschild, wenn der Ausbau bezahlbar ist
   const p = padPos(id); if (!p) return;
+  if (id === 'furnace' && !lvl('furnace') && wreckFurnace()) return; // das Wrack selbst ist der Bauplatz
   const b = G.buildings[id], d = BDEFS[id], near = padNear(id, p), act = padActive === id;
   const sq0 = GRID_IDS(id) && G.freeBuild && !b.level; ctx.save(); ctx.translate(p.x, p.y - (sq0 ? fpO(d.r || b.r || 34) : 0));
   if (!b.level || (d.plot && !b.kind)){
