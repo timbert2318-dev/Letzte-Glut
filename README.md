@@ -366,6 +366,7 @@ In neuen Spielen gibt es keine festen Bauplätze mehr.
   - Von Hand: Steinaxt (4 Holz, die Latten aus dem Wrack reichen) und Steinhacke (6 Holz).
   - An der Werkbank: Holzangel (8 Holz) und alle weiteren Rezepte. Geschmiedetes braucht zusätzlich die Schmiede.
 - **Werkbank:** ein echtes Gebäude, das man früh mit 🏗 setzt (8 Holz). Ohne Werkbank kein weiteres Herstellen und kein Reparieren.
+- **Herstellen an der Werkbank:** Werkbank-Rezepte (Holzangel, alle weiteren Werkzeuge und Waffen) und Reparaturen gehen nur, wenn man an der Werkbank oder der Schmiede steht. Antippen der Werkbank öffnet direkt den Rucksack mit allen Rezepten; weiter weg sind sie mit „📍 nur an der Werkbank“ gesperrt. Steinaxt und Steinhacke gehen überall von Hand.
 - **Erste Aufgaben:** Steinaxt herstellen → Steinhacke herstellen → Werkbank bauen → danach die gewohnte Aufgabenliste (Holz, Ofen aus dem Wrack, Rettung …).
 - Spielstände ohne Prolog behalten ihre Grundwerkzeuge.
 

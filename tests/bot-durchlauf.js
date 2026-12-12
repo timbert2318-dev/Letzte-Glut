@@ -51,6 +51,7 @@ const path = require('path');
           const pad = (F.broken && affordable('fence')) ? 'fence' : prio.find(id => lvl(id) === 0 && padOf(id) && affordable(id)) || order.find(affordableR);
           tgtPad = pad || null;
           if (pad) t = padOf(pad);
+          else if (LG.owns0 && lvl('bench') && !LG.owns0('rod') && G.stock.wood >= 8) t = LG.padPos('bench'); // zur Werkbank gehen und dort die Angel bauen
           else if (qt && qt.mode === 'frozen') t = qt;
           else if (G.survivors.some(s => s.mode === 'follow')) t = home;
           else if (manualFish && h.carry.includes('portion')) t = { x: FZ.counter.x, y: FZ.counter.y + 30 };
