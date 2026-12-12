@@ -374,7 +374,7 @@ In neuen Spielen gibt es keine festen Bauplätze mehr.
   - **Lagerhaus:** Sammelstelle nahe den Minen (60 je Stufe, darf auch weit draußen stehen). Außenposten in der Nähe lagern dort, damit sie nicht stillstehen.
   - Die Kohlemine mit Grubenbahn braucht keine Fuhrleute.
 - **Aufgeräumte Anzeige (Standard):**
-  - Keine Namensschilder mehr: Jedes Gebäude trägt vorn eine runde Plakette mit seinem eigenen Symbol (⛺ Zelt, 🪓 Holzfäller, ⛏️ Kohlemine, 🪨 Steinbruch, 💎 Erzmine, 🛷 Fuhrhof, 📦 Lagerhaus …). Goldener Rand = höchste Stufe. Dieselben Symbole stehen im Baumenü, die ganze Liste im Handbuch. Name, Stufe und Produktion zeigt das Fenster beim Antippen.
+  - Keine Namensschilder und Plaketten: Neben jedem Betrieb liegt, was er herstellt – Holzstapel mit Baumstumpf und Axt an der Holzfällerhütte, Kohle-, Stein- oder Erzhaufen an den Minen, Bretter am Sägewerk, Fleisch und Fell an der Jagdhütte, Eisenbarren an der Schmelzhütte, Kisten am Lagerhaus, ein Schlitten am Fuhrhof usw. Zelte und Türme erkennt man an ihrer Form. Die Symbole (⛺ 🪓 ⛏️ …) stehen weiter im Baumenü und im Gebäudefenster.
   - Nur ein grüner Pfeil, am nächsten bezahlbaren Gebäude.
   - Zahlen wie „+3 Holz“ und fliegende Waren nur rund um den Helden und in Maßen, höchstens 3 Sprechblasen gleichzeitig.
   - Wer alles sehen will: Handbuch → „Alle Tipps“ → „Alle Schilder, Zahlen und Sprechblasen zeigen“.

@@ -360,7 +360,7 @@
   <h2>Pause</h2><p>Das Eis wartet.</p>
   <button class="go" id="bResume">WEITER</button><button class="go alt" id="bRestart1">MENÜ</button>
   <div class="startBtns small"><button class="go alt" id="bBookP">📖 HANDBUCH</button><button class="go alt" id="bCoop">SPIELER 2 BEITRETEN</button><button class="go alt" id="bShareP">ZWISCHENSTAND TEILEN</button><button class="go alt" id="bExport">SPIELSTAND-CODE</button><button class="go alt" id="bSkin">GRAFIK: KENNEY</button><button class="go alt" id="bPad">ABSTAND OBEN: AUTO</button><button class="go alt lbOnly" id="bLbPause">IN BESTENLISTE EINTRAGEN</button></div>
-  <div class="ver"><span id="mapNo"></span> · Version 12.12. 8 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
+  <div class="ver"><span id="mapNo"></span> · Version 12.12. 9 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
 </div></div>
 
 <div class="screen" id="sOver"><div class="card panel">
@@ -2868,7 +2868,7 @@ const FAQ = [
   ['Wie baue ich aus?', 'Tippe oder klicke auf das Gebäude (in der Nähe auch 🔨 oder Taste U). Das Fenster zeigt, was die nächste Stufe kostet und was du schon hast (Lager plus Getragenes). Erst wenn alles da ist, wird „Ausbauen“ grün – ein Druck, und es wird gebaut. Über Bauplätze laufen kostet nichts. Ein grüner Pfeil über einem Gebäude heißt: Ausbau bezahlbar.'],
   ['Wo darf ich Minen bauen?', 'Kohleminen, Erzminen und Steinbrüche nur dort, wo ihr Rohstoff vorkommt (mindestens 3 passende Felsen in der Nähe). „🔎 Platz suchen“ findet den nächsten passenden Platz. Minen dürfen auch weit außerhalb des Baugebiets stehen – als Außenposten.'],
   ['Was machen Fuhrhof und Lagerhaus?', 'Steht eine Mine außerhalb des Baugebiets, bringen die Bergleute die Ware nicht selbst ins Dorf. Sie wartet am Außenposten (Platz für 16 + 8 je Stufe). Fuhrleute aus dem Fuhrhof holen sie mit Schlitten ab (8 + 4 je Stufe pro Fahrt) und fahren zur Fahrt mit der meisten Ware. Ein Lagerhaus nahe den Minen sammelt die Ware mehrerer Außenposten (60 je Stufe), damit nichts stillsteht. Du kannst die Ware auch selbst abholen: einfach hinlaufen. Die Kohlemine mit Grubenbahn braucht keine Fuhrleute.'],
-  ['Woran erkenne ich die Gebäude?', 'Jedes Gebäude trägt vorn eine runde Plakette mit seinem Symbol: ⛺ Zelt, 🪓 Holzfällerhütte, 🌲 Forsthütte, ⛏️ Kohlemine, 🪨 Steinbruch, 💎 Erzmine, 🦌 Jagdhütte, 🪚 Sägewerk, 🍖 Räucherei, 🔥 Schmelzhütte, 🛠️ Werkzeugmacher, 🧥 Gerberei, 🔩 Stahlwerk, ⚙️ Maschinenfabrik, ⚒️ Schmiede, 🎓 Forschungszentrum, ⚖️ Handelsposten, 🔧 Bauhütte, 🏹 Wachturm, 🛡️ Wachhaus, 💣 Munitionswerkstatt, 🛷 Fuhrhof, 📦 Lagerhaus, 🍎 Obstgarten, 🎣 Angler, 🔪 Koch, 🍲 Ausgabe, 🥣 zweite Ausgabe, 🚛 Verladestation, 🚃 Grubenbahn, ✈️ Flugplatz, ✨ Weltwunder. Ein goldener Rand heißt: höchste Stufe. Name, Stufe und Produktion zeigt das Fenster beim Antippen. Dieselben Symbole stehen im Baumenü.'],
+  ['Woran erkenne ich die Gebäude?', 'Neben jedem Betrieb liegt, was er herstellt: Holzstapel mit Baumstumpf an der Holzfällerhütte, Setzlinge an der Forsthütte, Kohle, Stein oder Erz an den Minen, Bretter am Sägewerk, Fleisch und Fell an der Jagdhütte, Eisen an der Schmelzhütte, Werkzeug am Werkzeugmacher, Fische am Angler, Kisten am Lagerhaus, ein Schlitten am Fuhrhof. Zelte und Türme erkennt man an ihrer Form. Im Baumenü und im Fenster beim Antippen hat jedes Gebäude zusätzlich ein Symbol (⛺ 🪓 ⛏️ 🪨 💎 …).'],
   ['Die Angriffe werden zu stark', 'Wachtürme und Kaserne verteidigen das Lager, die Bauhütte flickt den Zaun. Der Bogen (Taste Q) trifft aus der Entfernung, Munition kommt aus der Munitionswerkstatt.'],
 ];
 const KIDS_FAQ = [
@@ -4730,7 +4730,30 @@ const B_ICON = { tent: '⛺', lumber: '🪓', forester: '🌲', mine: '⛏️', 
   depot: '🚛', carter: '🛷', store: '📦', steel: '🔩', factory: '⚙️', orchard: '🍎', airport: '✈️' };
 const B_ICON_KIDS = { hunter: '🫐', smoke: '🍯', tannery: '🧶' };
 const bIcon = k => (G.kids && B_ICON_KIDS[k]) || B_ICON[k] || '';
+// Erkennungszeichen am Gebäude selbst: neben jedem Betrieb liegt, was er herstellt (Holzstapel, Kohle, Bretter …)
+const B_PROP = { mine: ['coal', 'coal', 'coal'], quarry: ['stone', 'stone', 'stone'], oremine: ['ore', 'ore', 'ore'], hunter: ['meat', 'fur', 'meat'], saw: ['plank', 'plank', 'plank'],
+  smoke: ['ration', 'meat', 'ration'], smelter: ['iron', 'iron', 'iron'], toolmaker: ['tools', 'tools', 'iron'], tannery: ['coat', 'fur', 'fur'], armory: ['ammo', 'ammo', 'ammo'], steel: ['steel', 'steel', 'steel'],
+  factory: ['parts', 'parts', 'steel'], forge: ['axe', 'sword', 'pick'], market: ['coin', 'coin', 'coin'], workshop: ['plank', 'tools', 'plank'], angler: ['fish', 'fish', 'fish'], cook: ['fish', 'portion', 'fish'],
+  server: ['portion', 'portion', 'portion'], outlet: ['portion', 'portion', 'portion'], orchard: ['fruit', 'fruit', 'fruit'], barracks: ['sword', 'bow', 'sword'], academy: ['tools', 'plank', 'coin'] };
+function drawProp(b){
+  const k = b.kind, r = b.r || 30, x = b.x - r * .85 - 22, y = b.y + 6;
+  if (k === 'lumber'){
+    // Holzstapel und ein Baumstumpf mit Axt
+    ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(x, y + 8, 22, 6, 0, 0, TAU); ctx.fill();
+    for (const [dx, dy] of [[-12, 0], [0, 0], [12, 0], [-6, -9], [6, -9], [0, -18]]){ ctx.fillStyle = '#8a5a32'; rr(ctx, x + dx - 6, y + dy - 4, 12, 9, 3); ctx.fill(); ctx.fillStyle = '#e0b277'; ctx.beginPath(); ctx.arc(x + dx + 4, y + dy + .5, 3.2, 0, TAU); ctx.fill(); ctx.strokeStyle = '#a8784a'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x + dx + 4, y + dy + .5, 1.6, 0, TAU); ctx.stroke(); }
+    const sx = b.x + r * .85 + 20, sy = b.y + 10; ctx.fillStyle = '#7a4e2a'; rr(ctx, sx - 9, sy - 8, 18, 12, 3); ctx.fill(); ctx.fillStyle = '#d8a86a'; ctx.beginPath(); ctx.ellipse(sx, sy - 8, 9, 4, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#5a3a22'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(sx - 2, sy - 9); ctx.lineTo(sx + 9, sy - 22); ctx.stroke(); ctx.fillStyle = '#b8c0cc'; ctx.beginPath(); ctx.moveTo(sx + 6, sy - 24); ctx.lineTo(sx + 14, sy - 20); ctx.lineTo(sx + 9, sy - 16); ctx.closePath(); ctx.fill();
+    ctx.restore(); return;
+  }
+  if (k === 'forester'){ ctx.save(); for (const [dx, h] of [[-10, 16], [4, 22], [16, 13]]){ ctx.fillStyle = '#5a3a22'; ctx.fillRect(x + dx - 1, y + 2, 2, 5); ctx.fillStyle = '#3a8a52'; ctx.beginPath(); ctx.moveTo(x + dx - 7, y + 3); ctx.lineTo(x + dx, y + 3 - h); ctx.lineTo(x + dx + 7, y + 3); ctx.closePath(); ctx.fill(); } ctx.restore(); return; }
+  if (k === 'store'){ ctx.save(); for (const [dx, dy] of [[-11, 0], [7, 0], [-2, -13]]){ ctx.fillStyle = '#9a7244'; ctx.fillRect(x + dx - 8, y + dy - 7, 16, 13); ctx.strokeStyle = '#5a3a22'; ctx.lineWidth = 1.5; ctx.strokeRect(x + dx - 8, y + dy - 7, 16, 13); ctx.beginPath(); ctx.moveTo(x + dx - 8, y + dy - 7); ctx.lineTo(x + dx + 8, y + dy + 6); ctx.stroke(); } ctx.restore(); return; }
+  if (k === 'carter'){ ctx.save(); ctx.fillStyle = '#7a5434'; rr(ctx, x - 16, y - 8, 32, 12, 3); ctx.fill(); ctx.strokeStyle = '#4a3020'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 20, y + 6); ctx.lineTo(x + 18, y + 6); ctx.quadraticCurveTo(x + 25, y + 6, x + 25, y - 1); ctx.stroke(); drawIcon(ctx, 'stone', x - 6, y - 11, 13); drawIcon(ctx, 'ore', x + 6, y - 11, 13); ctx.restore(); return; }
+  const P = B_PROP[k]; if (!P) return;
+  ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(x, y + 7, 18, 5, 0, 0, TAU); ctx.fill();
+  drawIcon(ctx, P[0], x - 8, y, 17); drawIcon(ctx, P[2], x + 8, y, 17); drawIcon(ctx, P[1], x, y - 11, 17); ctx.restore();
+}
 function drawNamePlate(id){
+  return; // keine Plaketten mehr – erkennbar ist ein Gebäude an seinem Warenstapel
   const b = G.buildings[id]; if (!b || !b.level || PLATE_SKIP.has(id) || (b.x === undefined)) return;
   const ic = bIcon(b.kind); if (!ic) return;
   const v = view(); if (b.x < v.x0 - 80 || b.x > v.x1 + 80 || b.y < v.y0 - 80 || b.y > v.y1 + 80) return;
@@ -4817,7 +4840,7 @@ function render(){
   for (const c of G.camps) if (inV(c.x, c.y, 200)) list.push([c.y - 60, drawCamp, c]);
   if ((G.epoch || 0) >= 2) for (const l of LAMPS) if (inV(l.x, l.y)) list.push([l.y, drawLamp, l]);
   if (G.trader) list.push([TRADER_POS.y, drawTrader, null]);
-  for (const id in G.buildings){ const b = G.buildings[id]; if (id === 'furnace') list.push([0, drawFurnace, null]); else if (b.level && !BDEFS[id].noCollide && id !== 'fishzone') list.push([b.y, drawBuilding, b]); }
+  for (const id in G.buildings){ const b = G.buildings[id]; if (id === 'furnace') list.push([0, drawFurnace, null]); else if (b.level && !BDEFS[id].noCollide && id !== 'fishzone'){ list.push([b.y, drawBuilding, b]); if (b.x !== undefined) list.push([b.y + 7, drawProp, b]); } }
   if (inV(FZ.counter.x, FZ.fenceY, 300)){
     list.push([FZ.fenceY, drawFence, null]);
     if (lvl('fishzone')){ list.push([FZ.table.y, drawTable, null]); for (let ci = 0; ci < nCounters(); ci++) list.push([FZ.cpos[ci].y, drawCounter, ci]); for (const b of FZ.braziers) list.push([b.y, drawBrazier, b]); }
