@@ -243,6 +243,8 @@
 .gitem{display:block;text-align:left;padding:7px 9px;margin:5px 0;border-radius:10px;background:#ffffff0d;border:1px solid #ffffff1a}.gitem.cur{border-color:#ffd27a;background:#ffd27a1a}.gitem b{display:block;font-size:13px}.gitem small{display:block;opacity:.8;font-size:11px}.trt{font-style:normal;font-size:10px;padding:1px 6px;border-radius:8px;background:#8fd3ff33;color:#bfe6ff;margin-left:4px}.dur{display:block;height:6px;border-radius:4px;background:#00000055;margin:5px 0 2px;overflow:hidden}.dur i{display:block;height:100%}.gacts{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;align-items:center}.gacts em{font-size:11px;color:#ffd27a;font-style:normal}.gbtn{border:1px solid #ffffff33;background:#ffffff14;color:#fff;border-radius:8px;padding:4px 8px;font-size:11px;cursor:pointer}.gbtn[disabled]{opacity:.5;cursor:default}.gbtn img{width:12px;height:12px;vertical-align:-2px}.gbtn.rcp{display:block;width:100%;text-align:left;margin:4px 0;padding:6px 9px}.gbtn.rcp b{display:block;font-size:12px}.gbtn.rcp small{display:block;opacity:.8}.gbtn.rcp em{display:block;font-style:normal;font-size:11px;color:#ffd27a}.gbtn.rcp.can{border-color:#7fd07a;background:#7fd07a22;opacity:1;cursor:pointer}.gbtn.rcp.locked{opacity:.4}.ghead{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.7;margin:10px 0 2px}
 #placeBar{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));z-index:30;background:rgba(14,30,52,.92);border:1px solid #ffffff33;border-radius:16px;padding:10px 14px;text-align:center;color:#fff;max-width:94vw}#placeBar.on{display:block}#placeBar span{display:block;font-weight:700;margin-bottom:6px}#placeBar .go{margin:0 4px;padding:10px 16px;font-size:15px}#placeBar .go[disabled]{opacity:.45}#placeBar small{display:block;opacity:.7;margin-top:6px;font-size:11px}
 @media (max-width:700px){#placeBar{bottom:auto;top:max(70px,env(safe-area-inset-top))}}
+.pbtn.qmark{border-color:#ffd27a!important;box-shadow:0 0 0 2px #ffd27a55;position:relative}.qtag{position:absolute;top:6px;right:8px;font-style:normal;font-size:10px;font-weight:800;background:#ffd27a;color:#3a2a10;border-radius:8px;padding:1px 7px}#bNewB.qpulse{animation:qp 1.2s infinite}@keyframes qp{50%{box-shadow:0 0 0 6px #ffd27a88}}
+#plList>.bgrp,#plList>.thead{grid-column:1/-1;text-align:left;margin:8px 0 2px}
 </style>
 </head>
 <body>
@@ -328,7 +330,7 @@
   <div class="startBtns"><button class="go alt" id="bBoardClose">ZURÜCK</button></div>
 </div></div>
 
-<div id="placeBar"><span id="placeTxt"></span><div><button class="go" id="bPlaceOk">✔ HIER BAUEN</button><button class="go alt" id="bPlaceNo">✖ ABBRECHEN</button></div><small>Lauf mit dem Helden, der Rahmen folgt · Enter = bauen · Esc = abbrechen</small></div>
+<div id="placeBar"><span id="placeTxt"></span><div><button class="go" id="bPlaceOk">✔ HIER BAUEN</button><button class="go alt" id="bPlaceFind">🔎 PLATZ SUCHEN</button><button class="go alt" id="bPlaceNo">✖ ABBRECHEN</button></div><small>Lauf mit dem Helden, der Rahmen folgt · Enter = bauen · Esc = abbrechen</small></div>
 <div class="screen" id="sPlot"><div class="card panel plotcard">
   <h2 id="plTitle">Bauplatz</h2><p id="plText"></p>
   <div id="plList"></div>
@@ -357,7 +359,7 @@
   <h2>Pause</h2><p>Das Eis wartet.</p>
   <button class="go" id="bResume">WEITER</button><button class="go alt" id="bRestart1">MENÜ</button>
   <div class="startBtns small"><button class="go alt" id="bBookP">📖 HANDBUCH</button><button class="go alt" id="bCoop">SPIELER 2 BEITRETEN</button><button class="go alt" id="bShareP">ZWISCHENSTAND TEILEN</button><button class="go alt" id="bExport">SPIELSTAND-CODE</button><button class="go alt" id="bSkin">GRAFIK: KENNEY</button><button class="go alt" id="bPad">ABSTAND OBEN: AUTO</button><button class="go alt lbOnly" id="bLbPause">IN BESTENLISTE EINTRAGEN</button></div>
-  <div class="ver"><span id="mapNo"></span> · Version 12.12. 3 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
+  <div class="ver"><span id="mapNo"></span> · Version 12.12. 4 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
 </div></div>
 
 <div class="screen" id="sOver"><div class="card panel">
@@ -733,7 +735,15 @@ for (const id in BDEFS){ const d = BDEFS[id]; if (id === 'furnace') continue; d.
 }
 const TENT_IDS = Object.keys(BDEFS).filter(id => /^tent\d+$/.test(id) && !BDEFS[id].plot);
 const PLOT_HOME = {}; for (const id in BDEFS) if (BDEFS[id].plot) PLOT_HOME[id] = { x: BDEFS[id].x, y: BDEFS[id].y, r: BDEFS[id].r };
-function resetPlotHomes(){ for (const id in PLOT_HOME){ BDEFS[id].x = PLOT_HOME[id].x; BDEFS[id].y = PLOT_HOME[id].y; } }
+// Feste Gebäude, die im freien Bauen ebenfalls über das Baumenü gesetzt werden (Ofen, Futterstelle, Zaun, Flugplatz, Wunder und Lore bleiben fest)
+const FIXED_KEEP = new Set(['furnace', 'wall', 'fishzone', 'angler', 'cook', 'server', 'outlet', 'depot', 'fence', 'wonder', 'rail', 'airport']);
+const PLACE_HOME = {}; for (const id in BDEFS) if (!BDEFS[id].plot && !FIXED_KEEP.has(id)) PLACE_HOME[id] = { x: BDEFS[id].x, y: BDEFS[id].y, r: BDEFS[id].r };
+const RAIL_HOME = { x: BDEFS.rail.x, y: BDEFS.rail.y };
+function resetPlotHomes(){ for (const H of [PLOT_HOME, PLACE_HOME]) for (const id in H){ BDEFS[id].x = H[id].x; BDEFS[id].y = H[id].y; } BDEFS.rail.x = RAIL_HOME.x; BDEFS.rail.y = RAIL_HOME.y; }
+const HOME_OF = id => PLOT_HOME[id] || PLACE_HOME[id];
+// Steht das Gebäude schon auf der Karte? (im freien Bauen erst nach dem Setzen)
+function isPlaced(id){ if (!G || !G.freeBuild) return true; if (id === 'rail') return isPlaced('mine'); if (!HOME_OF(id)) return true; const b = G.buildings[id]; return BDEFS[id].plot ? !!b.kind : !!b.placed; }
+const needsPlace = id => !!(G && G.freeBuild && PLACE_HOME[id] && !G.buildings[id].placed);
 // Lage der Futterstelle im Norden: Eissee, Schneidebank, Ausgabe, Zaun, Feuerkörbe
 const FZ = {
   lake: { x: -305, y: -600, rx: 135, ry: 62 },
@@ -1197,7 +1207,7 @@ function newGame(seed){
 
 function spotFree(x, y, pad = 60){
   if (Math.hypot(x, y) < 150 || inZone(x, y) || Math.abs(Math.hypot(x, y) - WR) < 40) return false;
-  for (const id in BDEFS){ let b = BDEFS[id]; if (b.plot && G && G.freeBuild){ if (G.genning) b = PLOT_HOME[id]; else if (!G.buildings[id].kind) continue; } if (dist(x, y, b.x, b.y) < b.r + pad) return false; const pp = b.padAt || [b.x, b.y + b.r + 46]; if (dist(x, y, pp[0], pp[1]) < 75) return false; }
+  for (const id in BDEFS){ let b = BDEFS[id]; if (G && G.freeBuild && (HOME_OF(id) || id === 'rail')){ if (G.genning) b = id === 'rail' ? { x: RAIL_HOME.x, y: RAIL_HOME.y, r: b.r } : HOME_OF(id); else if (!isPlaced(id)) continue; } if (dist(x, y, b.x, b.y) < b.r + pad) return false; const pp = b.padAt || [b.x, b.y + b.r + 46]; if (dist(x, y, pp[0], pp[1]) < 75) return false; }
   if (dist(x, y, 0, 108) < 70) return false;
   for (const n of G.nodes) if (Math.abs(n.x - x) < 45 && Math.abs(n.y - y) < 45 && dist(x, y, n.x, n.y) < (n.type === 'tree' ? 42 : 38)) return false;
   return Math.hypot(x, y) < G.worldR - 60;
@@ -1673,8 +1683,8 @@ let placing = null;
 const snapG = v => Math.round(v / GRID) * GRID;
 const plotQuota = () => { const ids = Object.keys(PLOT_HOME); const open = ids.filter(id => BDEFS[id].req()); return { open: open.length, used: ids.filter(id => G.buildings[id].kind).length, free: open.filter(id => !G.buildings[id].kind), next: Math.min(...ids.filter(id => !BDEFS[id].req()).map(id => BDEFS[id].need), 99) }; };
 const buildLimit = () => Math.max(WR + 650, G.heat + 250);
-function placeCheck(x, y){
-  const r = 34, R0 = Math.hypot(x, y), py = y + r + 46;
+function placeCheck(x, y, r = 34){
+  const  R0 = Math.hypot(x, y), py = y + r + 46;
   if (R0 < 190) return 'zu nah am Ofen';
   if (R0 > buildLimit()) return 'zu weit draußen (Ofen ausbauen)';
   if (inZone(x, y) || inZone(x, py)) return 'hier ist die Futterstelle';
@@ -1683,10 +1693,10 @@ function placeCheck(x, y){
   for (const g of [0, 90, 180, 270]){ const ga = g * Math.PI / 180, along = x * Math.cos(ga) + y * Math.sin(ga), perp = Math.abs(-x * Math.sin(ga) + y * Math.cos(ga)); if (along > 0 && perp < 62 && R0 < WR + 120) return 'hier ist der Weg zum Tor'; }
   if (dist(x, y, 0, 108) < 110 || dist(x, py, 0, 108) < 80) return 'vor dem Ofen bleibt Platz';
   for (const id in BDEFS){
-    const d = BDEFS[id], b = G.buildings[id]; if (d.plot && !b.kind) continue; if (!d.plot && !bVisible(id)) continue;
+    const d = BDEFS[id], b = G.buildings[id]; if (!isPlaced(id)) continue; if (!d.plot && !bVisible(id)) continue;
     const br = d.r || 0, pp = d.padAt || [b.x, b.y + br + 46];
     if (br && dist(x, y, b.x, b.y) < br + r + 34) return 'zu nah an ' + bName(id);
-    if (dist(x, y, pp[0], pp[1]) < r + 40 || dist(x, py, pp[0], pp[1]) < 60 || (br && dist(x, py, b.x, b.y) < br + 30)) return 'versperrt ' + bName(id);
+    if (dist(x, y, pp[0], pp[1]) < r + 62 || dist(x, py, pp[0], pp[1]) < 60 || (br && dist(x, py, b.x, b.y) < br + 30)) return 'versperrt ' + bName(id);
   }
   for (const n of G.nodes){ if (Math.abs(n.x - x) > 90 || Math.abs(n.y - y) > 140) continue; if (dist(x, y, n.x, n.y) < r + 22 * n.s || dist(x, py, n.x, n.y) < 34) return n.type === 'tree' || n.type === 'apple' || n.type === 'bush' ? 'Bäume oder Büsche im Weg' : 'Felsen im Weg'; }
   for (const u of G.ruins) if (dist(x, y, u.x, u.y) < 90) return 'Ruine im Weg';
@@ -1697,36 +1707,84 @@ function openBuildMenu(){
   if (!G.started || !G.freeBuild || G.over) return;
   plotId = '__new'; G.paused = true; renderPlot(); $('sPlot').classList.add('on');
 }
-function startPlacing(k){ placing = { kind: k, x: 0, y: 0, why: '' }; updatePlacing(0, true); $('placeBar').classList.add('on'); toast(`🏗 ${KIND_NAME[k]}: Lauf dorthin, wo es stehen soll – der Rahmen zeigt den Platz.`, '', 3); }
+// Was die aktuelle Aufgabe bauen lassen will (aus den Prüf-Funktionen der Aufgabe gelesen)
+function questWants(){
+  const q = QL()[G.questIdx], ids = new Set(), kinds = new Set(); if (!q) return { ids, kinds };
+  const src = [q.done, q.p, q.tgt].filter(Boolean).map(f => f.toString()).join(' ');
+  for (const m of src.matchAll(/(?:lvl|padPos)\('(\w+)'\)/g)) if (BDEFS[m[1]]) ids.add(m[1]);
+  for (const m of src.matchAll(/(?:kLvl|kCount)\('(\w+)'\)/g)) kinds.add(m[1]);
+  return { ids, kinds };
+}
+const questNeedsPlace = () => { if (!G || !G.freeBuild) return null; const w = questWants(); for (const id of w.ids) if (needsPlace(id) && BDEFS[id].req() && bVisible(id)) return id; for (const k of w.kinds) if (!kCount(k) && plotQuota().free.length && kindAvail(k)) return 'k:' + k; return null; };
+// Für Sammelbetriebe: was in Reichweite liegt
+const RANGE_RES = { lumber: ['tree', 'Bäume'], lumber2: ['tree', 'Bäume'], forester: ['tree', 'Bäume'], mine: ['coal', 'Kohlefelsen'], quarry: ['stone', 'Steinfelsen'], oremine: ['ore', 'Erzadern'], hunter: ['bush', 'Beerenbüsche'] };
+function rangeInfo(id, x, y){
+  const k = (BDEFS[id] && BDEFS[id].plot) ? G.buildings[id].kind : id, rr = RANGE_RES[k] || RANGE_RES[id]; if (!rr) return '';
+  if ((k === 'hunter' || id === 'hunter' || id === 'hunter2') && !G.kids){ const n = G.herds.filter(hd => !hd.gone && dist(hd.x, hd.y, x, y) < 1100 * LS).length; return ` · 🦌 ${n} Herden in Reichweite`; }
+  const R = 750 * LS; let n = 0; for (const nd of G.nodes) if (nd.type === rr[0] && nd.amount > 0 && Math.abs(nd.x - x) < R && Math.abs(nd.y - y) < R && dist(nd.x, nd.y, x, y) < R) n++;
+  return ` · ${n} ${rr[1]} in Reichweite`;
+}
+const placingName = P => P.id ? BDEFS[P.id].name : KIND_NAME[P.kind];
+const placingR = P => P.id ? (BDEFS[P.id].r || 34) : 34;
+function startPlacing(k){
+  placing = typeof k === 'object' ? { ...k, x: 0, y: 0, why: '' } : { kind: k, x: 0, y: 0, why: '' };
+  updatePlacing(0, true); $('placeBar').classList.add('on'); toast(`🏗 ${placingName(placing)}: Lauf dorthin, wo es stehen soll – oder tippe „Platz suchen“.`, '', 3);
+}
 function cancelPlacing(){ placing = null; $('placeBar').classList.remove('on'); }
+// Nächsten passenden Rasterplatz suchen (Spirale um einen Punkt)
+function findSpot(x0, y0, r = 34, maxR = 900){
+  const cx = snapG(x0), cy = snapG(y0); if (!placeCheck(cx, cy, r)) return [cx, cy];
+  for (let ring = 1; ring * GRID <= maxR; ring++) for (let i = -ring; i <= ring; i++) for (const [dx, dy] of [[i, -ring], [i, ring], [-ring, i], [ring, i]]){
+    const x = cx + dx * GRID, y = cy + dy * GRID; if (!placeCheck(x, y, r)) return [x, y];
+  }
+  return null;
+}
 function updatePlacing(dt, force){
-  if (!placing) return; const h = G.hero;
-  if (h.moving || force || placing.d === undefined) placing.d = h.dir;
-  const D = 120, x = snapG(h.x + Math.cos(placing.d) * D), y = snapG(h.y + Math.sin(placing.d) * D - 20);
-  if (x !== placing.x || y !== placing.y || force || (placing.t = (placing.t || 0) + dt) > .5){ placing.t = 0; placing.x = x; placing.y = y; placing.why = placeCheck(x, y); }
-  $('placeTxt').textContent = placing.why ? `✖ ${placing.why}` : `✔ ${KIND_NAME[placing.kind]} kann hier stehen`; $('placeTxt').style.color = placing.why ? '#ffb0a0' : '#a8f0a0';
+  if (!placing) return; const h = G.hero, r = placingR(placing);
+  if (h.moving) placing.hold = false;
+  if (!placing.hold){
+    if (h.moving || force || placing.d === undefined) placing.d = h.dir;
+    const D = 120 + Math.max(0, r - 34), x = snapG(h.x + Math.cos(placing.d) * D), y = snapG(h.y + Math.sin(placing.d) * D - 20);
+    if (x !== placing.x || y !== placing.y || force || (placing.t = (placing.t || 0) + dt) > .5){ placing.t = 0; placing.x = x; placing.y = y; placing.why = placeCheck(x, y, r); placing.info = placing.why ? '' : rangeInfo(placing.id || placing.kind, x, y); }
+  }
+  $('placeTxt').textContent = placing.why ? `✖ ${placing.why}` : `✔ ${placingName(placing)} kann hier stehen${placing.info || ''}`; $('placeTxt').style.color = placing.why ? '#ffb0a0' : '#a8f0a0';
   $('bPlaceOk').disabled = !!placing.why;
 }
+function suggestPlacing(){
+  if (!placing) return; const H = placing.id && HOME_OF(placing.id), r = placingR(placing);
+  // Erst nahe beim Helden suchen, sonst nahe der ursprünglichen Stelle des Gebäudes
+  const sp = findSpot(placing.x || G.hero.x, placing.y || G.hero.y, r, 500) || (H && findSpot(H.x, H.y, r, 900));
+  if (!sp){ toast('In der Nähe ist kein Platz frei – lauf ein Stück weiter.', 'bad', 2.2); return; }
+  placing.x = sp[0]; placing.y = sp[1]; placing.hold = true; placing.why = ''; placing.info = rangeInfo(placing.id || placing.kind, sp[0], sp[1]); updatePlacing(0); sfx('put');
+}
+function railPos(){ if (!G.freeBuild || !G.buildings.mine.placed) return; const m = G.buildings.mine, x = Math.round(lerp(m.x, RAIL_B[0], .45)), y = Math.round(lerp(m.y, RAIL_B[1], .45)); BDEFS.rail.x = G.buildings.rail.x = x; BDEFS.rail.y = G.buildings.rail.y = y; }
+function placeFixed(id, x, y){ const d = BDEFS[id], b = G.buildings[id]; d.x = b.x = x; d.y = b.y = y; b.placed = true; if (id === 'mine') railPos(); }
+// Für Tests und den Bot: Gebäude automatisch nahe seiner alten Stelle setzen
+function autoPlace(id){ if (!needsPlace(id) || !BDEFS[id].req() || !bVisible(id)) return false; const H = HOME_OF(id), sp = findSpot(H.x, H.y, BDEFS[id].r || 34, 1400); if (!sp) return false; placeFixed(id, sp[0], sp[1]); return true; }
 function confirmPlacing(){
-  if (!placing) return; placing.why = placeCheck(placing.x, placing.y); if (placing.why){ sfx('hit'); return; }
-  const q = plotQuota(), id = q.free[0]; if (!id){ toast('Kein Gebäude mehr frei – baue den Ofen aus.', 'bad', 2.4); cancelPlacing(); return; }
-  const k = placing.kind, d = BDEFS[id], b = G.buildings[id];
-  d.x = b.x = placing.x; d.y = b.y = placing.y; b.kind = k; b.level = 0; b.paid = {}; b.r = d.r;
+  if (!placing) return; const r = placingR(placing); placing.why = placeCheck(placing.x, placing.y, r); if (placing.why){ sfx('hit'); updatePlacing(0); return; }
+  let id = placing.id;
+  if (id){ if (!needsPlace(id)){ cancelPlacing(); return; } placeFixed(id, placing.x, placing.y); }
+  else {
+    const q = plotQuota(); id = q.free[0]; if (!id){ toast('Kein Gebäude mehr frei – baue den Ofen aus.', 'bad', 2.4); cancelPlacing(); return; }
+    const d = BDEFS[id], b = G.buildings[id]; d.x = b.x = placing.x; d.y = b.y = placing.y; b.kind = placing.kind; b.level = 0; b.paid = {}; b.r = d.r;
+  }
+  const b = G.buildings[id], nm = placingName(placing);
   sfx('build'); burst(b.x, b.y, '#ffd27a', 16, 120); cancelPlacing(); G.markPad = id;
-  toast(`📐 ${KIND_NAME[k]} abgesteckt – bring das Material zum Bauplatz!`, '', 2.6);
+  toast(`📐 ${nm} abgesteckt – bring das Material zum Bauplatz!`, '', 2.6);
 }
 function drawPlacing(){
-  if (!placing) return; const { x, y, why } = placing, ok = !why, col = ok ? '120,230,120' : '255,110,90';
+  if (!placing) return; const { x, y, why } = placing, ok = !why, col = ok ? '120,230,120' : '255,110,90', pr = placingR(placing), half = pr + 12, nm = placingName(placing);
   ctx.save();
   // Raster rund um den Rahmen
   ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1;
   for (let i = -3; i <= 3; i++){ ctx.beginPath(); ctx.moveTo(x + i * GRID - GRID / 2, y - 3.5 * GRID); ctx.lineTo(x + i * GRID - GRID / 2, y + 3.5 * GRID); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x - 3.5 * GRID, y + i * GRID - GRID / 2); ctx.lineTo(x + 3.5 * GRID, y + i * GRID - GRID / 2); ctx.stroke(); }
   ctx.fillStyle = `rgba(${col},.22)`; ctx.strokeStyle = `rgba(${col},.95)`; ctx.lineWidth = 3; ctx.setLineDash([10, 6]);
-  ctx.fillRect(x - GRID, y - GRID, GRID * 2, GRID * 2); ctx.strokeRect(x - GRID, y - GRID, GRID * 2, GRID * 2); ctx.setLineDash([]);
+  ctx.fillRect(x - half, y - half, half * 2, half * 2); ctx.strokeRect(x - half, y - half, half * 2, half * 2); ctx.setLineDash([]);
   // Bauplatz-Markierung (dort wird später das Material abgelegt)
-  ctx.beginPath(); ctx.ellipse(x, y + 34 + 46, 30, 14, 0, 0, TAU); ctx.stroke();
-  ctx.font = 'bold 15px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(14,30,52,.85)'; const tw = ctx.measureText(KIND_NAME[placing.kind]).width + 24; rr(ctx, x - tw / 2, y - GRID - 36, tw, 26, 9); ctx.fill();
-  ctx.fillStyle = ok ? '#c8ffc0' : '#ffc0b0'; ctx.fillText(KIND_NAME[placing.kind], x, y - GRID - 18);
+  ctx.beginPath(); ctx.ellipse(x, y + pr + 46, 30, 14, 0, 0, TAU); ctx.stroke();
+  ctx.font = 'bold 15px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(14,30,52,.85)'; const tw = ctx.measureText(nm).width + 24; rr(ctx, x - tw / 2, y - half - 36, tw, 26, 9); ctx.fill();
+  ctx.fillStyle = ok ? '#c8ffc0' : '#ffc0b0'; ctx.fillText(nm, x, y - half - 18);
   ctx.restore();
 }
 // ---------- Bauplatz-Fenster: auswählen, abreißen, umbauen ----------
@@ -1738,16 +1796,37 @@ function openPlot(id){
 }
 function renderPlot(){
   if (plotId === '__new'){
-    const list = $('plList'), q = plotQuota(); list.innerHTML = ''; $('bPlotDemo').style.display = 'none';
-    $('plTitle').textContent = 'Neues Gebäude';
-    $('plText').textContent = q.free.length ? `Wähle, was entstehen soll. Danach läufst du mit dem Helden dorthin, wo es stehen soll – ein Rahmen auf dem Raster zeigt den Platz. Frei: ${q.free.length} von ${q.open} Gebäuden${q.next < 99 ? ` · mehr ab Ofen Stufe ${q.next}` : ''}.` : `Alle ${q.open} Gebäude sind schon vergeben.${q.next < 99 ? ` Ab Ofen Stufe ${q.next} darfst du weitere bauen.` : ''} Du kannst bestehende Gebäude abreißen oder umbauen (🔨 daneben stellen).`;
-    for (const [k, , n, desc] of plotKinds()){
-      const ok = kindAvail(k) && q.free.length > 0, btn = document.createElement('button'); btn.className = 'pbtn'; btn.disabled = !ok;
+    const list = $('plList'), q = plotQuota(), w = questWants(); list.innerHTML = ''; $('bPlotDemo').style.display = 'none';
+    $('plTitle').textContent = 'Baumenü';
+    $('plText').textContent = 'Wähle, was entstehen soll. Danach läufst du mit dem Helden dorthin, wo es stehen soll – ein Rahmen auf dem Raster zeigt den Platz. 📌 = gehört zur aktuellen Aufgabe.';
+    const add = (title, desc, cost, ok, mark, onPick, cls) => {
+      const btn = document.createElement('button'); btn.className = 'pbtn' + (mark ? ' qmark' : '') + (cls || ''); btn.disabled = !ok;
       const t1 = document.createElement('b'), t2 = document.createElement('small'), t3 = document.createElement('div'); t3.className = 'pc';
-      const cnt = kCount(k); t1.textContent = n + (cnt ? ` (schon ${cnt}×)` : ''); t2.textContent = desc;
-      t3.textContent = kindAvail(k) ? 'Stufe 1: ' + costTxt(kindDef(k).levels[0]) : (REQ_TXT[k] || 'noch gesperrt');
-      btn.append(t1, t2, t3); btn.onclick = () => { closePlot(); startPlacing(k); }; list.appendChild(btn);
+      t1.textContent = (mark ? '📌 ' : '') + title; t2.textContent = desc; t3.textContent = cost; btn.append(t1, t2, t3); if (mark){ const m = document.createElement('i'); m.className = 'qtag'; m.textContent = 'Aufgabe'; btn.prepend(m); }
+      btn.onclick = () => { closePlot(); onPick(); }; return btn;
+    };
+    const head = t => { const h = document.createElement('div'); h.className = 'bgrp'; h.textContent = t; list.appendChild(h); };
+    // Eine Liste je Gebäudeart: zuerst das feste Gebäude dieser Art (falls noch zu setzen), sonst ein weiteres aus dem Kontingent
+    const order = []; for (const [, ids] of BUILD_GROUPS) for (const id of ids){ const k = G.buildings[id].kind; if (PLACE_HOME[id] && bVisible(id) && !order.includes(k)) order.push(k); }
+    for (const [k] of plotKinds()) if (!order.includes(k)) order.push(k);
+    const pk = Object.fromEntries(plotKinds().map(x => [x[0], x])), rows = [];
+    for (const k of order){
+      const fixedIds = Object.keys(PLACE_HOME).filter(id => G.buildings[id].kind === k && bVisible(id));
+      const fx = fixedIds.find(id => needsPlace(id) && BDEFS[id].req()), fxLock = fixedIds.find(id => needsPlace(id));
+      const mark = w.kinds.has(k) || fixedIds.some(id => w.ids.has(id) && needsPlace(id));
+      const cnt = kCount(k), extra = pk[k] && kindAvail(k) && q.free.length > 0;
+      const nm = (fx ? BDEFS[fx].name : pk[k] ? pk[k][2] : BDEFS[fixedIds[0]].name) + (cnt && !fx ? ` (schon ${cnt}×)` : '');
+      const desc = pk[k] ? pk[k][3] : (ROLE_TXT[fixedIds[0]] || '');
+      const cOf = c => Object.keys(c).length ? 'Stufe 1: ' + costTxt(c) : 'Stufe 1: kostenlos';
+      if (fx) rows.push({ mark, ok: true, el: () => add(nm, desc, cOf(levelsOf(fx)[0]), true, mark, () => startPlacing({ id: fx })) });
+      else if (extra) rows.push({ mark, ok: true, el: () => add(nm, desc + (cnt ? ' · zusätzliches Gebäude' : ''), cOf(kindDef(k).levels[0]), true, mark, () => startPlacing(k)) });
+      else { const why = fxLock ? (FIX_REQ[fxLock] || 'noch gesperrt') : pk[k] ? (kindAvail(k) ? `kein Platz frei${q.next < 99 ? ` · mehr ab Ofen Stufe ${q.next}` : ''}` : (REQ_TXT[k] || 'noch gesperrt')) : null; if (why) rows.push({ mark, ok: false, el: () => add(nm, desc, '🔒 ' + why, false, mark, () => {}) }); }
     }
+    const m = rows.filter(r => r.mark), o = rows.filter(r => !r.mark && r.ok), l = rows.filter(r => !r.mark && !r.ok);
+    if (m.length){ head('📌 Für die aktuelle Aufgabe'); m.forEach(r => list.appendChild(r.el())); }
+    head(q.open ? `Bauen · weitere Gebäude: ${q.free.length} von ${q.open} frei${q.next < 99 ? ` (mehr ab Ofen Stufe ${q.next})` : ''}` : `Bauen${q.next < 99 ? ` · zusätzliche Gebäude ab Ofen Stufe ${q.next}` : ''}`);
+    if (o.length) o.forEach(r => list.appendChild(r.el())); else { const e = document.createElement('p'); e.className = 'thead'; e.textContent = 'Gerade kann nichts Neues gesetzt werden.'; list.appendChild(e); }
+    if (l.length){ head('Noch gesperrt'); l.slice(0, 10).forEach(r => list.appendChild(r.el())); }
     return;
   }
   const b = G.buildings[plotId], built = !!b.kind, list = $('plList'); list.innerHTML = '';
@@ -2176,7 +2255,7 @@ function levelsOf(id){
   return (LV_CACHE[key] = base.concat([e1, e2, e3]));
 }
 const maxLv = id => { if (id === 'airport') return airMax(); const b = G.buildings[id], base = baseLevels(id).length; return base + (EPOCH_KINDS.has(b.kind) && base ? Math.min(3, G.epoch || 0) : 0); };
-function padPos(id){ const b = G.buildings[id], d = BDEFS[id]; if (!bVisible(id)) return null; if (id === 'furnace' && furnaceCapped()) return null; if (id === 'fence' && G.fish.broken && lvl('fishzone')) return padXY(id); if (d.plot && !b.kind) return d.req() && !G.freeBuild ? padXY(id) : null; if (id !== 'furnace' && b.level >= maxLv(id)) return null; if (!d.req()) return null; return padXY(id); }
+function padPos(id){ const b = G.buildings[id], d = BDEFS[id]; if (!bVisible(id)) return null; if (!d.plot && !isPlaced(id)) return null; if (id === 'furnace' && furnaceCapped()) return null; if (id === 'fence' && G.fish.broken && lvl('fishzone')) return padXY(id); if (d.plot && !b.kind) return d.req() && !G.freeBuild ? padXY(id) : null; if (id !== 'furnace' && b.level >= maxLv(id)) return null; if (!d.req()) return null; return padXY(id); }
 function getCost(id){ const L = G.buildings[id].level; return id === 'fence' && G.fish.broken ? { wood: 10 } : id === 'furnace' && L >= 5 ? furnaceCost(L) : BDEFS[id].plot && !G.buildings[id].kind ? {} : levelsOf(id)[L]; }
 function nearestHole(){ let best = null, bd = 1e9; for (const h of G.fish.holes){ const d = dist(h.x, h.y, G.hero.x, G.hero.y); if (d < bd){ bd = d; best = h; } } return best && { x: best.x, y: best.y, type: 'hole' }; }
 function padXY(id){ const b = G.buildings[id], d = BDEFS[id]; if (id === 'furnace') return { x: d.pad[0], y: d.pad[1] }; if (d.padAt) return { x: d.padAt[0], y: d.padAt[1] }; return b.level === 0 ? { x: b.x, y: b.y } : { x: b.x, y: b.y + b.r + 46 }; }
@@ -2731,6 +2810,7 @@ const TIPS = [
   { id: 'forge', t: 'Ausrüstung schmieden', kx: 'Die Schmiede stellt bessere Äxte, Spitzhacken, Angeln und warme Kleidung her. Öffne sie über ★ und den Reiter „⚒ Werkbank“ (am PC Taste E).', x: 'Die Schmiede stellt bessere Äxte, Spitzhacken, Waffen und Kleidung her. Öffne sie über ★ und den Reiter „⚒ Werkbank“ (am PC Taste E).', w: () => lvl('forge') > 0 },
   { id: 'forester', t: 'Bäume wachsen nicht nach', x: 'Gefällte Bäume sind weg. Eine Forsthütte pflanzt neue – bau sie in die Nähe deiner Holzfäller, bevor der Wald leer ist.', w: () => BDEFS.forester.req() && !kCount('forester') },
   { id: 'market', t: 'Lieferverträge', x: 'Am Handelsposten (📜, Taste H) schließt du Verträge: Händler liefern alle 30 Sekunden Rohstoffe gegen Münzen. Ideal, wenn eine Produktion hinterherhinkt.', w: () => lvl('market') > 0 },
+  { id: 'place', t: 'Gebäude selbst setzen', x: 'Für diese Aufgabe muss ein neues Gebäude her. Tippe auf 🏗 (Taste F) – im Baumenü ist es mit 📌 markiert. Dann lauf mit dem Helden an die gewünschte Stelle (oder tippe „Platz suchen“) und bestätige mit „Hier bauen“.', w: () => !!questNeedsPlace() },
   { id: 'craft', t: 'Werkbank', x: 'Deine Werkzeuge und Waffen nutzen sich ab. Im Reiter „⚒ Werkbank“ (Taste E) siehst du die Haltbarkeit, reparierst, stellst neue Stücke her oder legst Fundstücke aus Ruinen an.', kx: 'Deine Werkzeuge nutzen sich ab. Im Reiter „⚒ Werkbank“ (Taste E) siehst du, wie lange sie noch halten, und kannst sie reparieren oder neue bauen.', w: () => (G.inv || []).some(i => i.dur < i.max * .5) || (G.found || 0) > 0 },
   { id: 'k_bush', t: 'Beeren pflücken', x: 'Die Büsche mit roten Beeren kannst du im Vorbeigehen abernten – ganz ohne Werkzeug. Beeren zählen als Nahrung (wie Fleisch) und wachsen nach.', kx: 'Siehst du die Büsche mit roten Beeren? Lauf einfach hin – du pflückst automatisch. Beeren und Äpfel machen alle im Lager satt.', w: () => G.t > 25 && G.nodes.some(n => n.type === 'bush') },
   { id: 'k_air', t: 'Ein Flugplatz!', x: 'Weit draußen im Südwesten kannst du jetzt den Flugplatz bauen. Rettungsflugzeuge fliegen dort Menschen aus und bringen bei jeder Landung Hilfsgüter mit.', kx: 'Du kannst jetzt weit draußen im Südwesten den Flugplatz bauen. Dort holen Rettungsflugzeuge die Menschen ab, für die im Lager kein Platz ist.', w: () => BDEFS.airport.req() && !lvl('airport') },
@@ -3655,7 +3735,7 @@ function saveData(){
     convOff: G.convOff || {}, ruinsDone: G.ruins.map((r, i) => r.looted ? i : -1).filter(i => i >= 0), ruinsLooted: G.ruinsLooted || 0, relics: G.relics || {}, relicAt: G.relicAt || null, emiles: G.emiles || {}, wonderDone: !!G.wonderDone, gear: G.gear, weapon: G.weapon || 'sword', made: G.made, chapter: G.chapter, planksMade: G.planksMade, rationsMade: G.rationsMade, endless: G.endless, won: G.won, shardsGiven: G.shardsGiven || 0, skills: G.skills, tech: G.tech, miles: G.miles, wallHp: G.wall.hp.map(Math.round),
     hero: { x: h.x, y: h.y, hp: h.hp, warmth: h.warmth, carry: h.carry, xp: h.xp, level: h.level, sp: h.sp },
     coop: h2 ? { x: h2.x, y: h2.y, hp: h2.hp, warmth: h2.warmth, carry: h2.carry } : null,
-    b: Object.fromEntries(Object.entries(G.buildings).map(([k, b]) => [k, BDEFS[k].plot ? (G.freeBuild && b.kind ? [b.level, b.paid, b.kind, b.x, b.y] : [b.level, b.paid, b.kind]) : [b.level, b.paid]])), fb: G.freeBuild ? 1 : 0,
+    b: Object.fromEntries(Object.entries(G.buildings).map(([k, b]) => [k, BDEFS[k].plot ? (G.freeBuild && b.kind ? [b.level, b.paid, b.kind, b.x, b.y] : [b.level, b.paid, b.kind]) : (G.freeBuild && b.placed ? [b.level, b.paid, b.x, b.y] : [b.level, b.paid])])), fb: G.freeBuild ? 1 : 0,
     nodes: G.nodes.filter(n => !n.fresh).map(n => [n.amount, Math.round(n.type === 'tree' ? (n.grow || 0) : n.regrow)]),
     planted: G.nodes.filter(n => n.fresh).map(n => [Math.round(n.x), Math.round(n.y), +n.s.toFixed(2), n.amount, Math.round(n.type === 'tree' ? (n.grow || 0) : Math.min(9999, n.regrow || 0)), Math.round(n.growMax || 1), n.type]),
     surv: G.survivors.map(s => ({ id: s.id, name: s.name, coat: s.coat, x: Math.round(s.x), y: Math.round(s.y), mode: s.mode, hp: s.hp, cold: s.cold, bed: s.bed, job: s.job })),
@@ -3678,7 +3758,9 @@ function loadGame(){
   if (Array.isArray(d.inv)){ G.inv = d.inv; G.eq = d.eq || {}; itemSeq = Math.max(1, ...G.inv.map(i => i.id + 1)); syncGear(); } else initInv();
   if (d.coop) joinP2(d.coop);
   for (const k in d.b) if (G.buildings[k]){ const B = G.buildings[k]; B.level = d.b[k][0]; B.paid = Object.assign({}, d.b[k][1]); if (BDEFS[k].plot && d.fb && d.b[k][3] !== undefined){ B.x = BDEFS[k].x = d.b[k][3]; B.y = BDEFS[k].y = d.b[k][4]; }
+    if (!BDEFS[k].plot && d.fb && d.b[k][2] !== undefined && PLACE_HOME[k]){ B.x = BDEFS[k].x = d.b[k][2]; B.y = BDEFS[k].y = d.b[k][3]; B.placed = true; }
     if (BDEFS[k].plot) B.kind = d.b[k][2] !== undefined ? d.b[k][2] : (B.level > 0 || Object.keys(B.paid).length ? 'tent' : ''); }
+  railPos();
   expandWorld();
   for (const i of d.ruinsDone || []) if (G.ruins[i]) G.ruins[i].looted = true;
   G.relics = d.relics || {}; if (d.relicAt){ G.relicAt = d.relicAt; markRelics(); } else assignRelics();
@@ -4923,7 +5005,7 @@ function drawBuilder(w){
 }
 const RAIL_A = [325 * LS, -40 * LS], RAIL_B = [70, 52];
 function drawRail(){
-  const [ax, ay] = RAIL_A, [bx, by] = RAIL_B, len = dist(ax, ay, bx, by), nx = -(by - ay) / len, ny = (bx - ax) / len;
+  const [ax, ay] = G.freeBuild ? [G.buildings.mine.x, G.buildings.mine.y + 10] : RAIL_A, [bx, by] = RAIL_B, len = dist(ax, ay, bx, by), nx = -(by - ay) / len, ny = (bx - ax) / len;
   ctx.strokeStyle = '#5a3a22'; ctx.lineWidth = 3;
   for (let d = 0; d <= len; d += 14){ const t = d / len, x = lerp(ax, bx, t), y = lerp(ay, by, t); ctx.beginPath(); ctx.moveTo(x - nx * 9, y - ny * 9); ctx.lineTo(x + nx * 9, y + ny * 9); ctx.stroke(); }
   ctx.strokeStyle = '#8a8f9c'; ctx.lineWidth = 2;
@@ -4993,7 +5075,7 @@ function hud(){
   const bd = $('spBadge'); bd.style.display = h.sp > 0 ? 'block' : 'none'; bd.textContent = h.sp;
   $('bTech').style.display = lvl('academy') ? '' : 'none';
   const camp = campCount(); $('rPeople').textContent = `${camp}/${bedCap()}${G.evacuated ? ` · ✈${G.evacuated}` : ''}`;
-  $('bPlotHere').style.display = G.started && nearPlot() ? '' : 'none'; $('bNewB').style.display = G.started && G.freeBuild && !placing ? '' : 'none';
+  $('bPlotHere').style.display = G.started && nearPlot() ? '' : 'none'; $('bNewB').style.display = G.started && G.freeBuild && !placing ? '' : 'none'; $('bNewB').classList.toggle('qpulse', !!questNeedsPlace());
   $('bContract').style.display = G.started && nearMarket() ? '' : 'none';
   if (G.started && nearMarket() && !(G.flags || {}).contractHint){ (G.flags = G.flags || {}).contractHint = true; toast('📜 Am Handelsposten kannst du Lieferverträge abschließen (Knopf 📜 oben rechts oder Taste H).', 'big', 4); }
   $('bGuard').style.display = lvl('barracks') ? '' : 'none'; $('bGuard').classList.toggle('act', !!G.guardFollow); $('bGuard').textContent = G.guardFollow ? '⚔' : '🛡';
@@ -5017,7 +5099,7 @@ function hud(){
   $('hpBar').firstElementChild.style.width = h.hp / h.maxHp * 100 + '%';
   $('warmBar').firstElementChild.style.width = h.warmth + '%';
   const q = QL()[G.questIdx];
-  if (q){ $('qHead').textContent = q.endless ? 'ENDLOS' : `AUFGABE ${G.questIdx + 1} / ${QL().length - 1}`; $('qText').textContent = kidify(typeof q.t === 'function' ? q.t() : q.t); $('qProg').textContent = q.n ? `${Math.min(q.n, Math.max(0, q.p()))} / ${q.n}` : ''; }
+  if (q){ $('qHead').textContent = q.endless ? 'ENDLOS' : `AUFGABE ${G.questIdx + 1} / ${QL().length - 1}`; $('qText').textContent = kidify(typeof q.t === 'function' ? q.t() : q.t) + (questNeedsPlace() ? ' · erst im 🏗 Baumenü setzen' : ''); $('qProg').textContent = q.n ? `${Math.min(q.n, Math.max(0, q.p()))} / ${q.n}` : ''; }
   else { $('qHead').textContent = 'ENDLOS'; $('qText').textContent = 'Halte die Siedlung so lange wie möglich am Leben.'; $('qProg').textContent = `Nächte überlebt: ${G.nightsSurvived}`; }
   // Warnungen: am Handy kurz, am PC ausführlich
   const w = $('warn'), kurz = innerWidth < 700 || innerHeight < 520;
@@ -5490,7 +5572,7 @@ $('bSkin').onclick = () => { skinKenney = !skinKenney; try { localStorage.setIte
 skinLabel();
 $('bPlotDemo').onclick = () => { if (plotId && plotId !== '__new' && G.buildings[plotId].kind){ demolish(plotId); renderPlot(); } };
 $('bPlotHere').onclick = () => { const id = nearPlot(); if (id) openPlot(id); };
-$('bNewB').onclick = () => openBuildMenu(); $('bPlaceOk').onclick = () => confirmPlacing(); $('bPlaceNo').onclick = () => cancelPlacing();
+$('bNewB').onclick = () => openBuildMenu(); $('bPlaceOk').onclick = () => confirmPlacing(); $('bPlaceNo').onclick = () => cancelPlacing(); $('bPlaceFind').onclick = () => suggestPlacing();
 $('bTradeClose').onclick = () => { $('sTrade').classList.remove('on'); G.paused = false; };
 $('bContractClose').onclick = () => { $('sContract').classList.remove('on'); G.paused = false; };
 $('bContract').onclick = () => openContracts();
@@ -5550,7 +5632,7 @@ requestAnimationFrame(frame);
 // Als App installierbar und offline spielbar, wenn die Seite öffentlich über https läuft
 if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
 // Zugriff für automatische Tests
-window.LG = { relocate, get site(){ return site; }, set site(v){ site = v; }, applyMode, onHumanDown, spawnRaider, updateRaids, toggleGuard, showStory, openTrade, get modeSel(){ return modeSel; }, joinP2, leaveP2, resultTag, parseResult, resultText, encodeSave, decodeSave, saveData, viaGate, WR, get G(){ return G; }, update, start, completeBuilding, QUESTS, BDEFS, getCost, padPos, buySkill, buyTech, SKILLS, TECHS, FZ, saveGame, loadGame, openPanel, closePanel };
+window.LG = { needsPlace, autoPlace, questNeedsPlace, relocate, get site(){ return site; }, set site(v){ site = v; }, applyMode, onHumanDown, spawnRaider, updateRaids, toggleGuard, showStory, openTrade, get modeSel(){ return modeSel; }, joinP2, leaveP2, resultTag, parseResult, resultText, encodeSave, decodeSave, saveData, viaGate, WR, get G(){ return G; }, update, start, completeBuilding, QUESTS, BDEFS, getCost, padPos, buySkill, buyTech, SKILLS, TECHS, FZ, saveGame, loadGame, openPanel, closePanel };
 window.__BDEFS = BDEFS;
 </script>
 </body>

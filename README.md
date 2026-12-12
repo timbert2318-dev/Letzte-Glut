@@ -344,6 +344,15 @@ In neuen Spielen gibt es keine festen Bauplätze mehr.
 - **„✔ Hier bauen“ (Enter)** steckt den Bauplatz ab. Danach bringst du wie gewohnt das Material. „✖ Abbrechen“ (Esc) bricht ab.
 - **Wie viele Gebäude du setzen darfst,** bestimmt weiterhin die Ofenstufe, wie früher die Zahl der Bauplätze. Insgesamt sind es 46. Der Bauen-Tab zeigt, wie viele noch frei sind.
 - **Abreißen und Umbauen** gehen wie bisher mit 🔨 neben dem Gebäude. Ein abgerissenes Gebäude gibt seinen Platz im Kontingent frei.
+- **Auch die festen Gebäude** setzt du über das Baumenü, schon das erste Zelt und die Holzfällerhütte, dazu Mine, Jagdhütte, Schmiede, Forschungszentrum, Handelsposten, Sägewerk, Türme und alle Werkstätten.
+  - Fest bleiben nur Ofen, Futterstelle mit Personal, Verladestation, Lagerzaun, Flugplatz und Weltwunder.
+  - Die Kohlelore fährt automatisch von deiner Mine zum Ofen.
+- **📌 Aufgabe:** Was die aktuelle Aufgabe verlangt, steht im Baumenü ganz oben, gelb umrandet und mit dem Etikett „Aufgabe“.
+  - Die Aufgabe zeigt dazu „erst im 🏗 Baumenü setzen“, und der 🏗-Knopf pulsiert.
+  - Beim ersten Mal erklärt ein Hinweisfenster den Ablauf.
+- **Ein Baumenü für alles:** Je Gebäudeart gibt es einen Eintrag, entweder das feste Gebäude oder ein zusätzliches aus dem Kontingent. Gesperrtes steht mit Grund darunter.
+- **„🔎 Platz suchen“** springt zum nächsten passenden Rasterplatz.
+- **Reichweite:** Bei Sammelbetrieben zeigt der Rahmen, was in Reichweite liegt, zum Beispiel „18 Kohlefelsen in Reichweite“.
 - **Ältere Spielstände** behalten ihre festen Bauplätze. Das freie Bauen gibt es nur in neuen Spielen.
 
 ## Spielarten

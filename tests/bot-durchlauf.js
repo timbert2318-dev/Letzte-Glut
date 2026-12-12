@@ -21,7 +21,7 @@ const path = require('path');
       'fence', 'angler', 'cook', 'server', 'furnace', 'tent3', 'workshop', 'market', 'tent1', 'tent2', 'tent3', 'wall', 'furnace', 'forge'];
     const skillPref = ['g2', 'g1', 'a1', 'k1', 'g3', 'a2', 'k3', 'a3', 'g4', 'k2', 'a4', 'k4'];
     const techPref = ['f1', 'w1', 'f2', 'd1', 'w2', 'f4', 'd2', 'f3', 'w4', 'd3', 'w3', 'f5', 'd4'];
-    const padOf = id => LG.padPos(id);
+    const padOf = id => { if (LG.needsPlace && LG.needsPlace(id)) LG.autoPlace(id); return LG.padPos(id); };
     const affordable = id => { const pp = padOf(id); if (!pp) return false; const c = LG.getCost(id), b = G.buildings[id]; return Object.keys(c).every(k => (G.stock[k] || 0) + h.carry.filter(x => x === k).length + (b.paid[k] || 0) >= c[k]); };
     for (let i = 0; i < 30 * 60 * 32 && !G.over && !G.won; i++){
       if (i % 15 === 0){
