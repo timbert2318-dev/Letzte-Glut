@@ -364,7 +364,7 @@ In neuen Spielen gibt es keine festen Bauplätze mehr.
   - Was die nächste Stufe kostet, Zeile für Zeile mit ✔/✖ und „hast / brauchst“. Gezählt werden das Lager und was du trägst.
   - Der Knopf **„Bauen“ / „Ausbauen auf Stufe n“** ist erst aktiv, wenn alles da ist. Ein Druck, und es wird gebaut.
   - Bei Bauplätzen zusätzlich „Umbauen / Abreißen“, bei noch nicht gebauten Gebäuden „Versetzen“.
-- **Grüner Pfeil** über einem Gebäude: Der Ausbau ist bezahlbar. Unfertige Gebäude zeigen Pflöcke, Schnur und ein 🔨-Schild.
+- **Keine Kostenschilder mehr in der Welt:** Was ein Bau kostet, zeigt nur das Fenster beim Antippen. Ein **grüner Pfeil** über einem Gebäude heißt: Der Ausbau ist bezahlbar. Unfertige Gebäude zeigen Pflöcke, Schnur und ein 🔨-Schild.
 - **Minen nur am Rohstoff:** Kohlemine, Erzmine und Steinbruch brauchen mindestens 3 passende Felsen in der Nähe.
   - „🔎 Platz suchen“ springt zum nächsten passenden Feld, auch wenn es weit weg liegt.
   - Minen dürfen als **Außenposten** weit vor dem Baugebiet stehen. Dort brennt eine Feuerstelle, an der sich die Arbeiter wärmen.

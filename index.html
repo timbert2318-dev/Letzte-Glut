@@ -360,7 +360,7 @@
   <h2>Pause</h2><p>Das Eis wartet.</p>
   <button class="go" id="bResume">WEITER</button><button class="go alt" id="bRestart1">MENÜ</button>
   <div class="startBtns small"><button class="go alt" id="bBookP">📖 HANDBUCH</button><button class="go alt" id="bCoop">SPIELER 2 BEITRETEN</button><button class="go alt" id="bShareP">ZWISCHENSTAND TEILEN</button><button class="go alt" id="bExport">SPIELSTAND-CODE</button><button class="go alt" id="bSkin">GRAFIK: KENNEY</button><button class="go alt" id="bPad">ABSTAND OBEN: AUTO</button><button class="go alt lbOnly" id="bLbPause">IN BESTENLISTE EINTRAGEN</button></div>
-  <div class="ver"><span id="mapNo"></span> · Version 12.12. 5 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
+  <div class="ver"><span id="mapNo"></span> · Version 12.12. 6 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
 </div></div>
 
 <div class="screen" id="sOver"><div class="card panel">
@@ -4693,7 +4693,9 @@ function drawPadGround(id){
   }
   ctx.restore();
 }
+// Kosten-Schilder erscheinen nicht mehr von selbst – die Kosten zeigt das Fenster beim Antippen
 function drawPadLabel(id){
+  return;
   const p = padPos(id); if (!p || !padNear(id, p)) return;
   const b = G.buildings[id], d = BDEFS[id], cost = getCost(id);
   if (d.plot && !b.kind){ ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(14,30,52,.85)'; rr(ctx, p.x - 74, p.y - 84, 148, 30, 10); ctx.fill(); ctx.fillStyle = '#ffd27a'; ctx.fillText('🔨 Freier Bauplatz', p.x, p.y - 64); return; }
@@ -4717,7 +4719,6 @@ function drawPadLabel(id){
 const PLATE_SKIP = new Set(['furnace', 'wall']), RATE_NAME = { fish: 'Fische', portion: 'Portionen', fed: 'gefüttert', sapling: 'Setzlinge' };
 function drawNamePlate(id){
   const b = G.buildings[id]; if (!b || !b.level || PLATE_SKIP.has(id) || (b.x === undefined)) return;
-  { const p = padPos(id); if (p && padNear(id, p)) return; } // dann zeigt das Ausbau-Schild Name und Produktion
   const v = view(); if (b.x < v.x0 - 150 || b.x > v.x1 + 150 || b.y < v.y0 - 100 || b.y > v.y1 + 100) return;
   const mx = maxLv(id), name = bName(id), lv = b.level >= mx ? `St. ${b.level} ★` : `St. ${b.level}`;
   const rate = Object.entries(bRate(id)).filter(e => e[1] > 0);
