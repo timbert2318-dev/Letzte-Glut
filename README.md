@@ -353,6 +353,7 @@ In neuen Spielen gibt es keine festen Bauplätze mehr.
   - Beim ersten Mal erklärt ein Hinweisfenster den Ablauf.
 - **Ein Baumenü für alles:** Je Gebäudeart gibt es einen Eintrag, entweder das feste Gebäude oder ein zusätzliches aus dem Kontingent. Gesperrtes steht mit Grund darunter.
 - **„🔎 Platz suchen“** springt zum nächsten passenden Rasterplatz.
+- **Raster:** Jedes Gebäude belegt ein Quadrat aus ganzen Rasterfeldern (Zelt, Hütten: 2 × 2), dessen Kanten genau auf den Linien des festen Weltrasters liegen. Gleich große Gebäude lassen sich so Kante an Kante setzen, zum Beispiel Zelt neben Zelt. Beim Setzen zeigen gestrichelte Quadrate, welche Felder die Nachbarn belegen.
 - **Reichweite:** Bei Sammelbetrieben zeigt der Rahmen, was in Reichweite liegt, zum Beispiel „18 Kohlefelsen in Reichweite“.
 - **Ältere Spielstände** behalten ihre festen Bauplätze. Das freie Bauen gibt es nur in neuen Spielen.
 

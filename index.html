@@ -360,7 +360,7 @@
   <h2>Pause</h2><p>Das Eis wartet.</p>
   <button class="go" id="bResume">WEITER</button><button class="go alt" id="bRestart1">MENÜ</button>
   <div class="startBtns small"><button class="go alt" id="bBookP">📖 HANDBUCH</button><button class="go alt" id="bCoop">SPIELER 2 BEITRETEN</button><button class="go alt" id="bShareP">ZWISCHENSTAND TEILEN</button><button class="go alt" id="bExport">SPIELSTAND-CODE</button><button class="go alt" id="bSkin">GRAFIK: KENNEY</button><button class="go alt" id="bPad">ABSTAND OBEN: AUTO</button><button class="go alt lbOnly" id="bLbPause">IN BESTENLISTE EINTRAGEN</button></div>
-  <div class="ver"><span id="mapNo"></span> · Version 12.12. 11 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
+  <div class="ver"><span id="mapNo"></span> · Version 12.12. 12 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
 </div></div>
 
 <div class="screen" id="sOver"><div class="card panel">
@@ -1698,6 +1698,12 @@ function ascend(){
 const GRID = 48;
 let placing = null;
 const snapG = v => Math.round(v / GRID) * GRID;
+// Jedes Gebäude belegt ein Quadrat aus ganzen Rasterfeldern; die Kanten liegen genau auf den Rasterlinien
+const fpN = r => Math.max(2, Math.round((2 * r + 16) / GRID)), fpH = r => fpN(r) * GRID / 2;
+const snapR = (v, r) => fpN(r) % 2 ? Math.floor(v / GRID) * GRID + GRID / 2 : Math.round(v / GRID) * GRID;
+// Die Grafik steht auf ihrem Fußpunkt und ragt nach oben: die belegte Fläche liegt um fpO höher als der Fußpunkt
+const fpO = r => fpH(r) / 2, snapY = (v, r) => snapR(v - fpO(r), r) + fpO(r);
+const GRID_IDS = id => BDEFS[id].plot || !!PLACE_HOME[id];
 const plotQuota = () => { const ids = Object.keys(PLOT_HOME); const open = ids.filter(id => BDEFS[id].req()); return { open: open.length, used: ids.filter(id => G.buildings[id].kind).length, free: open.filter(id => !G.buildings[id].kind), next: Math.min(...ids.filter(id => !BDEFS[id].req()).map(id => BDEFS[id].need), 99) }; };
 const buildLimit = () => Math.max(WR + 650, G.heat + 250);
 // Minen und Steinbrüche nur dort, wo ihr Rohstoff im Boden liegt
@@ -1718,11 +1724,12 @@ function placeCheck(x, y, r = 34, k){
   if (dist(x, y, 0, 108) < 110 || dist(x, py, 0, 108) < 80) return 'vor dem Ofen bleibt Platz';
   for (const id in BDEFS){
     const d = BDEFS[id], b = G.buildings[id]; if (!isPlaced(id)) continue; if (!d.plot && !bVisible(id)) continue;
-    const br = d.r || 0, pp = d.padAt || [b.x, b.y + br + 46];
-    if (br && dist(x, y, b.x, b.y) < br + r + 34) return 'zu nah an ' + bName(id);
-    if (dist(x, y, pp[0], pp[1]) < r + 62 || dist(x, py, pp[0], pp[1]) < 60 || (br && dist(x, py, b.x, b.y) < br + 30)) return 'versperrt ' + bName(id);
+    const br = d.r || 0;
+    if (br && GRID_IDS(id)){ const hh = fpH(r) + fpH(br) - 1; if (Math.abs(x - b.x) < hh && Math.abs((y - fpO(r)) - (b.y - fpO(br))) < hh) return 'zu nah an ' + bName(id); }
+    else if (br && dist(x, y, b.x, b.y) < br + r + 34) return 'zu nah an ' + bName(id);
+    if (d.padAt && (dist(x, y, d.padAt[0], d.padAt[1]) < r + 62 || dist(x, py, d.padAt[0], d.padAt[1]) < 60)) return 'versperrt ' + bName(id);
   }
-  for (const n of G.nodes){ if (Math.abs(n.x - x) > 90 || Math.abs(n.y - y) > 140) continue; if (dist(x, y, n.x, n.y) < r + 22 * n.s || dist(x, py, n.x, n.y) < 34) return n.type === 'tree' || n.type === 'apple' || n.type === 'bush' ? 'Bäume oder Büsche im Weg' : 'Felsen im Weg'; }
+  for (const n of G.nodes){ if (Math.abs(n.x - x) > 90 || Math.abs(n.y - y) > 140) continue; if (dist(x, y, n.x, n.y) < r + 22 * n.s) return n.type === 'tree' || n.type === 'apple' || n.type === 'bush' ? 'Bäume oder Büsche im Weg' : 'Felsen im Weg'; }
   for (const u of G.ruins) if (dist(x, y, u.x, u.y) < 90) return 'Ruine im Weg';
   if (G.wreck && dist(x, y, G.wreck.x, G.wreck.y) < r + 90) return 'Flugzeugwrack im Weg';
   for (const c of G.camps) if (c.alive && dist(x, y, c.x, c.y) < 260) return 'Lager der Frostklingen';
@@ -1758,7 +1765,7 @@ function startPlacing(k){
 function cancelPlacing(){ placing = null; $('placeBar').classList.remove('on'); }
 // Nächsten passenden Rasterplatz suchen (Spirale um einen Punkt)
 function findSpot(x0, y0, r = 34, maxR = 900, k){
-  const cx = snapG(x0), cy = snapG(y0); if (!placeCheck(cx, cy, r, k)) return [cx, cy];
+  const cx = snapR(x0, r), cy = snapY(y0, r); if (!placeCheck(cx, cy, r, k)) return [cx, cy];
   for (let ring = 1; ring * GRID <= maxR; ring++) for (let i = -ring; i <= ring; i++) for (const [dx, dy] of [[i, -ring], [i, ring], [-ring, i], [ring, i]]){
     const x = cx + dx * GRID, y = cy + dy * GRID; if (!placeCheck(x, y, r, k)) return [x, y];
   }
@@ -1776,7 +1783,7 @@ function updatePlacing(dt, force){
   if (h.moving) placing.hold = false;
   if (!placing.hold){
     if (h.moving || force || placing.d === undefined) placing.d = h.dir;
-    const D = 120 + Math.max(0, r - 34), x = snapG(h.x + Math.cos(placing.d) * D), y = snapG(h.y + Math.sin(placing.d) * D - 20);
+    const D = 120 + Math.max(0, r - 34), x = snapR(h.x + Math.cos(placing.d) * D, r), y = snapY(h.y + Math.sin(placing.d) * D - 20, r);
     if (x !== placing.x || y !== placing.y || force || (placing.t = (placing.t || 0) + dt) > .5){ placing.t = 0; placing.x = x; placing.y = y; placing.why = placeCheck(x, y, r, placingKind(placing)); placing.info = placing.why ? '' : rangeInfo(placing.id || placing.kind, x, y); }
   }
   $('placeTxt').textContent = placing.why ? `✖ ${placing.why}` : `✔ ${placingName(placing)} kann hier stehen${placing.info || ''}`; $('placeTxt').style.color = placing.why ? '#ffb0a0' : '#a8f0a0';
@@ -1809,17 +1816,20 @@ function confirmPlacing(){
   toast(`📐 ${nm} abgesteckt – tippe es an und drücke „Bauen“, sobald das Material da ist.`, '', 2.6);
 }
 function drawPlacing(){
-  if (!placing) return; const { x, y, why } = placing, ok = !why, col = ok ? '120,230,120' : '255,110,90', pr = placingR(placing), half = pr + 12, nm = placingName(placing);
+  if (!placing) return; const { x, y, why } = placing, ok = !why, col = ok ? '120,230,120' : '255,110,90', pr = placingR(placing), half = fpH(pr), nm = placingName(placing);
   ctx.save();
-  // Raster rund um den Rahmen
-  ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1;
-  for (let i = -3; i <= 3; i++){ ctx.beginPath(); ctx.moveTo(x + i * GRID - GRID / 2, y - 3.5 * GRID); ctx.lineTo(x + i * GRID - GRID / 2, y + 3.5 * GRID); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x - 3.5 * GRID, y + i * GRID - GRID / 2); ctx.lineTo(x + 3.5 * GRID, y + i * GRID - GRID / 2); ctx.stroke(); }
-  ctx.fillStyle = `rgba(${col},.22)`; ctx.strokeStyle = `rgba(${col},.95)`; ctx.lineWidth = 3; ctx.setLineDash([10, 6]);
-  ctx.fillRect(x - half, y - half, half * 2, half * 2); ctx.strokeRect(x - half, y - half, half * 2, half * 2); ctx.setLineDash([]);
-  // Bauplatz-Markierung (Pflöcke des späteren Gebäudes)
-  ctx.beginPath(); ctx.ellipse(x, y + pr + 46, 30, 14, 0, 0, TAU); ctx.stroke();
-  ctx.font = 'bold 15px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(14,30,52,.85)'; const tw = ctx.measureText(nm).width + 24; rr(ctx, x - tw / 2, y - half - 36, tw, 26, 9); ctx.fill();
-  ctx.fillStyle = ok ? '#c8ffc0' : '#ffc0b0'; ctx.fillText(nm, x, y - half - 18);
+  // Festes Weltraster: die Kanten jedes Gebäudes liegen genau auf diesen Linien
+  const R = half + 3 * GRID, cyy = y - fpO(pr), gx0 = Math.floor((x - R) / GRID) * GRID, gy0 = Math.floor((cyy - R) / GRID) * GRID;
+  ctx.lineWidth = 1;
+  for (let gx = gx0; gx <= x + R; gx += GRID){ const a = .28 * (1 - Math.min(1, Math.abs(gx - x) / R)); ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.beginPath(); ctx.moveTo(gx, cyy - R); ctx.lineTo(gx, cyy + R); ctx.stroke(); }
+  for (let gy = gy0; gy <= cyy + R; gy += GRID){ const a = .28 * (1 - Math.min(1, Math.abs(gy - cyy) / R)); ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.beginPath(); ctx.moveTo(x - R, gy); ctx.lineTo(x + R, gy); ctx.stroke(); }
+  // belegte Felder der Nachbargebäude
+  for (const id in BDEFS){ const b = G.buildings[id]; if (!isPlaced(id) || !GRID_IDS(id) || !b.r || (BDEFS[id].plot && !b.kind)) continue; if (Math.abs(b.x - x) > R + 100 || Math.abs(b.y - y) > R + 100) continue;
+    const hb = fpH(b.r), by = b.y - fpO(b.r); ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fillRect(b.x - hb, by - hb, hb * 2, hb * 2); ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.setLineDash([4, 4]); ctx.strokeRect(b.x - hb, by - hb, hb * 2, hb * 2); ctx.setLineDash([]); }
+  const fy = y - fpO(pr); ctx.fillStyle = `rgba(${col},.22)`; ctx.strokeStyle = `rgba(${col},.95)`; ctx.lineWidth = 3;
+  ctx.fillRect(x - half, fy - half, half * 2, half * 2); ctx.strokeRect(x - half, fy - half, half * 2, half * 2);
+  ctx.font = 'bold 15px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(14,30,52,.85)'; const tw = ctx.measureText(nm).width + 24; rr(ctx, x - tw / 2, fy - half - 36, tw, 26, 9); ctx.fill();
+  ctx.fillStyle = ok ? '#c8ffc0' : '#ffc0b0'; ctx.fillText(nm, x, fy - half - 18);
   ctx.restore();
 }
 // ---------- Bauplatz-Fenster: auswählen, abreißen, umbauen ----------
@@ -2816,7 +2826,7 @@ let tapStart = null;
 function worldTap(cx, cy){
   if (!G || !G.started || G.paused || G.over) return;
   const r = cv.getBoundingClientRect(), wx = (cx - r.left - VW / 2) / ZOOM + cam.x, wy = (cy - r.top - VH / 2) / ZOOM + cam.y;
-  if (placing){ placing.x = snapG(wx); placing.y = snapG(wy); placing.hold = true; placing.why = placeCheck(placing.x, placing.y, placingR(placing), placingKind(placing)); placing.info = placing.why ? '' : rangeInfo(placing.id || placing.kind, placing.x, placing.y); updatePlacing(0); return; }
+  if (placing){ placing.x = snapR(wx, placingR(placing)); placing.y = snapY(wy + fpO(placingR(placing)), placingR(placing)); placing.hold = true; placing.why = placeCheck(placing.x, placing.y, placingR(placing), placingKind(placing)); placing.info = placing.why ? '' : rangeInfo(placing.id || placing.kind, placing.x, placing.y); updatePlacing(0); return; }
   const id = bldAt(wx, wy); if (id){ sfx('put'); openBld(id); }
 }
 // Rohstoffe, die für angefangene Bauten (teilweise bezahlt oder gerade betreten) gebraucht werden.
@@ -4727,9 +4737,9 @@ function drawPadGround(id){
   // Keine Zahlflächen mehr: unfertige Gebäude zeigen Pflöcke und Schnur, fertige ein kleines Pfeilschild, wenn der Ausbau bezahlbar ist
   const p = padPos(id); if (!p) return;
   const b = G.buildings[id], d = BDEFS[id], near = padNear(id, p), act = padActive === id;
-  ctx.save(); ctx.translate(p.x, p.y);
+  const sq0 = GRID_IDS(id) && G.freeBuild && !b.level; ctx.save(); ctx.translate(p.x, p.y - (sq0 ? fpO(d.r || b.r || 34) : 0));
   if (!b.level || (d.plot && !b.kind)){
-    const w = Math.max(30, (d.r || b.r || 34) - 2), hgt = Math.round(w * .5), a = near ? .9 : .45;
+    const sq = sq0, w = sq ? fpH(d.r || b.r || 34) - 3 : Math.max(30, (d.r || b.r || 34) - 2), hgt = sq ? w : Math.round(w * .5), a = near ? .9 : .45;
     ctx.strokeStyle = `rgba(230,220,200,${a * .7})`; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]); ctx.strokeRect(-w, -hgt, w * 2, hgt * 2); ctx.setLineDash([]);
     ctx.strokeStyle = `rgba(120,90,60,${a})`; ctx.lineWidth = 3;
     for (const [sx, sy] of [[-w, -hgt], [w, -hgt], [-w, hgt], [w, hgt]]){ ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx, sy - 11); ctx.stroke(); }
