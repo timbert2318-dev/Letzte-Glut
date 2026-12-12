@@ -240,6 +240,7 @@
   .wsel{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;font-weight:800}.wsel .node{width:auto;min-width:130px;margin:0;padding:8px 14px;text-align:center;box-shadow:none;border-color:rgba(255,255,255,.2)}.wsel .node::before{display:none}.wsel .node b{padding:0}.wsel .node.on{background:#ffb347;border-color:#ffb347;color:#3a2410}.wsel .node.off{opacity:.45;cursor:default}.wsel>small{opacity:.6;font-weight:600;width:100%;text-align:center}
   .jrec{display:flex;gap:4px}.jrec button{flex:1;border:0;border-radius:9px;padding:7px 4px;font:inherit;font-weight:800;font-size:12px;background:#33445c;color:#dfe8f5;cursor:pointer}.jrec button.on{background:#ffb347;color:#3a2410}
 .evs{display:flex;gap:6px;align-items:center;justify-content:center;margin-top:6px}.evs button{min-width:44px;padding:6px 8px;border-radius:8px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font-weight:700;cursor:pointer}.evs b{min-width:44px;text-align:center;font-size:20px}.evb{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}.evb .go[disabled]{opacity:.45}
+.gitem{display:block;text-align:left;padding:7px 9px;margin:5px 0;border-radius:10px;background:#ffffff0d;border:1px solid #ffffff1a}.gitem.cur{border-color:#ffd27a;background:#ffd27a1a}.gitem b{display:block;font-size:13px}.gitem small{display:block;opacity:.8;font-size:11px}.trt{font-style:normal;font-size:10px;padding:1px 6px;border-radius:8px;background:#8fd3ff33;color:#bfe6ff;margin-left:4px}.dur{display:block;height:6px;border-radius:4px;background:#00000055;margin:5px 0 2px;overflow:hidden}.dur i{display:block;height:100%}.gacts{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;align-items:center}.gacts em{font-size:11px;color:#ffd27a;font-style:normal}.gbtn{border:1px solid #ffffff33;background:#ffffff14;color:#fff;border-radius:8px;padding:4px 8px;font-size:11px;cursor:pointer}.gbtn[disabled]{opacity:.5;cursor:default}.gbtn img{width:12px;height:12px;vertical-align:-2px}.gbtn.rcp{display:block;width:100%;text-align:left;margin:4px 0;padding:6px 9px}.gbtn.rcp b{display:block;font-size:12px}.gbtn.rcp small{display:block;opacity:.8}.gbtn.rcp em{display:block;font-style:normal;font-size:11px;color:#ffd27a}.gbtn.rcp.can{border-color:#7fd07a;background:#7fd07a22;opacity:1;cursor:pointer}.gbtn.rcp.locked{opacity:.4}.ghead{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.7;margin:10px 0 2px}
 </style>
 </head>
 <body>
@@ -946,7 +947,7 @@ const RELICS = {
   sword: { n: 'Nordlicht', art: 'Schwert', g: ['das legendäre', 'Es'], icon: 'sword', dmg: 80, d: 'Schaden 80 · trifft im Umkreis · Gegner zucken zurück', p: 1 },
 };
 const hasRelic = k => !!(G.relics && G.relics[k]);
-const toolMult = tl => Math.max(GEAR[tl].mult[G.gear[tl]], hasRelic(tl) ? RELICS[tl].mult : 0);
+const toolMult = tl => Math.max(GEAR[tl].mult[G.gear[tl]] * tpow(tl), hasRelic(tl) ? RELICS[tl].mult : 0);
 function assignRelics(){
   G.relicAt = {}; const order = G.ruins.map((u, i) => [Math.hypot(u.x, u.y), i]).sort((a, b) => a[0] - b[0]), used = new Set();
   for (const k in RELICS){ if (!order.length) break; if (G.kids && k === 'sword') continue; let j = Math.min(order.length - 1, Math.floor(RELICS[k].p * (order.length - 1))); while (used.has(order[j][1]) && j > 0) j--; if (used.has(order[j][1])) continue; used.add(order[j][1]); G.relicAt[k] = order[j][1]; }
@@ -973,8 +974,114 @@ function setWeapon(w){
 }
 function buyGear(k){
   if (gearState(k) !== 'can') return; const it = GEAR[k].items[G.gear[k] + 1];
+  if (G.inv){ const i = RECIPES[k].findIndex(r => r.n === it.n); if (i >= 0){ craft(k, i); renderPanel(); return; } }
   payCost(it.c); G.gear[k]++; if (k === 'bow' && G.gear.bow === 1) G.weapon = 'bow'; sfx('build'); burst(G.hero.x, G.hero.y - 30, '#ffd27a', 20, 160);
   toast(`Neu: ${it.n}!`, 'big', 2); renderPanel();
+}
+
+// ---------- Werkbank: Rezepte, Haltbarkeit, Fundstücke ----------
+// Grundwerkzeuge (Stufe 0) gehen nie kaputt. Alles Geschmiedete und Gefundene nutzt sich ab und kann repariert werden.
+const DUR_MAX = [0, 140, 220, 320];
+const TRAITS = {
+  robust: { n: 'robust', d: 'hält 60 % länger', dur: 1.6 },
+  scharf: { n: 'scharf', d: '+20 % Tempo bzw. Schaden', p: 1.2 },
+  glueck: { n: 'Glücksgriff', d: '20 % Chance auf doppelte Ausbeute', dw: '15 % Chance auf kritischen Treffer (doppelter Schaden)', luck: .2 },
+  meister: { n: 'Meisterstück', d: '+30 % Tempo bzw. Schaden und hält 30 % länger', p: 1.3, dur: 1.3 },
+};
+const VARIANTS = {
+  axe: [{ n: 'Holzfälleraxt', t: 1, tr: 'robust', forge: 1, c: { wood: 30, coal: 20, coins: 35 } }, { n: 'Doppelaxt', t: 2, tr: 'scharf', forge: 2, c: { iron: 16, plank: 12, coins: 110 } }],
+  pick: [{ n: 'Kreuzhacke', t: 2, tr: 'robust', forge: 2, c: { iron: 16, plank: 10, coins: 100 } }, { n: 'Zwergenhacke', t: 3, tr: 'glueck', forge: 3, c: { iron: 30, tools: 8, coins: 240 } }],
+  rod: [{ n: 'Bambusangel', t: 1, tr: 'robust', forge: 1, c: { wood: 30, fur: 2, coins: 35 } }, { n: 'Fliegenrute', t: 2, tr: 'glueck', forge: 2, c: { iron: 8, plank: 14, fur: 3, coins: 90 } }],
+  melee: [{ n: 'Machete', t: 1, tr: 'scharf', forge: 1, c: { coal: 25, wood: 20, coins: 55 } }, { n: 'Kriegshammer', t: 3, tr: 'robust', forge: 3, c: { iron: 35, tools: 8, coins: 260 } }],
+  bow: [{ n: 'Reiterbogen', t: 1, tr: 'scharf', forge: 1, c: { wood: 30, fur: 5, coins: 45 } }, { n: 'Eibenbogen', t: 2, tr: 'glueck', forge: 2, c: { plank: 20, fur: 8, coins: 100 } }],
+  ranged: [{ n: 'Jagdflinte', t: 2, tr: 'robust', forge: 3, armory: 1, c: { iron: 30, tools: 6, coins: 190 } }],
+};
+const RECIPES = {}; for (const k in GEAR) RECIPES[k] = GEAR[k].items.slice(1).map((it, i) => ({ n: it.n, t: i + 1, forge: it.forge, armory: it.armory, c: it.c })).concat(VARIANTS[k] || []);
+const FOUND_NAMES = {
+  axe: [['Alte Beilaxt', 'Rodungsbeil'], ['Bartaxt', 'Wikingeraxt'], ['Nordmann-Axt', 'Runenaxt']],
+  pick: [['Rostige Hacke', 'Schürfhacke'], ['Bergmannshacke', 'Felsbrecher'], ['Zwergenpickel', 'Runenhacke']],
+  rod: [['Weidenrute', 'Flickangel'], ['Karbonangel', 'Hechtrute'], ['Lachsmeister', 'Polarrute']],
+  melee: [['Säbel', 'Jagdmesser'], ['Breitschwert', 'Streitkolben'], ['Runenklinge', 'Eisbrecher']],
+  bow: [['Kurzbogen', 'Hornbogen'], ['Wolfsbogen', 'Eschenbogen'], ['Sturmbogen', 'Runenbogen']],
+  ranged: [['Alte Armbrust', 'Handarmbrust'], ['Jagdflinte', 'Doppelläufer'], ['Präzisionsgewehr', 'Repetierer']],
+};
+const SLOT_CAP = 4, CRAFT_SLOTS = () => G.kids ? ['axe', 'pick', 'rod'] : Object.keys(GEAR);
+let itemSeq = 1;
+const itemMax = (t, tr) => Math.round(DUR_MAX[t] * ((TRAITS[tr] || {}).dur || 1));
+function newItem(k, t, n, tr, durF = 1){ const max = itemMax(t, tr); return { id: itemSeq++, k, t, n, tr: tr || '', max, dur: Math.max(1, Math.round(max * durF)) }; }
+const eqItem = k => (G.inv || []).find(i => i.id === (G.eq || {})[k]) || null;
+const slotItems = k => (G.inv || []).filter(i => i.k === k);
+const tpow = k => { const it = eqItem(k); return it && TRAITS[it.tr] && TRAITS[it.tr].p || 1; };
+const tluck = k => { const it = eqItem(k); return it && TRAITS[it.tr] && TRAITS[it.tr].luck || 0; };
+function syncGear(){ for (const k in GEAR){ const it = eqItem(k); if (!it && G.eq) G.eq[k] = null; G.gear[k] = it ? it.t : 0; } if (G.weapon === 'bow' && !G.gear.bow) G.weapon = 'sword'; }
+function equipBest(k){ const best = slotItems(k).sort((a, b) => b.t - a.t || b.dur - a.dur)[0]; G.eq[k] = best ? best.id : null; syncGear(); }
+function initInv(){ G.inv = []; G.eq = {}; for (const k in GEAR) if (G.gear[k] > 0){ const it = newItem(k, G.gear[k], GEAR[k].items[G.gear[k]].n); G.inv.push(it); G.eq[k] = it.id; } syncGear(); }
+function addItem(it, quiet){
+  if (slotItems(it.k).length >= SLOT_CAP){ const c = 8 * it.t; G.stock.coins += c; flow('coins', c); if (!quiet) toast(`Kein Platz mehr für ${it.n} – zerlegt für ${c} Münzen.`, '', 2.4); return false; }
+  G.inv.push(it); const cur = eqItem(it.k); if (!cur || it.t > cur.t || (it.t === cur.t && (TRAITS[it.tr] ? 1 : 0) > (TRAITS[cur.tr] ? 1 : 0))){ G.eq[it.k] = it.id; if (it.k === 'bow' && !cur) G.weapon = 'bow'; }
+  syncGear(); return true;
+}
+// Abnutzung: jede Benutzung kostet 1 Haltbarkeit
+function wear(k){
+  const it = eqItem(k); if (!it) return;
+  it.dur--; if (it.dur === Math.ceil(it.max * .15)) floater(G.hero.x, G.hero.y - 75, `${it.n} wird stumpf – bald reparieren!`, '#ffb347', 14);
+  if (it.dur <= 0){ G.inv = G.inv.filter(i => i !== it); equipBest(k); sfx('hit'); burst(G.hero.x, G.hero.y - 30, '#b9c3cf', 14, 140);
+    const nx = eqItem(k); toast(`💥 ${it.n} ist zerbrochen!${nx ? ` Jetzt in der Hand: ${nx.n}.` : ' Zurück zum Grundwerkzeug.'} (Werkbank: Taste E)`, 'bad', 3.2); }
+}
+function craftState(k, r){
+  if (lvl('forge') < r.forge || (r.armory && lvl('armory') < r.armory)) return 'locked';
+  if (slotItems(k).length >= SLOT_CAP) return 'full';
+  return canPay(r.c) ? 'can' : 'need';
+}
+function craft(k, i){
+  const r = RECIPES[k][i]; if (!r || craftState(k, r) !== 'can') return;
+  payCost(r.c); let tr = r.tr || '';
+  // Ab Schmiede Stufe 3 gelingt manchmal ein Meisterstück
+  if (!tr && lvl('forge') >= 3 && rnd() < .15) tr = 'meister';
+  const it = newItem(k, r.t, r.n, tr); addItem(it); G.crafted = (G.crafted || 0) + 1;
+  sfx('build'); burst(G.hero.x, G.hero.y - 30, '#ffd27a', 20, 160); toast(`⚒ Hergestellt: ${it.n}${tr ? ` (${TRAITS[tr].n})` : ''}!`, 'big', 2.2);
+}
+function repairCost(it){
+  const base = GEAR[it.k].items[it.t].c || { coins: 20 }, f = .5 * (1 - it.dur / it.max), o = {};
+  for (const t in base){ const v = Math.ceil(base[t] * f); if (v > 0) o[t] = v; } return o;
+}
+function repair(id){ const it = G.inv.find(i => i.id === id); if (!it || it.dur >= it.max || !lvl('forge')) return; const c = repairCost(it); if (!canPay(c)) return; payCost(c); it.dur = it.max; sfx('build'); toast(`🔧 ${it.n} repariert.`, '', 1.8); }
+function scrap(id){ const it = G.inv.find(i => i.id === id); if (!it) return; G.inv = G.inv.filter(i => i !== it); const c = 6 * it.t + (it.tr ? 10 : 0); G.stock.coins += c; flow('coins', c); if (it.t >= 2){ G.stock.iron += it.t; flow('iron', it.t); } if (G.eq[it.k] === it.id) equipBest(it.k); else syncGear(); sfx('coin'); toast(`${it.n} zerlegt: +${c} Münzen${it.t >= 2 ? `, +${it.t} Eisen` : ''}.`, '', 2); }
+function equipItem(id){ const it = G.inv.find(i => i.id === id); if (!it) return; G.eq[it.k] = it.id; syncGear(); sfx('put'); }
+// Fundstücke in Ruinen und Kisten: zufällige Stufe, Eigenschaft und gebrauchter Zustand
+function foundItem(x, y){
+  const slots = CRAFT_SLOTS().filter(k => k !== 'ranged' || lvl('forge') >= 2), k = slots[Math.floor(rnd(0, slots.length))];
+  const sc = Math.hypot(x, y) / (1500 * LS) + .15 * lvl('furnace'), t = Math.max(1, Math.min(3, Math.round(rnd(.35, 1.05) * sc)));
+  const r = rnd(), tr = r < .4 ? '' : r < .58 ? 'robust' : r < .76 ? 'scharf' : r < .93 ? 'glueck' : 'meister';
+  const names = FOUND_NAMES[k][t - 1], it = newItem(k, t, names[Math.floor(rnd(0, names.length))], tr, rnd(.45, .95));
+  G.found = (G.found || 0) + 1; return addItem(it, true) ? it : null;
+}
+const itemTag = it => `${it.n}${it.tr ? ` <i class="trt">${TRAITS[it.tr].n}</i>` : ''}`;
+function itemStats(k, t){ const it = GEAR[k].items[t]; return it.dmg ? `Schaden ${it.dmg}${it.range ? ` · Reichweite ${it.range / 10} m` : ''}${it.ammo ? ' · braucht Munition' : ''}${it.sweep ? ' · trifft im Umkreis' : ''}` : GEAR[k].mult ? `Tempo ×${GEAR[k].mult[t]}` : ''; }
+function gearHtml(){
+  let html = G.kids ? '' : `<div class="wsel"><span>Hauptwaffe:</span><button class="node ${bowMain() ? '' : 'on'}" data-k="weapon" data-id="sword"><b>⚔ Schwert</b></button><button class="node ${bowMain() ? 'on' : G.gear.bow ? '' : 'off'}" data-k="weapon" data-id="bow"><b>🏹 Bogen</b>${G.gear.bow ? '' : '<small>erst herstellen</small>'}</button><small>Taste Q wechselt · Schwert: stark aus der Nähe · Bogen: schwächer, aber auf Abstand</small></div>`;
+  html += `<p class="thead">⚒ <b>Werkbank</b> – hier stellst du Werkzeuge${G.kids ? '' : ' und Waffen'} her, reparierst und zerlegst sie. Geschmiedetes nutzt sich bei jeder Benutzung ab; ist die Haltbarkeit leer, zerbricht es. Grundwerkzeuge halten ewig. Bessere Rezepte gibt es mit höherer Schmiede (jetzt Stufe ${lvl('forge')}). In Ruinen und Kisten findest du außerdem gebrauchte Stücke mit besonderen Eigenschaften.</p><div class="tgrid gear">`;
+  for (const k of CRAFT_SLOTS()){
+    const Gd = GEAR[k], cur = eqItem(k), own = slotItems(k);
+    html += `<div class="tcol"><h3 style="--c:#ffd27a"><img src="${ICON_URL[Gd.icon]}" alt="" style="width:18px;height:18px;vertical-align:-3px"> ${Gd.name}</h3><p class="gdesc">${Gd.d}</p>`;
+    const relic = RELICS[k === 'melee' ? 'sword' : k] && hasRelic(k === 'melee' ? 'sword' : k) ? RELICS[k === 'melee' ? 'sword' : k] : null;
+    if (relic) html += `<div class="gitem cur"><b>„${relic.n}“ ✨</b><small>${relic.d} · unzerstörbar</small></div>`;
+    if (!cur) html += `<div class="gitem ${relic ? '' : 'cur'}"><b>${Gd.items[0].n}</b><small>${itemStats(k, 0) || 'Grundausstattung'} · hält ewig</small></div>`;
+    for (const it of own.sort((a, b) => (b.id === G.eq[k]) - (a.id === G.eq[k]) || b.t - a.t)){
+      const on = it.id === G.eq[k], pct = Math.round(it.dur / it.max * 100), rc = repairCost(it);
+      html += `<div class="gitem ${on ? 'cur' : ''}"><b>${itemTag(it)}</b><small>${itemStats(k, it.t)}${it.tr ? ' · ' + ((GEAR[k].mult ? 0 : TRAITS[it.tr].dw) || TRAITS[it.tr].d) : ''}</small>`
+        + `<span class="dur"><i style="width:${pct}%;background:${pct < 20 ? '#ff6b5a' : pct < 50 ? '#ffb347' : '#7fd07a'}"></i></span><small>Haltbarkeit ${it.dur} / ${it.max}</small><span class="gacts">`
+        + (on ? '<em>in der Hand</em>' : `<button class="gbtn" data-g="eq:${it.id}">Anlegen</button>`)
+        + (it.dur < it.max ? (lvl('forge') ? `<button class="gbtn" data-g="rep:${it.id}" ${canPay(rc) ? '' : 'disabled'}>🔧 ${costHtml(rc)}</button>` : '<small>Reparieren: Schmiede bauen</small>') : '')
+        + `<button class="gbtn" data-g="scr:${it.id}">Zerlegen</button></span></div>`;
+    }
+    html += `<div class="ghead">Herstellen${own.length >= SLOT_CAP ? ' · voll (höchstens ' + SLOT_CAP + ' Stück)' : ''}</div>`;
+    html += RECIPES[k].map((r, i) => { const st = craftState(k, r);
+      const req = st === 'locked' ? `🔒 Schmiede St. ${r.forge}${r.armory ? ` und Munitionswerkstatt St. ${r.armory}` : ''}` : st === 'full' ? 'erst etwas zerlegen' : (st === 'can' ? 'Antippen zum Herstellen · ' : '') + costNeed(r.c);
+      return `<button class="gbtn rcp ${st}" data-g="cr:${k}:${i}" ${st === 'can' ? '' : 'disabled'}><b>${r.n}${r.tr ? ` <i class="trt">${TRAITS[r.tr].n}</i>` : ''}</b><small>${itemStats(k, r.t)} · Haltbarkeit ${itemMax(r.t, r.tr)}</small><em>${req}</em></button>`; }).join('');
+    html += '</div>';
+  }
+  return html + '</div>';
 }
 const JOB_OF = { lumber: 'lumber', mine: 'mine', hunter: 'hunter' };
 const lvl = id => G.buildings[id].level;
@@ -1007,7 +1114,7 @@ const QUESTS = [
   { t: 'Baue einen Wachturm gegen die Wölfe', done: () => lvl('tower1') >= 1, tgt: () => padPos('tower1') },
   { t: 'Baue einen Zaun um das ganze Lager', done: () => lvl('wall') >= 1, tgt: () => padPos('wall'), reward: { wood: 15 } },
   { t: 'Baue die Schmiede für bessere Werkzeuge und Waffen', done: () => lvl('forge') >= 1, tgt: () => padPos('forge') },
-  { t: 'Stelle in der Schmiede neue Ausrüstung her (Taste E oder ★ → Ausrüstung)', done: () => Object.values(G.gear).some(v => v > 0), tgt: () => null, reward: { coins: 15 } },
+  { t: 'Stelle in der Schmiede neue Ausrüstung her (Taste E oder ★ → Werkbank)', done: () => Object.values(G.gear).some(v => v > 0), tgt: () => null, reward: { coins: 15 } },
   { t: 'Baue die Jagdhütte', done: () => lvl('hunter') >= 1, tgt: () => padPos('hunter'), reward: { meat: 5 } },
   { t: 'Skaliere: Baue den Zaun auf Stufe 2 aus', done: () => lvl('fence') >= 2, tgt: () => padPos('fence') },
   { t: 'Verstärke den Lagerzaun (Stufe 2)', done: () => lvl('wall') >= 2, tgt: () => padPos('wall') },
@@ -1072,7 +1179,7 @@ function newGame(seed){
     stock: { wood: 10 * ER('e1'), coal: 8 * ER('e6'), meat: 0, coins: 0, plank: 0, ration: 0, stone: 0, ore: 0, iron: 0, tools: 0, fur: 0, coat: 0, ammo: 0, steel: 0, parts: 0 }, epoch: 0, flowCur: {}, flowHist: [], flowT: 10, convMode: {}, worldR: worldRadius(0), genL: 4, made: {}, fuel: 0, chapter: 1, planksMade: 0, rationsMade: 0, builders: [], marketT: 0, heat: heatOf(0), furnaceOutT: 0, hungry: false,
     seed, hero: newHero(), hero2: null, coopZ: 1, mode: 'story', set: { ...DEF_SET }, camps: [], campsDestroyed: 0, chiefKilled: false, storyDone: false, raidT: 240, raidsSeen: 0, revenge: false, guardFollow: false,
     evT: 200, evWorkT: 0, evCold: false, trader: null, crates: [], loreIdx: 0, flags: {},
-    skills: {}, tech: {}, miles: [], gear: { axe: 0, pick: 0, rod: 0, melee: 0, ranged: 0, bow: 0 }, weapon: 'sword', flashes: [], zoomMul: 1, wall: { hp: new Array(SEGN).fill(0), breachT: 0 }, prints: [], milesT: 0, saveT: 10,
+    skills: {}, tech: {}, miles: [], gear: { axe: 0, pick: 0, rod: 0, melee: 0, ranged: 0, bow: 0 }, weapon: 'sword', inv: [], eq: {}, flashes: [], zoomMul: 1, wall: { hp: new Array(SEGN).fill(0), breachT: 0 }, prints: [], milesT: 0, saveT: 10,
     fish: { unlocked: false, holes: FZ.holes.map(h => ({ x: h[0], y: h[1], rip: 0 })), tIn: 0, tOut: 0, cutProg: 0, cs: [0, 0, 0], serveTs: [0, 0, 0], dock: 0, truck: null, truckT: 30, trucksDone: 0, hp: 0, broken: false,
       crowd: [], workers: [], spawnT: 2, serveT: 0, fedTotal: 0, fishCaught: 0, portionsMade: 0, heroAtTable: false, heroAtCounter: false, crowdId: 0, shakeT: 0 },
     nodes: [], decor: [], survivors: [], enemies: [], projectiles: [], particles: [], floaters: [], flyers: [], drops: [],
@@ -1133,6 +1240,7 @@ function lootRuin(u, h){
     for (let i = 0; i < Math.min(5, amt); i++) flyer(t === 'coins' ? 'coin' : t, u.x + rnd(-15, 15), u.y - 20, h.x, h.y - 50, .4 + i * .08);
   }
   if (rnd() < .2){ leadHero().sp++; parts.push('altes Tagebuch: +1 Fertigkeitspunkt'); }
+  if (G.inv && !u.relic && rnd() < (u.crate ? .25 : .4)){ const it = foundItem(u.x, u.y); if (it){ parts.push(`🔨 ${it.n}${it.tr ? ` (${TRAITS[it.tr].n})` : ''}`); floater(h.x, h.y - 80, `Gefunden: ${it.n}`, '#ffe08a', 16); } }
   if (u.relic && !hasRelic(u.relic)){ parts.push(`✨ ${RELICS[u.relic].art} „${RELICS[u.relic].n}“`); findRelic(u.relic, u); }
   gainXp(8); sfx('quest'); burst(u.x, u.y - 20, '#ffd27a', 24, 170);
   if (u.crate){ G.crates = G.crates.filter(c => c !== u); toast(`📦 Versorgungskiste geöffnet: ${parts.join(', ')}`, 'big', 3.4); return; }
@@ -2276,7 +2384,7 @@ function updateHero(dt){
       if (rw.ammo) G.stock.ammo--;
       h.shootT = rw.rate; h.aim = Math.atan2(tg.y - h.y + 10, tg.x - h.x); h.aimT = .5;
       const bx = h.x + Math.cos(h.aim) * 26, by = h.y - 22 + Math.sin(h.aim) * 26;
-      G.projectiles.push({ x: bx, y: by, tgt: tg, dmg: rw.dmg * MOD.dmg(), life: 2, kind: rw.kind, sp: rw.kind === 'bullet' ? 1300 : 800 });
+      wear('ranged'); G.projectiles.push({ x: bx, y: by, tgt: tg, dmg: rw.dmg * tpow('ranged') * MOD.dmg(), life: 2, kind: rw.kind, sp: rw.kind === 'bullet' ? 1300 : 800 });
       if (rw.kind === 'bullet'){ sfx('shot'); G.flashes.push({ x: bx, y: by, t: .12 }); burst(bx, by, '#ffe28a', 6, 160, 0, 2.5); cam.shake = Math.max(cam.shake, 3); } else sfx('arrow');
     } else if (tg && rw.ammo && !h.ammoWarn){ h.ammoWarn = true; floater(h.x, h.y - 70, 'Keine Munition!', '#ffb0a0', 14); }
     if (G.stock.ammo > 0) h.ammoWarn = false;
@@ -2295,7 +2403,7 @@ function updateHero(dt){
         h.atkT = bw.rate * (1 - .1 * SK('k3')); h.swing = .6; h.dir = Math.atan2(foe.y - h.y, foe.x - h.x); h.show = 'bow'; h.showT = .8;
         h.aim = Math.atan2(foe.y - 10 - (h.y - 22), foe.x - h.x); h.bowT = .35;
         const bx = h.x + Math.cos(h.aim) * 18, by = h.y - 22 + Math.sin(h.aim) * 18;
-        G.projectiles.push({ x: bx, y: by, tgt: foe, dmg: bw.dmg * MOD.bowDmg() * (foe.kind === 'bear' && SK('k4') ? 1.5 : 1), life: 2, kind: 'arrow', sp: 760, pierce: SK('k5'), hitSet: [] });
+        wear('bow'); G.projectiles.push({ x: bx, y: by, tgt: foe, dmg: bw.dmg * tpow('bow') * (rnd() < tluck('bow') * .75 ? 2 : 1) * MOD.bowDmg() * (foe.kind === 'bear' && SK('k4') ? 1.5 : 1), life: 2, kind: 'arrow', sp: 760, pierce: SK('k5'), hitSet: [] });
         sfx('arrow');
       }
       foe = 'busy';
@@ -2305,7 +2413,8 @@ function updateHero(dt){
   else if (foe){
     if (h.atkT <= 0){
       h.atkT = MOD.atkTime(); h.swing = 1; h.dir = Math.atan2(foe.y - h.y, foe.x - h.x);
-      const mi = gearItem('melee'), base = Math.max(GEAR.axe.dmg[G.gear.axe], mi.dmg || 0, hasRelic('sword') ? RELICS.sword.dmg : 0, hasRelic('axe') ? RELICS.axe.dmg : 0) * MOD.dmg(); h.show = G.gear.melee || hasRelic('sword') ? 'sword' : 'axe'; h.showT = .8;
+      const mi = gearItem('melee'), dAxe = GEAR.axe.dmg[G.gear.axe] * tpow('axe'), dMel = (mi.dmg || 0) * tpow('melee'), dRel = Math.max(hasRelic('sword') ? RELICS.sword.dmg : 0, hasRelic('axe') ? RELICS.axe.dmg : 0), useK = dRel >= Math.max(dAxe, dMel) ? '' : dMel >= dAxe ? 'melee' : 'axe', crit = useK && rnd() < tluck(useK) * .75 ? 2 : 1;
+      const base = Math.max(dAxe, dMel, dRel) * MOD.dmg() * crit; if (useK) wear(useK); if (crit > 1) floater(foe.x, foe.y - 50, 'Kritisch!', '#ffe08a', 15); h.show = G.gear.melee || hasRelic('sword') ? 'sword' : 'axe'; h.showT = .8;
       const hit = e => damageEnemy(e, base * (e.kind === 'bear' && SK('k4') ? 1.5 : 1) * (e === foe ? 1 : .6), h.x, h.y);
       hit(foe);
       if (hasRelic('sword')){ for (const e of G.enemies) if (!e.dead && e.kind !== 'totem' && dist(e.x, e.y, h.x, h.y) < 90){ const a = Math.atan2(e.y - h.y, e.x - h.x); e.x += Math.cos(a) * 18; e.y += Math.sin(a) * 18; } burst(h.x, h.y - 20, '#9ff0d0', 8, 120); }
@@ -2329,6 +2438,7 @@ function updateHero(dt){
         h.actT = NT[0] / (MOD.gather() * (fruit ? 1 : toolMult(tl))); if (fruit) G.fruitPicked = (G.fruitPicked || 0) + 1; h.swing = 1; h.dir = Math.atan2(node.y - h.y, node.x - h.x);
         node.amount--; node.shake = 1; if (node.amount <= 0) node.regrow = NT[1];
         h.carry.push(NT[2]); gainXp(NT[3]);
+        if (!fruit){ if (!hasRelic(tl)) wear(tl); if (rnd() < tluck(tl) && h.carry.length < h.cap){ h.carry.push(NT[2]); floater(h.x, h.y - 70, 'Glücksgriff! ×2', '#ffe08a', 14); } }
         if (node.type === 'coal') G.coalCollected++; else if (node.type === 'tree') G.woodTotal++; else G.made[NT[2]] = (G.made[NT[2]] || 0) + 1;
         sfx(node.type === 'tree' ? 'chop' : fruit ? 'put' : 'mine');
         burst(node.x + rnd(-8, 8), node.y - 14, { tree: '#c08a52', coal: '#30303a', stone: '#b8b4aa', ore: '#b8642e', bush: '#d0234a', apple: '#e23a2e' }[node.type], 5, 90, 300, 2.5);
@@ -2487,6 +2597,9 @@ function adviceList(){
   return A;
 }
 const FAQ = [
+  ['Meine Axt ist zerbrochen!', 'Geschmiedete und gefundene Werkzeuge und Waffen nutzen sich bei jeder Benutzung ab. In der ⚒ Werkbank (Taste E) siehst du die Haltbarkeit und reparierst rechtzeitig – Reparieren kostet höchstens die Hälfte des Neupreises. Grundwerkzeuge zerbrechen nie.'],
+  ['Was bedeuten „robust“, „scharf“, „Glücksgriff“ und „Meisterstück“?', 'Eigenschaften von Werkzeugen und Waffen: robust hält 60 % länger, scharf arbeitet bzw. trifft 20 % stärker, Glücksgriff bringt manchmal doppelte Ausbeute (Waffen: kritische Treffer), Meisterstück ist stärker und hält länger. Solche Stücke findest du in Ruinen und Kisten oder stellst sie mit besonderen Rezepten her; ab Schmiede Stufe 3 gelingt manchmal ein Meisterstück.'],
+  ['Wie bringe ich Bewohner zum Flugplatz?', 'Im Reiter „✈ Flugplatz“ stellst du ein, wie viele Bewohner losgehen sollen, und tippst auf „Losschicken“. Aufgetaute Eingefrorene kannst du auch direkt bis zum Terminal führen. Gestartet wird, sobald ein Flugzeug gelandet ist.'],
   ['Mein Holz steht auf 0, obwohl Holzfäller arbeiten', 'Sägewerke machen aus 2 Holz 1 Brett und können mehr verbrauchen, als geschlagen wird. Stell Sägewerke im Lager auf „bis Lagerziel“ oder ⏸, bau mehr Holzfällerhütten (und eine Forsthütte, damit Bäume nachwachsen) oder kauf Holz per Liefervertrag.'],
   ['Ein Betrieb sagt „… fehlt!“', 'Ihm fehlt Material aus einer Vorstufe. Im Handbuch unter „Rohstoffe“ steht, wer es herstellt und wer es noch verbraucht. Betriebe auf „ohne Grenze“ mit vollem Lager lassen hungernden Betrieben den Vortritt.'],
   ['Was heißt „Material ist für einen Bau reserviert“?', 'Sobald du an einem Bau Material abgeliefert hast, hält das Lager den Rest dafür zurück. Betriebe, die ein Zwischenprodukt für diesen Bau herstellen (z. B. Stahl für Maschinenteile), dürfen trotzdem weiterarbeiten.'],
@@ -2512,7 +2625,7 @@ function bookHtml(){
   h += `<details><summary>⛓ Produktionsketten</summary>${Object.keys(CONV_DESC).map(k => `<div class="faq"><b>${KIND_NAME[k] || k}</b>${CONV_DESC[k]}${G.started ? ` · gebaut: ${kCount(k)}` : ''}</div>`).join('')}<div class="faq">Im Lager (Knopf „Lager ▾“) stellst du jeden Betrieb auf <b style="display:inline">▶ bis Lagerziel</b>, <b style="display:inline">⏩ ohne Grenze</b> oder <b style="display:inline">⏸ angehalten</b>.</div></details>`;
   h += `<details><summary>❓ Häufige Fragen</summary>${(G.kids ? KIDS_FAQ.concat(FAQ.filter(f => !/Angriffe/.test(f[0]))) : FAQ).map(([q, a]) => `<div class="faq"><b>${q}</b>${a}</div>`).join('')}</details>`;
   h += `<details><summary>💡 Alle Tipps</summary>${TIPS.filter(forVar).map(t => `<div class="faq"><b>${(META.tips || {})[t.id] ? '' : '🆕 '}${t.t}</b>${(G.kids && t.kx) || t.x}</div>`).join('')}<div class="faq"><label><input type="checkbox" id="tipToggle" ${META.tipsOff ? '' : 'checked'}> Hinweisfenster im Spiel anzeigen</label> <button class="go alt" id="tipReset" style="padding:5px 10px;font-size:12px;margin-left:8px">Tipps neu zeigen</button></div></details>`;
-  h += `<details><summary>⌨ Steuerung</summary><div class="keyt"><kbd>WASD / Pfeile</kbd><span>laufen (am Handy: Daumen-Stick)</span><kbd>Leertaste</kbd><span>angreifen</span><kbd>Q</kbd><span>Schwert / Bogen wechseln</span><kbd>B</kbd><span>Bauen-Übersicht</span><kbd>E</kbd><span>Ausrüstung</span><kbd>K</kbd><span>Fertigkeiten</span><kbd>T</kbd><span>Forschung</span><kbd>M</kbd><span>Meilensteine</span><kbd>H</kbd><span>Lieferverträge (am Handelsposten)</span><kbd>G</kbd><span>Wache folgt / bleibt</span><kbd>I</kbd><span>dieses Handbuch</span><kbd>P / Esc</kbd><span>Pause</span></div></details>`;
+  h += `<details><summary>⌨ Steuerung</summary><div class="keyt"><kbd>WASD / Pfeile</kbd><span>laufen (am Handy: Daumen-Stick)</span><kbd>Leertaste</kbd><span>angreifen</span><kbd>Q</kbd><span>Schwert / Bogen wechseln</span><kbd>B</kbd><span>Bauen-Übersicht</span><kbd>E</kbd><span>Werkbank (herstellen, reparieren)</span><kbd>K</kbd><span>Fertigkeiten</span><kbd>T</kbd><span>Forschung</span><kbd>M</kbd><span>Meilensteine</span><kbd>H</kbd><span>Lieferverträge (am Handelsposten)</span><kbd>G</kbd><span>Wache folgt / bleibt</span><kbd>I</kbd><span>dieses Handbuch</span><kbd>P / Esc</kbd><span>Pause</span></div></details>`;
   return h + '</div>';
 }
 // Hinweisfenster: Jeder Tipp erscheint einmal, wenn er zum ersten Mal passt (über alle Spiele gemerkt)
@@ -2524,14 +2637,15 @@ const TIPS = [
   { id: 'neck', t: 'Engpass erkennen', x: 'Ein Bau kommt nicht voran, weil ein Rohstoff fehlt. Das Handbuch (📖, Taste I) zeigt unter „Jetzt wichtig“, was fehlt, wer es herstellt und wer es verbraucht.', w: () => shortList().length > 0 },
   { id: 'sp', t: 'Fertigkeitspunkte', x: 'Du hast einen Fertigkeitspunkt. Im Fertigkeiten-Tab (★, Taste K) baust du vier Äste aus – höhere Stufen brauchen Punkte im selben Ast.', w: () => G.hero.sp > 0 },
   { id: 'jobs', t: 'Arbeiter und Zelte', x: 'Die Anzeige ⚒ oben zeigt belegte und freie Arbeitsplätze. Antippen öffnet die Liste. Nur Bewohner mit Bett arbeiten – „⛺!“ heißt, es fehlen Zelte.', w: () => { const ji = jobInfo(); return ji.slots > 0 && (ji.open >= 2 || ji.noBed >= 1); } },
-  { id: 'forge', t: 'Ausrüstung schmieden', kx: 'Die Schmiede stellt bessere Äxte, Spitzhacken, Angeln und warme Kleidung her. Öffne sie über ★ und den Tab „Ausrüstung“ (am PC Taste E).', x: 'Die Schmiede stellt bessere Äxte, Spitzhacken, Waffen und Kleidung her. Öffne sie über ★ und den Tab „Ausrüstung“ (am PC Taste E).', w: () => lvl('forge') > 0 },
+  { id: 'forge', t: 'Ausrüstung schmieden', kx: 'Die Schmiede stellt bessere Äxte, Spitzhacken, Angeln und warme Kleidung her. Öffne sie über ★ und den Reiter „⚒ Werkbank“ (am PC Taste E).', x: 'Die Schmiede stellt bessere Äxte, Spitzhacken, Waffen und Kleidung her. Öffne sie über ★ und den Reiter „⚒ Werkbank“ (am PC Taste E).', w: () => lvl('forge') > 0 },
   { id: 'forester', t: 'Bäume wachsen nicht nach', x: 'Gefällte Bäume sind weg. Eine Forsthütte pflanzt neue – bau sie in die Nähe deiner Holzfäller, bevor der Wald leer ist.', w: () => BDEFS.forester.req() && !kCount('forester') },
   { id: 'market', t: 'Lieferverträge', x: 'Am Handelsposten (📜, Taste H) schließt du Verträge: Händler liefern alle 30 Sekunden Rohstoffe gegen Münzen. Ideal, wenn eine Produktion hinterherhinkt.', w: () => lvl('market') > 0 },
+  { id: 'craft', t: 'Werkbank', x: 'Deine Werkzeuge und Waffen nutzen sich ab. Im Reiter „⚒ Werkbank“ (Taste E) siehst du die Haltbarkeit, reparierst, stellst neue Stücke her oder legst Fundstücke aus Ruinen an.', kx: 'Deine Werkzeuge nutzen sich ab. Im Reiter „⚒ Werkbank“ (Taste E) siehst du, wie lange sie noch halten, und kannst sie reparieren oder neue bauen.', w: () => (G.inv || []).some(i => i.dur < i.max * .5) || (G.found || 0) > 0 },
   { id: 'k_bush', t: 'Beeren pflücken', x: 'Die Büsche mit roten Beeren kannst du im Vorbeigehen abernten – ganz ohne Werkzeug. Beeren zählen als Nahrung (wie Fleisch) und wachsen nach.', kx: 'Siehst du die Büsche mit roten Beeren? Lauf einfach hin – du pflückst automatisch. Beeren und Äpfel machen alle im Lager satt.', w: () => G.t > 25 && G.nodes.some(n => n.type === 'bush') },
   { id: 'k_air', t: 'Ein Flugplatz!', x: 'Weit draußen im Südwesten kannst du jetzt den Flugplatz bauen. Rettungsflugzeuge fliegen dort Menschen aus und bringen bei jeder Landung Hilfsgüter mit.', kx: 'Du kannst jetzt weit draußen im Südwesten den Flugplatz bauen. Dort holen Rettungsflugzeuge die Menschen ab, für die im Lager kein Platz ist.', w: () => BDEFS.airport.req() && !lvl('airport') },
   { id: 'k_evac', t: 'Rettungsflüge', x: 'Im Reiter „✈ Flugplatz“ legst du fest, wie viele Bewohner zum Flugplatz gehen. Aufgetaute Eingefrorene kannst du auch direkt hinführen. Jeder Ausgeflogene bringt Münzen und Erfahrung – fehlt aber als Arbeitskraft.', kx: 'Taue Eingefrorene auf und lauf mit ihnen zum Flugplatz. Dort warten sie, bis ein Flugzeug landet. Jeder Flug bringt Münzen und Abzeichen. Im Reiter „✈ Flugplatz“ kannst du auch Leute aus dem Lager hinschicken.', w: () => lvl('airport') > 0 },
   { id: 'k_orchard', t: 'Obstgarten', x: 'Auf einem freien Bauplatz kannst du jetzt einen Obstgarten anlegen. Gärtner pflanzen Apfelbäume und ernten Äpfel als Nahrung – eine ruhige Ergänzung zur Jagd.', kx: 'Auf einem freien Bauplatz kannst du jetzt einen Obstgarten anlegen. Die Gärtner pflanzen Apfelbäume und ernten die Äpfel – so wird nie jemand hungrig.', w: () => EXTRA_KINDS.orchard.req() && !kCount('orchard') },
-  { id: 'bow', kids: false, t: 'Bogen', x: 'Du hast einen Bogen. Im Tab „Ausrüstung“ (am PC Taste Q) wechselst du zwischen Schwert und Bogen. Der Bogen trifft aus sicherer Entfernung.', w: () => G.gear && G.gear.bow > 0 },
+  { id: 'bow', kids: false, t: 'Bogen', x: 'Du hast einen Bogen. Im Reiter „⚒ Werkbank“ (am PC Taste Q) wechselst du zwischen Schwert und Bogen. Der Bogen trifft aus sicherer Entfernung.', w: () => G.gear && G.gear.bow > 0 },
   { id: 'epoch', t: 'Neues Zeitalter', x: 'Der Ofen hat die Höchststufe dieses Zeitalters erreicht. Am lila Schild beim Ofen oder im Epochen-Tab steigst du ins nächste Zeitalter auf – erst dann wächst er weiter.', w: () => furnaceCapped() },
   { id: 'coins', t: 'Münzen einsetzen', x: 'Du sammelst viele Münzen. Mit Lieferverträgen am Handelsposten wandelst du sie in Holz, Eisen, Stahl und mehr um.', w: () => lvl('market') > 0 && G.stock.coins > 3000 && !Object.values(G.contracts || {}).some(n => n > 0) },
 ];
@@ -3208,9 +3322,9 @@ function heroFish(dt){
   h.fishT -= dt;
   if (h.carry.length < h.cap){
     for (const hole of F.holes) if (dist(hole.x, hole.y, h.x, h.y) < 42){
-      h.rod = hole; h.rodT = .3; h.fishProg = (h.fishProg || 0) + dt * MOD.fishSpeed() * GEAR.rod.mult[G.gear.rod] / .9;
+      h.rod = hole; h.rodT = .3; h.fishProg = (h.fishProg || 0) + dt * MOD.fishSpeed() * GEAR.rod.mult[G.gear.rod] * tpow('rod') / .9;
       if (!h.moving) h.dir = Math.atan2(hole.y - h.y, hole.x - h.x);
-      if (h.fishProg >= 1){ h.fishProg = 0; h.carry.push('fish'); F.fishCaught++; gainXp(2); hole.rip = 1; splash(hole.x, hole.y); flyer('fish', hole.x, hole.y, h.x, h.y - 40 - h.carry.length * 6, .3); }
+      if (h.fishProg >= 1){ h.fishProg = 0; h.carry.push('fish'); F.fishCaught++; wear('rod'); if (rnd() < tluck('rod') && h.carry.length < h.cap){ h.carry.push('fish'); F.fishCaught++; floater(h.x, h.y - 70, 'Doppelter Fang!', '#ffe08a', 14); } gainXp(2); hole.rip = 1; splash(hole.x, hole.y); flyer('fish', hole.x, hole.y, h.x, h.y - 40 - h.carry.length * 6, .3); }
       break;
     }
   }
@@ -3446,7 +3560,7 @@ function saveData(){
   const h = G.hero, F = G.fish, h2 = G.hero2;
   return { v: 2, savedAt: Date.now(), t: G.t, clock: G.clock, cycleOn: G.cycleOn, phase: G.phase, isNight: G.isNight, nightNo: G.nightNo, nightsSurvived: G.nightsSurvived, blizzard: G.blizzard,
     stock: G.stock, fuel: G.fuel, heat: G.heat, hungry: G.hungry, questIdx: G.questIdx, rescued: G.rescued, kills: G.kills, coalCollected: G.coalCollected, woodTotal: G.woodTotal,
-    seed: G.seed, site: G.site || null, runId: G.runId || '', epoch: G.epoch || 0, convMode: G.convMode || {}, contracts: G.contracts || {}, contractT: G.contractT, recruit: G.recruit || 'both', kids: !!G.kids, aw: G.aw || 2, evacSend: G.evacSend || 0, evacuated: G.evacuated || 0, fruitPicked: G.fruitPicked || 0, applesPlanted: G.applesPlanted || 0, kidsWon: !!G.kidsWon, mode: G.mode, set: G.set, camps: G.camps.map(c => [c.alive ? 1 : 0, Math.round(c.hp)]), campsDestroyed: G.campsDestroyed, chiefKilled: G.chiefKilled, storyDone: G.storyDone, raidT: Math.round(G.raidT), raidsSeen: G.raidsSeen, revenge: G.revenge, guardFollow: G.guardFollow, evT: Math.round(G.evT), loreIdx: G.loreIdx, flags: G.flags,
+    seed: G.seed, site: G.site || null, runId: G.runId || '', epoch: G.epoch || 0, convMode: G.convMode || {}, contracts: G.contracts || {}, contractT: G.contractT, recruit: G.recruit || 'both', inv: G.inv || [], eq: G.eq || {}, crafted: G.crafted || 0, found: G.found || 0, kids: !!G.kids, aw: G.aw || 2, evacSend: G.evacSend || 0, evacuated: G.evacuated || 0, fruitPicked: G.fruitPicked || 0, applesPlanted: G.applesPlanted || 0, kidsWon: !!G.kidsWon, mode: G.mode, set: G.set, camps: G.camps.map(c => [c.alive ? 1 : 0, Math.round(c.hp)]), campsDestroyed: G.campsDestroyed, chiefKilled: G.chiefKilled, storyDone: G.storyDone, raidT: Math.round(G.raidT), raidsSeen: G.raidsSeen, revenge: G.revenge, guardFollow: G.guardFollow, evT: Math.round(G.evT), loreIdx: G.loreIdx, flags: G.flags,
     convOff: G.convOff || {}, ruinsDone: G.ruins.map((r, i) => r.looted ? i : -1).filter(i => i >= 0), ruinsLooted: G.ruinsLooted || 0, relics: G.relics || {}, relicAt: G.relicAt || null, emiles: G.emiles || {}, wonderDone: !!G.wonderDone, gear: G.gear, weapon: G.weapon || 'sword', made: G.made, chapter: G.chapter, planksMade: G.planksMade, rationsMade: G.rationsMade, endless: G.endless, won: G.won, shardsGiven: G.shardsGiven || 0, skills: G.skills, tech: G.tech, miles: G.miles, wallHp: G.wall.hp.map(Math.round),
     hero: { x: h.x, y: h.y, hp: h.hp, warmth: h.warmth, carry: h.carry, xp: h.xp, level: h.level, sp: h.sp },
     coop: h2 ? { x: h2.x, y: h2.y, hp: h2.hp, warmth: h2.warmth, carry: h2.carry } : null,
@@ -3469,6 +3583,8 @@ function loadGame(){
   // Alte Spielstände: Fertigkeiten über der neuen Höchststufe werden gekappt, die Punkte gibt es zurück
   for (const k of SKILLS){ const L = SK(k.id); if (L > k.max){ G.hero.sp += (L - k.max) * skCost(k); G.skills[k.id] = k.max; } }
   G.gear = Object.assign({ axe: 0, pick: 0, rod: 0, melee: 0, ranged: 0, bow: 0 }, G.gear); G.weapon = d.weapon || 'sword';
+  G.crafted = d.crafted || 0; G.found = d.found || 0;
+  if (Array.isArray(d.inv)){ G.inv = d.inv; G.eq = d.eq || {}; itemSeq = Math.max(1, ...G.inv.map(i => i.id + 1)); syncGear(); } else initInv();
   if (d.coop) joinP2(d.coop);
   for (const k in d.b) if (G.buildings[k]){ const B = G.buildings[k]; B.level = d.b[k][0]; B.paid = Object.assign({}, d.b[k][1]); if (BDEFS[k].plot) B.kind = d.b[k][2] !== undefined ? d.b[k][2] : (B.level > 0 || Object.keys(B.paid).length ? 'tent' : ''); }
   expandWorld();
@@ -4947,7 +5063,7 @@ function nodeHtml(kind, n, L, st, extra){
   return `<button class="node ${st}" data-k="${kind}" data-id="${n.id}" style="--c:${BR_COL[n.br] || '#ffd27a'}"><b>${n.name}</b><span class="lv">${L}/${n.max}</span><small>${n.d}</small><span class="pips">${pips}</span>${extra ? `<em>${extra}</em>` : ''}</button>`;
 }
 function renderPanel(){
-  const tabs = panelFrom === 'menu' ? [['erbe', 'Erbe'], ['book', '📖 Handbuch']] : [['book', '📖 Handbuch'], ['build', 'Bauen'], ...(G.started && lvl('airport') ? [['air', '✈ Flugplatz']] : []), ['epoch', 'Epochen'], ['gear', 'Ausrüstung'], ['skills', 'Fertigkeiten'], ['tech', 'Forschung'], ['miles', 'Meilensteine']];
+  const tabs = panelFrom === 'menu' ? [['erbe', 'Erbe'], ['book', '📖 Handbuch']] : [['book', '📖 Handbuch'], ['build', 'Bauen'], ...(G.started && lvl('airport') ? [['air', '✈ Flugplatz']] : []), ['epoch', 'Epochen'], ['gear', '⚒ Werkbank'], ['skills', 'Fertigkeiten'], ['tech', 'Forschung'], ['miles', 'Meilensteine']];
   $('tabs').innerHTML = tabs.map(([k, t]) => `<button class="tab ${panelTab === k ? 'on' : ''}" data-tab="${k}">${t}</button>`).join('');
   let html = '';
   if (panelTab === 'skills'){
@@ -4974,18 +5090,7 @@ function renderPanel(){
       return nodeHtml('tech', t, TC(t.id), st, req); }).join('') + '</div>'; });
     html += '</div>';
   } else if (panelTab === 'gear'){
-    html = G.kids ? '' : `<div class="wsel"><span>Hauptwaffe:</span><button class="node ${bowMain() ? '' : 'on'}" data-k="weapon" data-id="sword"><b>⚔ Schwert</b></button><button class="node ${bowMain() ? 'on' : G.gear.bow ? '' : 'off'}" data-k="weapon" data-id="bow"><b>🏹 Bogen</b>${G.gear.bow ? '' : '<small>erst schmieden</small>'}</button><small>Taste Q wechselt · Schwert: stark aus der Nähe · Bogen: schwächer, aber auf Abstand</small></div>` + `<p class="thead">Ausrüstung wird in der <b>Schmiede</b> hergestellt (Schmiede Stufe ${lvl('forge')}). Vorrat: ${costHtml({ coins: G.stock.coins, wood: G.stock.wood, coal: G.stock.coal, plank: G.stock.plank, iron: G.stock.iron, tools: G.stock.tools, ammo: G.stock.ammo })}</p><div class="tgrid gear">`;
-    for (const k in GEAR){
-      if (G.kids && ['melee', 'ranged', 'bow'].includes(k)) continue;
-      const Gd = GEAR[k], L = G.gear[k];
-      html += `<div class="tcol"><h3 style="--c:#ffd27a"><img src="${ICON_URL[Gd.icon]}" alt="" style="width:18px;height:18px;vertical-align:-3px"> ${Gd.name}</h3><p class="gdesc">${Gd.d}</p>` + Gd.items.map((it, i) => {
-        const owned = i <= L, next = i === L + 1, st = owned ? 'max' : next ? gearState(k) : 'locked';
-        const info = it.dmg ? `Schaden ${it.dmg}${it.range ? ` · Reichweite ${it.range / 10} m` : ''}${it.ammo ? ' · braucht Munition' : ''}${it.sweep ? ' · trifft im Umkreis' : ''}` : Gd.mult ? `Tempo ×${Gd.mult[i]}` : '';
-        const req = owned ? (i === L ? 'ausgerüstet' : '') : !next ? '' : st === 'locked' ? `🔒 benötigt Schmiede St. ${it.forge}${it.armory ? ` und Munitionswerkstatt St. ${it.armory}` : ''}` : (st === 'can' ? 'Antippen zum Herstellen · ' : '') + 'Kosten: ' + costNeed(it.c);
-        return `<button class="node ${st}${i === L ? ' cur' : ''}" data-k="gear" data-id="${k}" style="--c:#ffd27a"><b>${it.n}</b><small>${info}</small>${req ? `<em>${req}</em>` : ''}</button>`;
-      }).join('') + '</div>';
-    }
-    html += '</div>';
+    html = gearHtml();
     html += `<p class="thead" style="margin-top:14px">✨ <b>Sagenhafte Schätze</b> – drei einzigartige Stücke liegen in alten Ruinen draußen im Eis. Ruinen mit einem Schatz leuchten mit einem goldenen Lichtstrahl.</p><div class="tgrid gear">`;
     for (const k in RELICS){
       const R = RELICS[k], has = hasRelic(k), u = G.relicAt && G.ruins[G.relicAt[k]];
@@ -5051,6 +5156,9 @@ function closePanel(){ $('sTree').classList.remove('on'); if (panelFrom === 'gam
 $('treeBody').addEventListener('click', e => {
   const m = e.target.closest && e.target.closest('[data-mark]'); if (m){ G.markPad = m.dataset.mark; closePanel(); toast(`📍 ${bName(G.markPad)}: folge dem blauen Pfeil.`, '', 2.4); return; }
   if (e.target.id === 'bAscend') ascend();
+  const gb = e.target.closest && e.target.closest('[data-g]'); if (gb && !gb.disabled){ const [a, x, y] = gb.dataset.g.split(':');
+    if (a === 'cr') craft(x, +y); else if (a === 'rep') repair(+x); else if (a === 'scr') scrap(+x); else if (a === 'eq') equipItem(+x);
+    renderPanel(); return; }
   const ab = e.target.closest && e.target.closest('[data-air]'); if (ab){ const v = ab.dataset.air;
     if (v === 'send'){ sendToAir(G.evacSend || 0); G.evacSend = 0; } else if (v === 'recall') recallFromAir(); else G.evacSend = Math.max(0, (G.evacSend || 0) + (+v));
     sfx('put'); renderPanel(); }
