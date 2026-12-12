@@ -360,7 +360,7 @@
   <h2>Pause</h2><p>Das Eis wartet.</p>
   <button class="go" id="bResume">WEITER</button><button class="go alt" id="bRestart1">MENÜ</button>
   <div class="startBtns small"><button class="go alt" id="bBookP">📖 HANDBUCH</button><button class="go alt" id="bCoop">SPIELER 2 BEITRETEN</button><button class="go alt" id="bShareP">ZWISCHENSTAND TEILEN</button><button class="go alt" id="bExport">SPIELSTAND-CODE</button><button class="go alt" id="bSkin">GRAFIK: KENNEY</button><button class="go alt" id="bPad">ABSTAND OBEN: AUTO</button><button class="go alt lbOnly" id="bLbPause">IN BESTENLISTE EINTRAGEN</button></div>
-  <div class="ver"><span id="mapNo"></span> · Version 12.12. 12 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
+  <div class="ver"><span id="mapNo"></span> · Version 12.12. 13 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
 </div></div>
 
 <div class="screen" id="sOver"><div class="card panel">
@@ -1731,7 +1731,7 @@ function placeCheck(x, y, r = 34, k){
   }
   for (const n of G.nodes){ if (Math.abs(n.x - x) > 90 || Math.abs(n.y - y) > 140) continue; if (dist(x, y, n.x, n.y) < r + 22 * n.s) return n.type === 'tree' || n.type === 'apple' || n.type === 'bush' ? 'Bäume oder Büsche im Weg' : 'Felsen im Weg'; }
   for (const u of G.ruins) if (dist(x, y, u.x, u.y) < 90) return 'Ruine im Weg';
-  if (G.wreck && dist(x, y, G.wreck.x, G.wreck.y) < r + 90) return 'Flugzeugwrack im Weg';
+  if (G.wreck && !wreckFurnace() && wreckShown() && dist(x, y, G.wreck.x, G.wreck.y) < r + 90) return 'Flugzeugwrack im Weg';
   for (const c of G.camps) if (c.alive && dist(x, y, c.x, c.y) < 260) return 'Lager der Frostklingen';
   return '';
 }
@@ -2298,7 +2298,9 @@ const CRASH_Q = [
 ];
 const qOff = () => G && G.crash ? CRASH_Q.length : 0;
 let QL_A = null, QL_K = null;
-const QL = () => { if (!G) return QUESTS; if (!G.crash) return G.kids ? KQUESTS : QUESTS; return G.kids ? (QL_K || (QL_K = CRASH_Q.concat(KQUESTS))) : (QL_A || (QL_A = CRASH_Q.concat(QUESTS))); };
+const Q_FURN = QUESTS.find(q => q.t.startsWith('Tippe den Ofen an')), Q_WRECK = Object.assign({}, Q_FURN, { t: 'Tippe das Wrack an und bau daraus den Ofen' });
+const crashList = L => CRASH_Q.concat(L.map(q => q === Q_FURN ? Q_WRECK : q));
+const QL = () => { if (!G) return QUESTS; if (!G.crash) return G.kids ? KQUESTS : QUESTS; return G.kids ? (QL_K || (QL_K = crashList(KQUESTS))) : (QL_A || (QL_A = crashList(QUESTS))); };
 const bName = id => { const d = BDEFS[id], b = G.buildings[id]; return d.plot ? (b.kind ? KIND_NAME[b.kind] : 'Freier Bauplatz') : d.name; };
 // Neue Stufen durch Epochen: Produktion, Zelte, Türme und Wachhaus bekommen je Epoche eine Stufe dazu
 const EPOCH_KINDS = new Set(['tent', 'lumber', 'forester', 'mine', 'hunter', 'quarry', 'oremine', 'saw', 'smoke', 'smelter', 'toolmaker', 'tannery', 'armory', 'tower', 'barracks', 'steel']);
@@ -2769,7 +2771,7 @@ function tryUpgrade(id){
   }
   sfx('put'); completeBuilding(id); return true;
 }
-function upLabel(id){ const b = G.buildings[id]; return id === 'fence' && G.fish.broken ? 'REPARIEREN' : id === 'furnace' && !b.level ? 'ENTZÜNDEN' : !b.level ? 'BAUEN' : `AUSBAUEN AUF STUFE ${b.level + 1}`; }
+function upLabel(id){ const b = G.buildings[id]; return id === 'fence' && G.fish.broken ? 'REPARIEREN' : id === 'furnace' && !b.level ? (wreckFurnace() ? 'OFEN AUS DEM WRACK BAUEN' : 'ENTZÜNDEN') : !b.level ? 'BAUEN' : `AUSBAUEN AUF STUFE ${b.level + 1}`; }
 // Welches Gebäude liegt an dieser Stelle der Welt? (für Klick und Antippen)
 function bldAt(x, y, extra = 0){
   let best = null, bd = 1e9;
@@ -2787,11 +2789,12 @@ const nearBld = () => { const h = G.hero; if (h.dead) return null; return padAct
 function openBld(id){ if (!G.started || G.over || !id) return; const b = G.buildings[id]; if (BDEFS[id].plot && !b.kind){ openPlot(id); return; } plotId = 'b:' + id; G.paused = true; renderPlot(); $('sPlot').classList.add('on'); }
 function renderBld(id){
   const b = G.buildings[id], d = BDEFS[id], list = $('plList'), I = upInfo(id); list.innerHTML = ''; $('bPlotDemo').style.display = 'none';
-  $('plTitle').textContent = `${bIcon(b.kind) ? bIcon(b.kind) + ' ' : ''}${bName(id)} · ${b.level ? 'Stufe ' + b.level : 'noch nicht gebaut'}`;
+  const wr = id === 'furnace' && !b.level && wreckFurnace();
+  $('plTitle').textContent = wr ? '✈ Flugzeugwrack' : `${bIcon(b.kind) ? bIcon(b.kind) + ' ' : ''}${bName(id)} · ${b.level ? 'Stufe ' + b.level : 'noch nicht gebaut'}`;
   const role = d.plot ? ((PLOT_KINDS.find(k => k[0] === b.kind) || [])[3] || '') : (ROLE_TXT[id] || '');
   const rt = b.level ? Object.entries(bRate(id)).filter(e => e[1] > 0).map(([t, n]) => `+${n} ${RES_NAME[t] || RATE_NAME[t]}`).join(', ') : '';
   const buf = b.buf && Object.entries(b.buf).filter(e => e[1] > 0).map(([t, n]) => `${n} ${RES_NAME[t]}`).join(', ');
-  $('plText').textContent = kidify([role, rt && `Produktion: ${rt} pro Minute`, buf && `Wartet auf Abholung: ${buf}`].filter(Boolean).join(' · ') || ' ');
+  $('plText').textContent = wr ? 'Aus den Trümmern deines Flugzeugs lässt sich ein Ofen bauen. Er wärmt dich und dein Lager.' : kidify([role, rt && `Produktion: ${rt} pro Minute`, buf && `Wartet auf Abholung: ${buf}`].filter(Boolean).join(' · ') || ' ');
   const box = document.createElement('div'); box.className = 'upbox';
   if (I.can){
     const h = document.createElement('div'); h.className = 'bgrp'; h.textContent = b.level ? `Für Stufe ${b.level + 1} brauchst du:` : id === 'fence' && G.fish.broken ? 'Zur Reparatur brauchst du:' : 'Zum Bauen brauchst du:'; box.appendChild(h);
@@ -2892,7 +2895,7 @@ function adviceList(){
   return A;
 }
 const FAQ = [
-  ['Womit fange ich an?', 'Du startest ohne Werkzeug. Im Rucksack (🎒, Taste E) stellst du von Hand eine Steinaxt und eine Steinhacke her – mit bloßen Händen geht alles sehr langsam. Danach baust du mit 🏗 eine Werkbank. An ihr entstehen die Holzangel und alle weiteren Werkzeuge und Waffen, und dort reparierst du Abgenutztes. Geschmiedetes braucht zusätzlich die Schmiede.'],
+  ['Womit fange ich an?', 'Du startest ohne Werkzeug. Im Rucksack (🎒, Taste E) stellst du von Hand eine Steinaxt und eine Steinhacke her – mit bloßen Händen geht alles sehr langsam. Aus dem Flugzeugwrack baust du den Ofen – tippe es dafür an. Danach baust du mit 🏗 eine Werkbank. An ihr entstehen die Holzangel und alle weiteren Werkzeuge und Waffen, und dort reparierst du Abgenutztes. Geschmiedetes braucht zusätzlich die Schmiede.'],
   ['Meine Axt ist zerbrochen!', 'Geschmiedete und gefundene Werkzeuge und Waffen nutzen sich bei jeder Benutzung ab. Im Rucksack (🎒, Taste E) siehst du die Haltbarkeit und reparierst rechtzeitig – Reparieren kostet höchstens die Hälfte des Neupreises. Grundwerkzeuge zerbrechen nie.'],
   ['Was bedeuten „robust“, „scharf“, „Glücksgriff“ und „Meisterstück“?', 'Eigenschaften von Werkzeugen und Waffen: robust hält 60 % länger, scharf arbeitet bzw. trifft 20 % stärker, Glücksgriff bringt manchmal doppelte Ausbeute (Waffen: kritische Treffer), Meisterstück ist stärker und hält länger. Solche Stücke findest du in Ruinen und Kisten oder stellst sie mit besonderen Rezepten her; ab Schmiede Stufe 3 gelingt manchmal ein Meisterstück.'],
   ['Wie bringe ich Bewohner zum Flugplatz?', 'Im Reiter „✈ Flugplatz“ stellst du ein, wie viele Bewohner losgehen sollen, und tippst auf „Losschicken“. Aufgetaute Eingefrorene kannst du auch direkt bis zum Terminal führen. Gestartet wird, sobald ein Flugzeug gelandet ist.'],
@@ -2989,7 +2992,9 @@ function completeBuilding(id){
   b.level++; gainXp(5);
   sfx('build'); cam.shake = 8; burst(p.x, p.y - 20, '#ffd27a', 30, 220, 0, 3.5); burst(p.x, p.y - 20, '#ffffff', 16, 160);
   if (id === 'furnace'){
-    if (b.level === 1){ G.fuel = Math.min(maxFuel(1), 35 + 10 * ER('e8')); sfx('ignite'); toast('🔥 Der Ofen brennt!', 'big', 2.8); }
+    if (b.level === 1){ G.fuel = Math.min(maxFuel(1), 35 + 10 * ER('e8')); sfx('ignite');
+      if (wreckFurnace()){ burst(0, -30, '#c8ccd4', 26, 240, 0, 3); burst(0, -30, '#d9534f', 10, 200); cam.shake = 14; toast('🔥 Aus dem Wrack ist ein Ofen geworden!', 'big', 3); }
+      else toast('🔥 Der Ofen brennt!', 'big', 2.8); }
     else {
       G.fuel = Math.min(maxFuel(b.level), G.fuel + 20); toast(`Ofen Stufe ${b.level} – die Wärme breitet sich aus!`, 'big');
       const r0 = G.worldR; expandWorld(); if (G.worldR > r0) setTimeout(() => toast(`Die Welt öffnet sich: neue Gebiete bis ${Math.round(G.worldR / 10)} m${b.level >= 6 ? ', +2 Betten, +3 % Arbeitstempo' : ''}`, 'cold', 3), 1400);
@@ -4537,18 +4542,22 @@ function drawFurnace(){
     shadow(px, py + 4, 20, 6, .22); const m = Math.min(12, Math.ceil(n / 3));
     for (let i = 0; i < m; i++){ const row = Math.floor(i / 4), col = i % 4; drawIcon(ctx, t, px - 12 + col * 8 + (row % 2) * 4, py - row * 7, 17); }
   }
+  if (L === 0 && wreckFurnace()){ ctx.restore(); return; } // noch liegt dort das Wrack
   const Lv = Math.min(L, 8), R = 44 + Lv * 4;
   shadow(4, 6, R + 10, (R + 10) * .42, .32);
+  const kh = 38 + Lv * 6;
+  if (G.crash) drawScrapFurnace(R, kh, Lv);
+  else {
   // Steinsockel
   ctx.fillStyle = '#5a5550'; ctx.beginPath(); ctx.ellipse(0, 0, R, R * .5, 0, 0, TAU); ctx.fill();
   ctx.fillStyle = '#76706a'; ctx.beginPath(); ctx.ellipse(0, -6, R, R * .5, 0, 0, TAU); ctx.fill();
   for (let i = 0; i < 14; i++){ const a = i / 14 * TAU; ctx.fillStyle = i % 2 ? '#8a847c' : '#6a645e'; ctx.beginPath(); ctx.ellipse(Math.cos(a) * (R - 6), -6 + Math.sin(a) * (R - 6) * .5, 8, 5, a, 0, TAU); ctx.fill(); }
   // Eiserner Kessel
-  const kh = 38 + Lv * 6;
   ctx.fillStyle = '#2f2c2c'; ctx.beginPath(); ctx.moveTo(-26, -8); ctx.lineTo(-22, -8 - kh); ctx.lineTo(22, -8 - kh); ctx.lineTo(26, -8); ctx.closePath(); ctx.fill();
   ctx.fillStyle = '#433e3c'; ctx.fillRect(-22, -8 - kh, 10, kh);
   for (let i = 0; i < Lv; i++){ ctx.fillStyle = i >= 5 ? '#e8d27a' : '#b8862e'; ctx.fillRect(-25 + i * .8, -16 - i * 12, 50 - i * 1.6, 3); }
   ctx.fillStyle = '#1e1b1b'; ctx.beginPath(); ctx.ellipse(0, -8 - kh, 24, 8, 0, 0, TAU); ctx.fill();
+  }
   // Ofentür
   ctx.fillStyle = lit ? `rgb(255,${140 + Math.sin(G.t * 11) * 30 | 0},50)` : '#1a1414'; rr(ctx, -11, -32, 22, 20, 6); ctx.fill();
   if (lit){
@@ -4575,6 +4584,39 @@ function drawFurnace(){
     for (const sx of [-34, 34]){ ctx.fillStyle = '#4a5260'; ctx.fillRect(sx - 6, -46, 12, 40); for (let i = 0; i < 5; i++){ ctx.fillStyle = `rgba(120,200,255,${.4 + .4 * Math.sin(G.t * 6 + i + sx)})`; ctx.fillRect(sx - 7, -42 + i * 7, 14, 3); } }
   }
   ctx.restore();
+}
+// Ofen aus Flugzeugteilen (nach dem Absturz-Start aus dem Wrack gebaut)
+function drawScrapFurnace(R, kh, Lv){
+  // Sockel: Haufen aus Blechplatten
+  ctx.fillStyle = '#4a4e56'; ctx.beginPath(); ctx.ellipse(0, 0, R, R * .5, 0, 0, TAU); ctx.fill();
+  for (let i = 0; i < 12; i++){ const a = i / 12 * TAU, px = Math.cos(a) * (R - 8), py = -4 + Math.sin(a) * (R - 8) * .5;
+    ctx.save(); ctx.translate(px, py); ctx.rotate(a * 1.7); ctx.fillStyle = ['#9aa0aa', '#7c828c', '#c8ccd4'][i % 3]; ctx.fillRect(-9, -4, 18, 8);
+    if (i % 4 === 0){ ctx.fillStyle = '#d9534f'; ctx.fillRect(-9, -1, 18, 2); } ctx.restore(); }
+  // Tragflächen als Seitenwände
+  for (const sx of [-1, 1]){
+    ctx.fillStyle = '#aab0ba'; ctx.beginPath(); ctx.moveTo(sx * 22, -6); ctx.lineTo(sx * (R - 2), -2); ctx.lineTo(sx * (R - 12), -kh * .7); ctx.lineTo(sx * 22, -kh * .85); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(60,64,72,.5)'; ctx.lineWidth = 1; for (let k = 1; k < 3; k++){ ctx.beginPath(); ctx.moveTo(sx * 22, -6 - kh * .28 * k); ctx.lineTo(sx * (R - 4 - k * 4), -2 - kh * .23 * k); ctx.stroke(); }
+    ctx.fillStyle = '#d9534f'; ctx.beginPath(); ctx.moveTo(sx * (R - 2), -2); ctx.lineTo(sx * (R - 7), -2); ctx.lineTo(sx * (R - 16), -kh * .7); ctx.lineTo(sx * (R - 12), -kh * .7); ctx.closePath(); ctx.fill();
+  }
+  // Rumpfstück als Kessel
+  const g = ctx.createLinearGradient(-24, 0, 24, 0); g.addColorStop(0, '#8d939d'); g.addColorStop(.45, '#dde1e8'); g.addColorStop(1, '#9aa0aa');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-24, -6); ctx.lineTo(-22, -8 - kh); ctx.lineTo(22, -8 - kh); ctx.lineTo(24, -6); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#d9534f'; ctx.fillRect(-23, -8 - kh * .62, 46, 5);
+  // Nieten an den Nähten
+  ctx.fillStyle = '#5c616b'; for (let y = -14; y > -8 - kh; y -= 9) for (const x of [-19, 19]) { ctx.beginPath(); ctx.arc(x, y, 1.3, 0, TAU); ctx.fill(); }
+  // Bullauge
+  ctx.fillStyle = '#5c616b'; ctx.beginPath(); ctx.arc(0, -8 - kh * .8, 7, 0, TAU); ctx.fill();
+  ctx.fillStyle = G.fuel > 0 ? `rgba(255,${150 + Math.sin(G.t * 7) * 30 | 0},60,.95)` : '#7fb6e0'; ctx.beginPath(); ctx.arc(0, -8 - kh * .8, 5, 0, TAU); ctx.fill();
+  // Riemen je Stufe
+  for (let i = 0; i < Lv; i++){ ctx.fillStyle = i >= 5 ? '#e8d27a' : '#6a6f78'; ctx.fillRect(-24 + i * .6, -16 - i * 12, 48 - i * 1.2, 2); }
+  // Propeller an der Seite
+  const sp = G.fuel > 0 ? G.t * 1.6 : .4, px = -R + 4, py = -kh * .45;
+  ctx.fillStyle = '#3a3d44'; for (let k = 0; k < 3; k++){ const a = sp + k * TAU / 3; ctx.save(); ctx.translate(px, py); ctx.rotate(a); ctx.beginPath(); ctx.ellipse(0, -10, 3.5, 11, 0, 0, TAU); ctx.fill(); ctx.restore(); }
+  ctx.fillStyle = '#d9534f'; ctx.beginPath(); ctx.arc(px, py, 4, 0, TAU); ctx.fill();
+  // Seitenleitwerk als Haube hinter der Öffnung
+  ctx.fillStyle = '#aab0ba'; ctx.beginPath(); ctx.moveTo(10, -8 - kh); ctx.lineTo(24, -8 - kh); ctx.lineTo(30, -kh - 34); ctx.lineTo(22, -kh - 34); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#d9534f'; ctx.fillRect(23, -kh - 34, 7, 6);
+  ctx.fillStyle = '#1e1b1b'; ctx.beginPath(); ctx.ellipse(0, -8 - kh, 22, 7, 0, 0, TAU); ctx.fill();
 }
 // Straßenlaternen im Zeitalter des Stroms
 const LAMPS = []; for (const g of [0, 90, 180, 270]) for (const r of [210, 330, 450].map(v => v * LSR)){ const a = g * Math.PI / 180, o = 46; LAMPS.push({ x: Math.cos(a) * r - Math.sin(a) * o, y: Math.sin(a) * r + Math.cos(a) * o }); }
@@ -5411,17 +5453,13 @@ function start(resume){
   beginGame(resume, fresh);
 }
 // ---------- Prolog: Absturz (Kinder: Notlandung) ----------
-const WRECK = { x: 300, y: 380 }, INTRO_T = 5.6;
-const CRASH_STORY = 'Der Motor stotterte, dann wurde es still. Dein kleines Hilfsflugzeug liegt zerbrochen im Schnee – weit und breit kein Mensch.\n\nDu hast kein Werkzeug, nur ein paar Holzlatten aus dem Wrack. Ganz in der Nähe steht ein alter Ofen, in dem noch Glut glimmt.\n\nBau dir von Hand eine Axt und eine Hacke, dann eine Werkbank. Halte die Glut am Leben, finde Überlebende und bau eine Siedlung, die den Nächten trotzt.';
-const CRASH_KIDS = 'Mit einem Ruckeln setzt dein kleines Flugzeug im tiefen Schnee auf. Notlandung! Dir ist nichts passiert, aber fliegen kann es nicht mehr.\n\nWerkzeug hast du keines, nur ein paar Holzlatten. Ganz in der Nähe steht ein alter Ofen.\n\nBau dir zuerst eine Steinaxt und eine Steinhacke (🎒), dann eine Werkbank. Danach hilfst du den eingefrorenen Menschen.';
+const INTRO_T = 5.6;
+const CRASH_STORY = 'Der Motor stotterte, dann wurde es still. Dein kleines Hilfsflugzeug liegt zerbrochen im Schnee – weit und breit kein Mensch.\n\nDu hast kein Werkzeug, nur ein paar Holzlatten aus dem Wrack. Aus den Trümmern lässt sich ein Ofen bauen – tippe das Wrack an.\n\nBau dir von Hand eine Axt und eine Hacke, dann eine Werkbank. Halte die Glut am Leben, finde Überlebende und bau eine Siedlung, die den Nächten trotzt.';
+const CRASH_KIDS = 'Mit einem Ruckeln setzt dein kleines Flugzeug im tiefen Schnee auf. Notlandung! Dir ist nichts passiert, aber fliegen kann es nicht mehr.\n\nWerkzeug hast du keines, nur ein paar Holzlatten. Aus dem Wrack kannst du einen Ofen bauen – tippe es an.\n\nBau dir zuerst eine Steinaxt und eine Steinhacke (🎒), dann eine Werkbank. Danach hilfst du den eingefrorenen Menschen.';
 function startIntro(){
   G.crash = true; G.own0 = { axe: false, pick: false, rod: false };
-  // freie Stelle ohne Bäume und Felsen suchen
-  let wx = WRECK.x, wy = WRECK.y;
-  for (let i = 0; i < 80; i++){ const a = i * 2.4, r = 380 + i * 6, x = Math.round(Math.cos(a) * r), y = Math.round(Math.sin(a) * r * .9);
-    if (i === 0 || (!G.nodes.some(n => dist(n.x, n.y, x, y) < 140) && !G.ruins.some(u => dist(u.x, u.y, x, y) < 200) && !inZone(x, y) && Math.abs(Math.hypot(x, y) - WR) > 140)){ wx = x; wy = y; if (i > 0 || !G.nodes.some(n => dist(n.x, n.y, x, y) < 140)) break; } }
-  G.wreck = { x: wx, y: wy };
-  const h = G.hero; h.x = G.wreck.x - 70; h.y = G.wreck.y + 40; h.dir = -Math.PI * .75;
+  G.wreck = { x: 0, y: 0 }; // das Wrack liegt dort, wo später der Ofen steht
+  const h = G.hero; h.x = G.wreck.x - 80; h.y = G.wreck.y + 70; h.dir = -Math.PI * .75;
   h.carry = ['wood', 'wood', 'wood', 'wood']; // Holzlatten aus dem Wrack – genug für die erste Axt
   G.intro = { t: 0, deb: [], hit: false };
 }
@@ -5450,8 +5488,10 @@ function drawPlane(x, y, ang, sc, broken){
   ctx.restore();
 }
 // Wrack am Absturzort (Kulisse)
+const wreckFurnace = () => !!(G.wreck && G.crash && Math.hypot(G.wreck.x, G.wreck.y) < 60);
+const wreckShown = () => !!G.wreck && !(lvl('furnace') > 0 && wreckFurnace());
 function drawWreck(){
-  const w = G.wreck; if (!w || (G.intro && !G.intro.hit)) return;
+  const w = G.wreck; if (!w || !wreckShown() || (G.intro && !G.intro.hit)) return;
   ctx.save(); ctx.fillStyle = 'rgba(70,60,55,.28)'; ctx.beginPath(); ctx.ellipse(w.x - 10, w.y + 8, 90, 26, 0, 0, TAU); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.ellipse(w.x + 52, w.y + 10, 30, 10, .2, 0, TAU); ctx.fill();
   ctx.restore();
