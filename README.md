@@ -373,6 +373,11 @@ In neuen Spielen gibt es keine festen Bauplätze mehr.
   - **Fuhrhof** (2 bis 4 Fuhrleute): Fuhrleute fahren mit Schlitten zur Stelle mit der meisten Ware und bringen 8 + 4 je Stufe pro Fahrt ins Dorf.
   - **Lagerhaus:** Sammelstelle nahe den Minen (60 je Stufe, darf auch weit draußen stehen). Außenposten in der Nähe lagern dort, damit sie nicht stillstehen.
   - Die Kohlemine mit Grubenbahn braucht keine Fuhrleute.
+- **Aufgeräumte Anzeige (Standard):**
+  - Namensschilder nur an Gebäuden nahe beim Helden, ohne Produktionszahlen (die stehen im Fenster beim Antippen).
+  - Nur ein grüner Pfeil, am nächsten bezahlbaren Gebäude.
+  - Zahlen wie „+3 Holz“ und fliegende Waren nur rund um den Helden und in Maßen, höchstens 3 Sprechblasen gleichzeitig.
+  - Wer alles sehen will: Handbuch → „Alle Tipps“ → „Alle Schilder, Zahlen und Sprechblasen zeigen“.
 - Ältere Spielstände: Auch dort wird nur noch per Antippen gebaut. Minen-Regel und Außenposten gibt es nur beim freien Bauen.
 
 ## Spielarten

@@ -360,7 +360,7 @@
   <h2>Pause</h2><p>Das Eis wartet.</p>
   <button class="go" id="bResume">WEITER</button><button class="go alt" id="bRestart1">MENÜ</button>
   <div class="startBtns small"><button class="go alt" id="bBookP">📖 HANDBUCH</button><button class="go alt" id="bCoop">SPIELER 2 BEITRETEN</button><button class="go alt" id="bShareP">ZWISCHENSTAND TEILEN</button><button class="go alt" id="bExport">SPIELSTAND-CODE</button><button class="go alt" id="bSkin">GRAFIK: KENNEY</button><button class="go alt" id="bPad">ABSTAND OBEN: AUTO</button><button class="go alt lbOnly" id="bLbPause">IN BESTENLISTE EINTRAGEN</button></div>
-  <div class="ver"><span id="mapNo"></span> · Version 12.12. 6 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
+  <div class="ver"><span id="mapNo"></span> · Version 12.12. 7 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
 </div></div>
 
 <div class="screen" id="sOver"><div class="card panel">
@@ -2293,11 +2293,14 @@ function inHeat(x, y, m = 0){
 // =====================================================================
 //  Effekte
 // =====================================================================
-function floater(x, y, text, color = '#fff', size = 16){ G.floaters.push({ x, y, text: kidify(text), color, size, life: 1.1, max: 1.1 }); }
+// Aufgeräumte Anzeige (Standard): Zahlen, Schilder und Sprechblasen nur rund um den Helden und in Maßen
+const cleanUI = () => !META.allUI;
+const nearHero = (x, y, r) => heroList().some(h => dist(h.x, h.y, x, y) < r);
+function floater(x, y, text, color = '#fff', size = 16){ if (cleanUI() && (!nearHero(x, y, 360) || (G.floaters.length >= 6 && !nearHero(x, y, 140)))) return; G.floaters.push({ x, y, text: kidify(text), color, size, life: 1.1, max: 1.1 }); }
 function burst(x, y, color, n = 12, sp = 120, grav = 0, size = 3){
   for (let i = 0; i < n; i++){ const a = rnd(TAU), v = rnd(.3, 1) * sp; G.particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (grav ? sp * .5 : 0), life: rnd(.4, .9), max: .9, color, size: rnd(size * .6, size * 1.3), grav }); }
 }
-function flyer(type, x0, y0, x1, y1, dur = .35){ G.flyers.push({ type, x0, y0, x1, y1, t: 0, dur }); }
+function flyer(type, x0, y0, x1, y1, dur = .35){ if (cleanUI() && (G.flyers.length >= 10 || !(nearHero(x0, y0, 420) || nearHero(x1, y1, 420)))) return; G.flyers.push({ type, x0, y0, x1, y1, t: 0, dur }); }
 const toastsEl = document.getElementById('toasts');
 function toast(text, cls = '', dur = 2.6){
   dur = Math.min(dur, 2.8); text = kidify(text);
@@ -2882,7 +2885,7 @@ function bookHtml(){
   }
   h += `<details><summary>⛓ Produktionsketten</summary>${Object.keys(CONV_DESC).map(k => `<div class="faq"><b>${KIND_NAME[k] || k}</b>${CONV_DESC[k]}${G.started ? ` · gebaut: ${kCount(k)}` : ''}</div>`).join('')}<div class="faq">Im Lager (Knopf „Lager ▾“) stellst du jeden Betrieb auf <b style="display:inline">▶ bis Lagerziel</b>, <b style="display:inline">⏩ ohne Grenze</b> oder <b style="display:inline">⏸ angehalten</b>.</div></details>`;
   h += `<details><summary>❓ Häufige Fragen</summary>${(G.kids ? KIDS_FAQ.concat(FAQ.filter(f => !/Angriffe/.test(f[0]))) : FAQ).map(([q, a]) => `<div class="faq"><b>${q}</b>${a}</div>`).join('')}</details>`;
-  h += `<details><summary>💡 Alle Tipps</summary>${TIPS.filter(forVar).map(t => `<div class="faq"><b>${(META.tips || {})[t.id] ? '' : '🆕 '}${t.t}</b>${(G.kids && t.kx) || t.x}</div>`).join('')}<div class="faq"><label><input type="checkbox" id="tipToggle" ${META.tipsOff ? '' : 'checked'}> Hinweisfenster im Spiel anzeigen</label> <button class="go alt" id="tipReset" style="padding:5px 10px;font-size:12px;margin-left:8px">Tipps neu zeigen</button></div></details>`;
+  h += `<details><summary>💡 Alle Tipps</summary>${TIPS.filter(forVar).map(t => `<div class="faq"><b>${(META.tips || {})[t.id] ? '' : '🆕 '}${t.t}</b>${(G.kids && t.kx) || t.x}</div>`).join('')}<div class="faq"><label><input type="checkbox" id="tipToggle" ${META.tipsOff ? '' : 'checked'}> Hinweisfenster im Spiel anzeigen</label><br><label><input type="checkbox" id="allUI" ${META.allUI ? 'checked' : ''}> Alle Schilder, Zahlen und Sprechblasen zeigen (sonst nur rund um den Helden)</label> <button class="go alt" id="tipReset" style="padding:5px 10px;font-size:12px;margin-left:8px">Tipps neu zeigen</button></div></details>`;
   h += `<details><summary>⌨ Steuerung</summary><div class="keyt"><kbd>WASD / Pfeile</kbd><span>laufen (am Handy: Daumen-Stick)</span><kbd>Leertaste</kbd><span>angreifen</span><kbd>Q</kbd><span>Schwert / Bogen wechseln</span><kbd>B</kbd><span>Bauen-Übersicht</span><kbd>E</kbd><span>Werkbank (herstellen, reparieren)</span><kbd>K</kbd><span>Fertigkeiten</span><kbd>T</kbd><span>Forschung</span><kbd>M</kbd><span>Meilensteine</span><kbd>H</kbd><span>Lieferverträge (am Handelsposten)</span><kbd>G</kbd><span>Wache folgt / bleibt</span><kbd>I</kbd><span>dieses Handbuch</span><kbd>P / Esc</kbd><span>Pause</span></div></details>`;
   return h + '</div>';
 }
@@ -4676,6 +4679,9 @@ function padNear(id, p){
   if (padFocus && Math.abs(padFocus.x - p.x) < 4 && Math.abs(padFocus.y - p.y) < 4) return true;
   return heroList().some(h => dist(h.x, h.y, p.x, p.y) < 300);
 }
+// Aufgeräumt: nur das nächste bezahlbare Gebäude bekommt einen Pfeil
+let upCache = { t: -1, id: null };
+function nearestUp(){ if (upCache.t === G.t) return upCache.id; const h = G.hero; let best = null, bd = 220; for (const id in BDEFS){ const p = padPos(id); if (!p || !G.buildings[id].level) continue; const d = dist(p.x, p.y, h.x, h.y); if (d < bd && upInfo(id).ok){ bd = d; best = id; } } upCache = { t: G.t, id: best }; return best; }
 function drawPadGround(id){
   // Keine Zahlflächen mehr: unfertige Gebäude zeigen Pflöcke und Schnur, fertige ein kleines Pfeilschild, wenn der Ausbau bezahlbar ist
   const p = padPos(id); if (!p) return;
@@ -4687,7 +4693,7 @@ function drawPadGround(id){
     ctx.strokeStyle = `rgba(120,90,60,${a})`; ctx.lineWidth = 3;
     for (const [sx, sy] of [[-w, -hgt], [w, -hgt], [-w, hgt], [w, hgt]]){ ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx, sy - 11); ctx.stroke(); }
     if (near){ ctx.fillStyle = '#6a4a2e'; ctx.fillRect(-2, -30, 4, 30); ctx.fillStyle = act ? '#ffe2a0' : '#e8d2a8'; rr(ctx, -15, -44, 30, 18, 4); ctx.fill(); ctx.font = '12px system-ui'; ctx.textAlign = 'center'; ctx.fillText('🔨', 0, -31); }
-  } else if (near && upInfo(id).ok){
+  } else if (near && (cleanUI() ? id === nearestUp() : upInfo(id).ok)){
     const bob = Math.sin(G.t * 4) * 3; ctx.fillStyle = 'rgba(60,170,90,.92)'; ctx.beginPath(); ctx.arc(0, -6 + bob, 13, 0, TAU); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(0, -15 + bob); ctx.lineTo(8, -4 + bob); ctx.lineTo(3, -4 + bob); ctx.lineTo(3, 3 + bob); ctx.lineTo(-3, 3 + bob); ctx.lineTo(-3, -4 + bob); ctx.lineTo(-8, -4 + bob); ctx.closePath(); ctx.fill();
   }
@@ -4720,10 +4726,12 @@ const PLATE_SKIP = new Set(['furnace', 'wall']), RATE_NAME = { fish: 'Fische', p
 function drawNamePlate(id){
   const b = G.buildings[id]; if (!b || !b.level || PLATE_SKIP.has(id) || (b.x === undefined)) return;
   const v = view(); if (b.x < v.x0 - 150 || b.x > v.x1 + 150 || b.y < v.y0 - 100 || b.y > v.y1 + 100) return;
+  const clean = cleanUI(), hd = Math.min(...heroList().map(h => dist(h.x, h.y, b.x, b.y)));
+  if (clean && hd > 250) return;
   const mx = maxLv(id), name = bName(id), lv = b.level >= mx ? `St. ${b.level} ★` : `St. ${b.level}`;
-  const rate = Object.entries(bRate(id)).filter(e => e[1] > 0);
+  const rate = clean ? [] : Object.entries(bRate(id)).filter(e => e[1] > 0);
   const y = b.y + (b.r || 30) * .55 + 20, z = clamp(1 / ZOOM, .8, 1.6);
-  ctx.save(); ctx.translate(b.x, y); ctx.scale(z, z);
+  ctx.save(); ctx.translate(b.x, y); ctx.scale(z, z); if (clean) ctx.globalAlpha = clamp((250 - hd) / 80, 0, 1);
   ctx.font = 'bold 11.5px system-ui'; const t1 = `${name} · ${lv}`, w1 = ctx.measureText(t1).width;
   ctx.font = 'bold 11px system-ui';
   const parts = rate.map(([t, n]) => [t, `+${n}${RES_NAME[t] ? '' : ' ' + RATE_NAME[t]}`]), pw = parts.reduce((a, p) => a + 16 + ctx.measureText(p[1]).width + 8, 0) + (parts.length ? ctx.measureText('/min').width : 0);
@@ -4873,10 +4881,9 @@ function render(){
   for (const id in BDEFS) drawNamePlate(id);
   for (const id in BDEFS) drawPadLabel(id);
   drawEpochSign();
-  for (const s of G.survivors) drawBubble(s);
-  for (const c of G.fish.crowd) drawBubble(c);
-  for (const w of G.fish.workers) drawBubble(w);
-  for (const w of G.builders) drawBubble(w);
+  { const all = [...G.survivors, ...G.fish.crowd, ...G.fish.workers, ...G.builders].filter(s => s.bubble);
+    if (cleanUI()){ const h = G.hero; all.sort((a, c) => dist(a.x, a.y, h.x, h.y) - dist(c.x, c.y, h.x, h.y)); all.splice(3); for (let i = all.length - 1; i >= 0; i--) if (!nearHero(all[i].x, all[i].y, 320)) all.splice(i, 1); }
+    for (const s of all) drawBubble(s); }
   drawFishLabels();
   for (const f of G.floaters){ ctx.globalAlpha = clamp(f.life / f.max * 1.5, 0, 1); ctx.font = `900 ${f.size}px system-ui`; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.strokeText(f.text, f.x, f.y); ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y); }
   ctx.globalAlpha = 1;
@@ -5764,7 +5771,7 @@ $('bTreeClose').onclick = closePanel;
 $('bBook').onclick = () => openPanel('book'); $('bBookP').onclick = () => openPanel('book');
 $('tipOk').onclick = hideTip; $('tipMore').onclick = () => { hideTip(); openPanel('book'); };
 $('tipOff').onclick = () => { META.tipsOff = true; saveMeta(); hideTip(); toast('Hinweisfenster aus – im Handbuch (📖) wieder einschaltbar.', '', 3); };
-$('treeBody').addEventListener('change', e => { if (e.target.id === 'tipToggle'){ META.tipsOff = !e.target.checked; saveMeta(); } });
+$('treeBody').addEventListener('change', e => { if (e.target.id === 'tipToggle'){ META.tipsOff = !e.target.checked; saveMeta(); } if (e.target.id === 'allUI'){ META.allUI = e.target.checked; saveMeta(); } });
 $('treeBody').addEventListener('click', e => { if (e.target.id === 'tipReset'){ META.tips = {}; META.tipsOff = false; saveMeta(); renderPanel(); toast('Alle Tipps erscheinen wieder, wenn sie passen.', '', 2.5); } });
 $('bSkill').onclick = () => openPanel('skills'); $('bTech').onclick = () => openPanel('tech');
 addEventListener('keydown', e => {
