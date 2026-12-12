@@ -363,8 +363,8 @@ In neuen Spielen gibt es keine festen Bauplätze mehr.
 - **Ofen aus dem Wrack:** Wrack antippen → „Ofen aus dem Wrack bauen“ (5 Holz). Aus Rumpf, Tragflächen, Propeller und Leitwerk entsteht der Ofen; alle weiteren Stufen behalten diesen Look.
 - **Ohne Werkzeug:** Mit bloßen Händen fällt und hackt der Held sehr langsam (35 %). Im Nahkampf kämpft er mit den Fäusten.
 - **🎒 Rucksack** (Knopf oben, Taste E): Handwerk und Ausrüstung.
-  - Von Hand: Steinaxt (4 Holz, die Latten aus dem Wrack reichen) und Steinhacke (6 Holz).
-  - An der Werkbank: Holzangel (8 Holz) und alle weiteren Rezepte. Geschmiedetes braucht zusätzlich die Schmiede.
+  - Von Hand, nur aus dem, was der Held trägt: Steinaxt (2 Holz, 2 Stein) und Steinhacke (2 Holz, 3 Stein). Die 4 Holzlatten aus dem Wrack reichen fürs Holz; Feldsteine liegen nahe am Absturzort. Material für noch offene Handrezepte wird am Lager nicht abgeladen.
+  - An der Werkbank, aus dem Dorfvorrat: Holzangel (8 Holz) und alle weiteren Rezepte, ebenso Reparaturen. Geschmiedetes braucht zusätzlich die Schmiede.
 - **Werkbank:** ein echtes Gebäude, das man früh mit 🏗 setzt (8 Holz). Ohne Werkbank kein weiteres Herstellen und kein Reparieren.
 - **Herstellen an der Werkbank:** Werkbank-Rezepte (Holzangel, alle weiteren Werkzeuge und Waffen) und Reparaturen gehen nur, wenn man an der Werkbank oder der Schmiede steht. Antippen der Werkbank öffnet direkt den Rucksack mit allen Rezepten; weiter weg sind sie mit „📍 nur an der Werkbank“ gesperrt. Steinaxt und Steinhacke gehen überall von Hand.
 - **Erste Aufgaben:** Steinaxt herstellen → Steinhacke herstellen → Werkbank bauen → danach die gewohnte Aufgabenliste (Holz, Ofen aus dem Wrack, Rettung …).
