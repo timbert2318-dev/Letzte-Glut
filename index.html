@@ -360,7 +360,7 @@
   <h2>Pause</h2><p>Das Eis wartet.</p>
   <button class="go" id="bResume">WEITER</button><button class="go alt" id="bRestart1">MENÜ</button>
   <div class="startBtns small"><button class="go alt" id="bBookP">📖 HANDBUCH</button><button class="go alt" id="bCoop">SPIELER 2 BEITRETEN</button><button class="go alt" id="bShareP">ZWISCHENSTAND TEILEN</button><button class="go alt" id="bExport">SPIELSTAND-CODE</button><button class="go alt" id="bSkin">GRAFIK: KENNEY</button><button class="go alt" id="bPad">ABSTAND OBEN: AUTO</button><button class="go alt lbOnly" id="bLbPause">IN BESTENLISTE EINTRAGEN</button></div>
-  <div class="ver"><span id="mapNo"></span> · Version 12.12. 7 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
+  <div class="ver"><span id="mapNo"></span> · Version 12.12. 8 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
 </div></div>
 
 <div class="screen" id="sOver"><div class="card panel">
@@ -1832,7 +1832,7 @@ function renderPlot(){
       const fx = fixedIds.find(id => needsPlace(id) && BDEFS[id].req()), fxLock = fixedIds.find(id => needsPlace(id));
       const mark = w.kinds.has(k) || fixedIds.some(id => w.ids.has(id) && needsPlace(id));
       const cnt = kCount(k), extra = pk[k] && kindAvail(k) && q.free.length > 0;
-      const nm = (fx ? BDEFS[fx].name : pk[k] ? pk[k][2] : BDEFS[fixedIds[0]].name) + (cnt && !fx ? ` (schon ${cnt}×)` : '');
+      const nm = (bIcon(k) ? bIcon(k) + ' ' : '') + (fx ? BDEFS[fx].name : pk[k] ? pk[k][2] : BDEFS[fixedIds[0]].name) + (cnt && !fx ? ` (schon ${cnt}×)` : '');
       const desc = (pk[k] ? pk[k][3] : (ROLE_TXT[fixedIds[0]] || '')) + (MINE_RES[k] ? ` · nur bei ${MINE_RES[k][1]}` : '');
       const cOf = c => Object.keys(c).length ? 'Stufe 1: ' + costTxt(c) : 'Stufe 1: kostenlos';
       if (fx) rows.push({ mark, ok: true, el: () => add(nm, desc, cOf(levelsOf(fx)[0]), true, mark, () => startPlacing({ id: fx })) });
@@ -1853,7 +1853,7 @@ function renderPlot(){
   for (const [k, , n, desc] of plotKinds()){
     const ok = kindAvail(k), btn = document.createElement('button'); btn.className = 'pbtn' + (b.kind === k ? ' cur' : ''); btn.disabled = !ok || b.kind === k;
     const t1 = document.createElement('b'), t2 = document.createElement('small'), t3 = document.createElement('div'); t3.className = 'pc';
-    const cnt = kCount(k); t1.textContent = n + (cnt ? ` (schon ${cnt}×)` : ''); t2.textContent = desc;
+    const cnt = kCount(k); t1.textContent = (bIcon(k) ? bIcon(k) + ' ' : '') + n + (cnt ? ` (schon ${cnt}×)` : ''); t2.textContent = desc;
     t3.textContent = ok ? 'Stufe 1: ' + costTxt(kindDef(k).levels[0]) : (REQ_TXT[k] || 'noch gesperrt');
     btn.append(t1, t2, t3);
     btn.onclick = () => { if (b.kind) demolish(plotId, true); b.kind = k; b.level = 0; b.paid = {}; sfx('build'); closePlot(); toast(`Bauplatz für ${n} abgesteckt – antippen und „Bauen“ drücken, sobald das Material da ist.`, '', 2.4); };
@@ -2749,7 +2749,7 @@ const nearBld = () => { const h = G.hero; if (h.dead) return null; return padAct
 function openBld(id){ if (!G.started || G.over || !id) return; const b = G.buildings[id]; if (BDEFS[id].plot && !b.kind){ openPlot(id); return; } plotId = 'b:' + id; G.paused = true; renderPlot(); $('sPlot').classList.add('on'); }
 function renderBld(id){
   const b = G.buildings[id], d = BDEFS[id], list = $('plList'), I = upInfo(id); list.innerHTML = ''; $('bPlotDemo').style.display = 'none';
-  $('plTitle').textContent = `${bName(id)} · ${b.level ? 'Stufe ' + b.level : 'noch nicht gebaut'}`;
+  $('plTitle').textContent = `${bIcon(b.kind) ? bIcon(b.kind) + ' ' : ''}${bName(id)} · ${b.level ? 'Stufe ' + b.level : 'noch nicht gebaut'}`;
   const role = d.plot ? ((PLOT_KINDS.find(k => k[0] === b.kind) || [])[3] || '') : (ROLE_TXT[id] || '');
   const rt = b.level ? Object.entries(bRate(id)).filter(e => e[1] > 0).map(([t, n]) => `+${n} ${RES_NAME[t] || RATE_NAME[t]}`).join(', ') : '';
   const buf = b.buf && Object.entries(b.buf).filter(e => e[1] > 0).map(([t, n]) => `${n} ${RES_NAME[t]}`).join(', ');
@@ -2868,6 +2868,7 @@ const FAQ = [
   ['Wie baue ich aus?', 'Tippe oder klicke auf das Gebäude (in der Nähe auch 🔨 oder Taste U). Das Fenster zeigt, was die nächste Stufe kostet und was du schon hast (Lager plus Getragenes). Erst wenn alles da ist, wird „Ausbauen“ grün – ein Druck, und es wird gebaut. Über Bauplätze laufen kostet nichts. Ein grüner Pfeil über einem Gebäude heißt: Ausbau bezahlbar.'],
   ['Wo darf ich Minen bauen?', 'Kohleminen, Erzminen und Steinbrüche nur dort, wo ihr Rohstoff vorkommt (mindestens 3 passende Felsen in der Nähe). „🔎 Platz suchen“ findet den nächsten passenden Platz. Minen dürfen auch weit außerhalb des Baugebiets stehen – als Außenposten.'],
   ['Was machen Fuhrhof und Lagerhaus?', 'Steht eine Mine außerhalb des Baugebiets, bringen die Bergleute die Ware nicht selbst ins Dorf. Sie wartet am Außenposten (Platz für 16 + 8 je Stufe). Fuhrleute aus dem Fuhrhof holen sie mit Schlitten ab (8 + 4 je Stufe pro Fahrt) und fahren zur Fahrt mit der meisten Ware. Ein Lagerhaus nahe den Minen sammelt die Ware mehrerer Außenposten (60 je Stufe), damit nichts stillsteht. Du kannst die Ware auch selbst abholen: einfach hinlaufen. Die Kohlemine mit Grubenbahn braucht keine Fuhrleute.'],
+  ['Woran erkenne ich die Gebäude?', 'Jedes Gebäude trägt vorn eine runde Plakette mit seinem Symbol: ⛺ Zelt, 🪓 Holzfällerhütte, 🌲 Forsthütte, ⛏️ Kohlemine, 🪨 Steinbruch, 💎 Erzmine, 🦌 Jagdhütte, 🪚 Sägewerk, 🍖 Räucherei, 🔥 Schmelzhütte, 🛠️ Werkzeugmacher, 🧥 Gerberei, 🔩 Stahlwerk, ⚙️ Maschinenfabrik, ⚒️ Schmiede, 🎓 Forschungszentrum, ⚖️ Handelsposten, 🔧 Bauhütte, 🏹 Wachturm, 🛡️ Wachhaus, 💣 Munitionswerkstatt, 🛷 Fuhrhof, 📦 Lagerhaus, 🍎 Obstgarten, 🎣 Angler, 🔪 Koch, 🍲 Ausgabe, 🥣 zweite Ausgabe, 🚛 Verladestation, 🚃 Grubenbahn, ✈️ Flugplatz, ✨ Weltwunder. Ein goldener Rand heißt: höchste Stufe. Name, Stufe und Produktion zeigt das Fenster beim Antippen. Dieselben Symbole stehen im Baumenü.'],
   ['Die Angriffe werden zu stark', 'Wachtürme und Kaserne verteidigen das Lager, die Bauhütte flickt den Zaun. Der Bogen (Taste Q) trifft aus der Entfernung, Munition kommt aus der Munitionswerkstatt.'],
 ];
 const KIDS_FAQ = [
@@ -4723,27 +4724,21 @@ function drawPadLabel(id){
 }
 // Namensschild unter jedem gebauten Gebäude, mit Stufe und aktueller Produktion pro Minute
 const PLATE_SKIP = new Set(['furnace', 'wall']), RATE_NAME = { fish: 'Fische', portion: 'Portionen', fed: 'gefüttert', sapling: 'Setzlinge' };
+// Statt Namensschildern: Jede Gebäudeart hat ein eigenes Symbol auf einer runden Plakette
+const B_ICON = { tent: '⛺', lumber: '🪓', forester: '🌲', mine: '⛏️', quarry: '🪨', oremine: '💎', tower: '🏹', forge: '⚒️', hunter: '🦌', barracks: '🛡️', saw: '🪚', smoke: '🍖',
+  workshop: '🔧', market: '⚖️', smelter: '🔥', toolmaker: '🛠️', tannery: '🧥', armory: '💣', wonder: '✨', rail: '🚃', academy: '🎓', angler: '🎣', cook: '🔪', server: '🍲', outlet: '🥣',
+  depot: '🚛', carter: '🛷', store: '📦', steel: '🔩', factory: '⚙️', orchard: '🍎', airport: '✈️' };
+const B_ICON_KIDS = { hunter: '🫐', smoke: '🍯', tannery: '🧶' };
+const bIcon = k => (G.kids && B_ICON_KIDS[k]) || B_ICON[k] || '';
 function drawNamePlate(id){
   const b = G.buildings[id]; if (!b || !b.level || PLATE_SKIP.has(id) || (b.x === undefined)) return;
-  const v = view(); if (b.x < v.x0 - 150 || b.x > v.x1 + 150 || b.y < v.y0 - 100 || b.y > v.y1 + 100) return;
-  const clean = cleanUI(), hd = Math.min(...heroList().map(h => dist(h.x, h.y, b.x, b.y)));
-  if (clean && hd > 250) return;
-  const mx = maxLv(id), name = bName(id), lv = b.level >= mx ? `St. ${b.level} ★` : `St. ${b.level}`;
-  const rate = clean ? [] : Object.entries(bRate(id)).filter(e => e[1] > 0);
-  const y = b.y + (b.r || 30) * .55 + 20, z = clamp(1 / ZOOM, .8, 1.6);
-  ctx.save(); ctx.translate(b.x, y); ctx.scale(z, z); if (clean) ctx.globalAlpha = clamp((250 - hd) / 80, 0, 1);
-  ctx.font = 'bold 11.5px system-ui'; const t1 = `${name} · ${lv}`, w1 = ctx.measureText(t1).width;
-  ctx.font = 'bold 11px system-ui';
-  const parts = rate.map(([t, n]) => [t, `+${n}${RES_NAME[t] ? '' : ' ' + RATE_NAME[t]}`]), pw = parts.reduce((a, p) => a + 16 + ctx.measureText(p[1]).width + 8, 0) + (parts.length ? ctx.measureText('/min').width : 0);
-  const w = Math.max(w1, pw) + 16, h = parts.length ? 34 : 19;
-  ctx.fillStyle = 'rgba(14,30,52,.72)'; rr(ctx, -w / 2, -10, w, h, 7); ctx.fill();
-  ctx.strokeStyle = b.level >= mx ? 'rgba(255,210,120,.55)' : 'rgba(255,255,255,.18)'; ctx.lineWidth = 1; ctx.stroke();
-  ctx.textAlign = 'center'; ctx.font = 'bold 11.5px system-ui'; ctx.fillStyle = '#f2e6cf'; ctx.fillText(t1, 0, 4);
-  if (parts.length){
-    ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'left'; let x = -pw / 2;
-    for (const [t, txt] of parts){ if (RES_NAME[t] || ICON_URL[t]) drawIcon(ctx, t === 'coins' ? 'coin' : t, x + 7, 15, 13); ctx.fillStyle = '#9fe09a'; ctx.fillText(txt, x + 16, 19); x += 16 + ctx.measureText(txt).width + 8; }
-    ctx.fillStyle = 'rgba(220,230,245,.7)'; ctx.fillText('/min', x - 6, 19);
-  }
+  const ic = bIcon(b.kind); if (!ic) return;
+  const v = view(); if (b.x < v.x0 - 80 || b.x > v.x1 + 80 || b.y < v.y0 - 80 || b.y > v.y1 + 80) return;
+  const y = b.y + (b.r || 30) * .55 + 16, z = clamp(1 / ZOOM, .8, 1.5), max = b.level >= maxLv(id);
+  ctx.save(); ctx.translate(b.x, y); ctx.scale(z, z);
+  ctx.fillStyle = 'rgba(14,30,52,.78)'; ctx.beginPath(); ctx.arc(0, 0, 15, 0, TAU); ctx.fill();
+  ctx.strokeStyle = max ? 'rgba(255,210,120,.95)' : 'rgba(255,255,255,.35)'; ctx.lineWidth = max ? 2.2 : 1.2; ctx.stroke();
+  ctx.font = '18px system-ui, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ic, 0, 1);
   ctx.restore();
 }
 function drawEpochSign(){
