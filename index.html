@@ -245,6 +245,7 @@
 @media (max-width:700px){#placeBar{bottom:auto;top:max(70px,env(safe-area-inset-top))}}
 .pbtn.qmark{border-color:#ffd27a!important;box-shadow:0 0 0 2px #ffd27a55;position:relative}.qtag{position:absolute;top:6px;right:8px;font-style:normal;font-size:10px;font-weight:800;background:#ffd27a;color:#3a2a10;border-radius:8px;padding:1px 7px}#bNewB.qpulse{animation:qp 1.2s infinite}@keyframes qp{50%{box-shadow:0 0 0 6px #ffd27a88}}
 #plList>.bgrp,#plList>.thead{grid-column:1/-1;text-align:left;margin:8px 0 2px}
+#plList>.upbox,#plList>.uprow2{grid-column:1/-1}.upbox{background:rgba(255,255,255,.06);border-radius:12px;padding:10px 12px;text-align:left}.upbox .bgrp{margin:0 0 6px}.upgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-bottom:10px}.uprow{font-weight:700;font-size:14px}.uprow.ok{color:#a8f0a0}.uprow.no{color:#ffb0a0}.upgo{width:100%;margin:4px 0 0}.upgo:disabled{opacity:.45;filter:grayscale(.6)}.upmiss{display:block;opacity:.75;margin-top:6px}.uprow2{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -275,7 +276,7 @@
     <div class="vrow gearRow" id="gearRow"></div>
   </div>
   <div id="zoomBtns"><button class="btn" id="bZoomIn" title="Heranzoomen (+)">＋</button><button class="btn" id="bZoomOut" title="Herauszoomen (−)">−</button></div>
-  <div id="btns"> <button class="btn" id="bContract" title="Lieferverträge am Handelsposten (H)" style="display:none">📜</button><button class="btn" id="bNewB" title="Neues Gebäude setzen (F)" style="display:none">🏗</button><button class="btn" id="bPlotHere" title="Gebäude abreißen oder umbauen" style="display:none">🔨</button><button class="btn" id="bGuard" title="Wache folgt mir / bleibt (G)" style="display:none">🛡</button><button class="btn" id="bBook" title="Handbuch und Tipps (I)">📖</button><button class="btn" id="bSkill" title="Fertigkeiten (K)">★<i class="badge" id="spBadge"></i></button><button class="btn" id="bTech" title="Forschung (T)" style="display:none">⚙</button><button class="btn" id="bSound" title="Ton an/aus">🔊</button><button class="btn" id="bPause" title="Pause">⏸</button></div>
+  <div id="btns"> <button class="btn" id="bContract" title="Lieferverträge am Handelsposten (H)" style="display:none">📜</button><button class="btn" id="bNewB" title="Neues Gebäude setzen (F)" style="display:none">🏗</button><button class="btn" id="bPlotHere" title="Gebäude ansehen und ausbauen (U)" style="display:none">🔨</button><button class="btn" id="bGuard" title="Wache folgt mir / bleibt (G)" style="display:none">🛡</button><button class="btn" id="bBook" title="Handbuch und Tipps (I)">📖</button><button class="btn" id="bSkill" title="Fertigkeiten (K)">★<i class="badge" id="spBadge"></i></button><button class="btn" id="bTech" title="Forschung (T)" style="display:none">⚙</button><button class="btn" id="bSound" title="Ton an/aus">🔊</button><button class="btn" id="bPause" title="Pause">⏸</button></div>
   <div id="toasts"></div>
   <div id="tipCard"><div class="tipHead"><span>💡</span><b id="tipT"></b></div><p id="tipX"></p><div class="tipBtns"><button id="tipOk">Verstanden</button><button id="tipMore">📖 Handbuch</button><button id="tipOff">Tipps aus</button></div></div>
 </div>
@@ -288,7 +289,7 @@
   <div class="startBtns"><button class="go" id="bContinue" style="display:none">WEITERSPIELEN</button><button class="go" id="bStart">NEUES SPIEL</button><button class="go alt" id="bErbe">ERBE</button></div>
   <div class="startBtns small"><button class="go alt" id="bStart2">ZU ZWEIT SPIELEN</button><button class="go alt" id="bImport">SPIELSTAND-CODE LADEN</button><button class="go alt lbOnly" id="bBoard">🏆 BESTENLISTE</button></div>
   <div id="challenge" class="challenge"></div>
-  <div class="keys">Bewegen: WASD / Pfeiltasten · zu zweit: Rot WASD, Blau Pfeiltasten, am Handy linke und rechte Bildschirmhälfte · am Handy: irgendwo ziehen · K Fertigkeiten · T Forschung · M Meilensteine<br>Sammeln, Kämpfen und Retten passieren automatisch, wenn du nah dran bist.<br>Stell dich auf leuchtende Bauplätze, um zu bauen.</div>
+  <div class="keys">Bewegen: WASD / Pfeiltasten · zu zweit: Rot WASD, Blau Pfeiltasten, am Handy linke und rechte Bildschirmhälfte · am Handy: irgendwo ziehen · K Fertigkeiten · T Forschung · M Meilensteine<br>Sammeln, Kämpfen und Retten passieren automatisch, wenn du nah dran bist.<br>Tippe oder klicke ein Gebäude an (oder 🔨 / Taste U in der Nähe), um es zu bauen oder auszubauen.</div>
 </div></div>
 
 <div class="screen" id="sMode"><div class="card panel">
@@ -359,7 +360,7 @@
   <h2>Pause</h2><p>Das Eis wartet.</p>
   <button class="go" id="bResume">WEITER</button><button class="go alt" id="bRestart1">MENÜ</button>
   <div class="startBtns small"><button class="go alt" id="bBookP">📖 HANDBUCH</button><button class="go alt" id="bCoop">SPIELER 2 BEITRETEN</button><button class="go alt" id="bShareP">ZWISCHENSTAND TEILEN</button><button class="go alt" id="bExport">SPIELSTAND-CODE</button><button class="go alt" id="bSkin">GRAFIK: KENNEY</button><button class="go alt" id="bPad">ABSTAND OBEN: AUTO</button><button class="go alt lbOnly" id="bLbPause">IN BESTENLISTE EINTRAGEN</button></div>
-  <div class="ver"><span id="mapNo"></span> · Version 12.12. 4 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
+  <div class="ver"><span id="mapNo"></span> · Version 12.12. 5 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
 </div></div>
 
 <div class="screen" id="sOver"><div class="card panel">
@@ -932,7 +933,8 @@ const CONV_IN = new Set(Object.values(CONV).flatMap(c => Object.keys(c.inp)));
 const CONV_DESC = { steel: '2 Eisen + 2 Kohle → 1 Stahl', factory: '1 Stahl + 1 Werkzeug → 1 Maschinenteil', saw: '2 Holz → 1 Brett', smoke: '2 Fleisch → 3 Vorräte', smelter: '2 Erz + 1 Kohle → 1 Eisen', toolmaker: '1 Eisen + 1 Brett → 1 Werkzeug', tannery: '3 Felle → 1 Pelzmantel', armory: '2 Kohle + 1 Eisen → 6 Munition' };
 // Jede Epoche bringt eine Stufe mehr: mehr Arbeitsplätze, schnellere Betriebe
 SLOTS.steel = [0, 2, 3]; SLOTS.factory = [0, 2, 3];
-for (const k in SLOTS){ const a = SLOTS[k], l = a[a.length - 1]; a.push(l + 1, l + 2); }
+SLOTS.carter = [0, 2, 3, 4];
+for (const k in SLOTS){ if (k === 'carter') continue; const a = SLOTS[k], l = a[a.length - 1]; a.push(l + 1, l + 2); }
 for (const k in CONV){ const a = CONV[k].t, l = a[a.length - 1]; a.push(+(l * .8).toFixed(2), +(l * .65).toFixed(2)); }
 const STORE_T = ['ration', 'stone', 'ore', 'iron', 'tools', 'fur', 'coat', 'ammo', 'steel', 'parts'];
 // Ausrüstung des Helden: jede Linie wird Stufe für Stufe in der Schmiede hergestellt
@@ -1105,7 +1107,7 @@ const bedCap = () => Object.values(G.buildings).reduce((n, b) => n + (b.kind ===
 // Aufgaben (Kapitel-Missionen)
 const QUESTS = [
   { t: 'Fälle Bäume und sammle 5 Holz', n: 5, p: () => lvl('furnace') >= 1 ? 5 : carried('wood') + G.stock.wood, tgt: () => nearestNode('tree', G.hero) },
-  { t: 'Stell dich auf den Bauplatz am Ofen und entzünde ihn', done: () => lvl('furnace') >= 1, tgt: () => padPos('furnace'), reward: { wood: 5 } },
+  { t: 'Tippe den Ofen an und entzünde ihn', done: () => lvl('furnace') >= 1, tgt: () => padPos('furnace'), reward: { wood: 5 } },
   { t: 'Rette die erfrorene Person im Eis', n: 1, p: () => G.rescued, tgt: () => nearestFrozen(), reward: { wood: 6 } },
   { t: 'Baue ein Zelt für die Geretteten', done: () => lvl('tent1') >= 1, tgt: () => padPos('tent1') },
   { t: 'Baue die Holzfällerhütte', done: () => lvl('lumber') >= 1, tgt: () => padPos('lumber'), reward: { wood: 8 } },
@@ -1662,9 +1664,6 @@ function epochGate(dt){
   if (!G.flags) G.flags = {};
   if (!G.flags['capHint' + (G.epoch || 0)]){ G.flags['capHint' + (G.epoch || 0)] = true; const nx = EPOCHS[(G.epoch || 0) + 1];
     setTimeout(() => showStory('Grenze des Zeitalters', 'Der Ofen kann nicht weiter wachsen', `Mit dem Wissen dieses Zeitalters ist der Ofen ausgereizt: Stufe ${lvl('furnace')} ist das Höchste, was Holz und Eisen hergeben.\n\nDer nächste Schritt ist der Aufstieg ins ${nx.n}. Erst danach lässt sich der Ofen weiter ausbauen.\n\nVoraussetzungen und Kosten stehen im Menü „Epochen“ (Taste B, Reiter Epochen) oder am Ofen-Bauplatz.`), 500); }
-  h.epochDwell = near ? (h.epochDwell || 0) + dt : 0;
-  if (h.epochDwell > .5 && !h.epochAsked){ h.epochAsked = true; openPanel('epoch'); }
-  if (!near) h.epochAsked = false;
 }
 const epochReady = () => { const E = EPOCHS[(G.epoch || 0) + 1]; return !!E && E.req.every(r => r[1]()) && Object.entries(E.cost).every(([t, v]) => G.stock[t] >= v); };
 function ascend(){
@@ -1683,10 +1682,17 @@ let placing = null;
 const snapG = v => Math.round(v / GRID) * GRID;
 const plotQuota = () => { const ids = Object.keys(PLOT_HOME); const open = ids.filter(id => BDEFS[id].req()); return { open: open.length, used: ids.filter(id => G.buildings[id].kind).length, free: open.filter(id => !G.buildings[id].kind), next: Math.min(...ids.filter(id => !BDEFS[id].req()).map(id => BDEFS[id].need), 99) }; };
 const buildLimit = () => Math.max(WR + 650, G.heat + 250);
-function placeCheck(x, y, r = 34){
+// Minen und Steinbrüche nur dort, wo ihr Rohstoff im Boden liegt
+const MINE_RES = { mine: ['coal', 'Kohlefelsen'], quarry: ['stone', 'Steinfelsen'], oremine: ['ore', 'Erzadern'] }, MINE_R = 300 * LS, MINE_MIN = 3;
+const resNear = (type, x, y, R = MINE_R) => { let n = 0; for (const nd of G.nodes) if (nd.type === type && Math.abs(nd.x - x) < R && Math.abs(nd.y - y) < R && dist(nd.x, nd.y, x, y) < R) n++; return n; };
+// Minen sind Außenposten: sie dürfen weit vor dem Baugebiet liegen (die Ware holen Fuhrleute ab)
+const mineLimit = () => Math.min((G.worldR || 3000) - 120, buildLimit() + 1300);
+const placingKind = P => P.id ? G.buildings[P.id].kind : P.kind;
+function placeCheck(x, y, r = 34, k){
   const  R0 = Math.hypot(x, y), py = y + r + 46;
+  if (MINE_RES[k] && resNear(MINE_RES[k][0], x, y) < MINE_MIN) return `keine ${MINE_RES[k][1]} in der Nähe – dort bauen, wo sie vorkommen`;
   if (R0 < 190) return 'zu nah am Ofen';
-  if (R0 > buildLimit()) return 'zu weit draußen (Ofen ausbauen)';
+  if (R0 > (MINE_RES[k] || k === 'store' ? mineLimit() : buildLimit())) return 'zu weit draußen (Ofen ausbauen)';
   if (inZone(x, y) || inZone(x, py)) return 'hier ist die Futterstelle';
   if (Math.abs(R0 - WR) < 70 || Math.abs(Math.hypot(x, py) - WR) < 50) return 'auf dem Lagerzaun';
   if (inAirfield(x, y, 60)) return 'hier ist der Flugplatz';
@@ -1732,11 +1738,18 @@ function startPlacing(k){
 }
 function cancelPlacing(){ placing = null; $('placeBar').classList.remove('on'); }
 // Nächsten passenden Rasterplatz suchen (Spirale um einen Punkt)
-function findSpot(x0, y0, r = 34, maxR = 900){
-  const cx = snapG(x0), cy = snapG(y0); if (!placeCheck(cx, cy, r)) return [cx, cy];
+function findSpot(x0, y0, r = 34, maxR = 900, k){
+  const cx = snapG(x0), cy = snapG(y0); if (!placeCheck(cx, cy, r, k)) return [cx, cy];
   for (let ring = 1; ring * GRID <= maxR; ring++) for (let i = -ring; i <= ring; i++) for (const [dx, dy] of [[i, -ring], [i, ring], [-ring, i], [ring, i]]){
-    const x = cx + dx * GRID, y = cy + dy * GRID; if (!placeCheck(x, y, r)) return [x, y];
+    const x = cx + dx * GRID, y = cy + dy * GRID; if (!placeCheck(x, y, r, k)) return [x, y];
   }
+  return null;
+}
+// Für Minen: Plätze rund um die nächsten passenden Rohstoff-Felder suchen
+function findResSpot(k, x0, y0, r){
+  const type = MINE_RES[k][0], seen = [], lim = mineLimit();
+  const nodes = G.nodes.filter(n => n.type === type && Math.hypot(n.x, n.y) < lim).sort((a, b) => dist(a.x, a.y, x0, y0) - dist(b.x, b.y, x0, y0));
+  for (const n of nodes){ if (seen.some(p => dist(p.x, p.y, n.x, n.y) < 160)) continue; seen.push(n); if (seen.length > 14) break; const sp = findSpot(n.x, n.y, r, 260, k); if (sp) return sp; }
   return null;
 }
 function updatePlacing(dt, force){
@@ -1745,7 +1758,7 @@ function updatePlacing(dt, force){
   if (!placing.hold){
     if (h.moving || force || placing.d === undefined) placing.d = h.dir;
     const D = 120 + Math.max(0, r - 34), x = snapG(h.x + Math.cos(placing.d) * D), y = snapG(h.y + Math.sin(placing.d) * D - 20);
-    if (x !== placing.x || y !== placing.y || force || (placing.t = (placing.t || 0) + dt) > .5){ placing.t = 0; placing.x = x; placing.y = y; placing.why = placeCheck(x, y, r); placing.info = placing.why ? '' : rangeInfo(placing.id || placing.kind, x, y); }
+    if (x !== placing.x || y !== placing.y || force || (placing.t = (placing.t || 0) + dt) > .5){ placing.t = 0; placing.x = x; placing.y = y; placing.why = placeCheck(x, y, r, placingKind(placing)); placing.info = placing.why ? '' : rangeInfo(placing.id || placing.kind, x, y); }
   }
   $('placeTxt').textContent = placing.why ? `✖ ${placing.why}` : `✔ ${placingName(placing)} kann hier stehen${placing.info || ''}`; $('placeTxt').style.color = placing.why ? '#ffb0a0' : '#a8f0a0';
   $('bPlaceOk').disabled = !!placing.why;
@@ -1753,16 +1766,19 @@ function updatePlacing(dt, force){
 function suggestPlacing(){
   if (!placing) return; const H = placing.id && HOME_OF(placing.id), r = placingR(placing);
   // Erst nahe beim Helden suchen, sonst nahe der ursprünglichen Stelle des Gebäudes
-  const sp = findSpot(placing.x || G.hero.x, placing.y || G.hero.y, r, 500) || (H && findSpot(H.x, H.y, r, 900));
-  if (!sp){ toast('In der Nähe ist kein Platz frei – lauf ein Stück weiter.', 'bad', 2.2); return; }
+  const k = placingKind(placing);
+  const sp = MINE_RES[k] ? findResSpot(k, G.hero.x, G.hero.y, r) : findSpot(placing.x || G.hero.x, placing.y || G.hero.y, r, 500) || (H && findSpot(H.x, H.y, r, 900));
+  if (!sp){ toast(MINE_RES[k] ? `Keine freien ${MINE_RES[k][1]} im Baugebiet – baue den Ofen aus, damit das Gebiet wächst.` : 'In der Nähe ist kein Platz frei – lauf ein Stück weiter.', 'bad', 2.6); return; }
+  if (MINE_RES[k] && dist(sp[0], sp[1], G.hero.x, G.hero.y) > 500) toast(`📍 Nächster Platz bei ${MINE_RES[k][1]} gefunden – der Rahmen steht dort. Lauf hin oder bestätige direkt.`, '', 3);
   placing.x = sp[0]; placing.y = sp[1]; placing.hold = true; placing.why = ''; placing.info = rangeInfo(placing.id || placing.kind, sp[0], sp[1]); updatePlacing(0); sfx('put');
 }
 function railPos(){ if (!G.freeBuild || !G.buildings.mine.placed) return; const m = G.buildings.mine, x = Math.round(lerp(m.x, RAIL_B[0], .45)), y = Math.round(lerp(m.y, RAIL_B[1], .45)); BDEFS.rail.x = G.buildings.rail.x = x; BDEFS.rail.y = G.buildings.rail.y = y; }
 function placeFixed(id, x, y){ const d = BDEFS[id], b = G.buildings[id]; d.x = b.x = x; d.y = b.y = y; b.placed = true; if (id === 'mine') railPos(); }
 // Für Tests und den Bot: Gebäude automatisch nahe seiner alten Stelle setzen
-function autoPlace(id){ if (!needsPlace(id) || !BDEFS[id].req() || !bVisible(id)) return false; const H = HOME_OF(id), sp = findSpot(H.x, H.y, BDEFS[id].r || 34, 1400); if (!sp) return false; placeFixed(id, sp[0], sp[1]); return true; }
+function autoPlaceKind(k, x0 = 0, y0 = 200){ const q = plotQuota(), id = q.free[0]; if (!id || !kindAvail(k)) return null; const sp = MINE_RES[k] ? findResSpot(k, x0, y0, 34) : findSpot(x0, y0, 34, 1400, k); if (!sp) return null; const d = BDEFS[id], b = G.buildings[id]; d.x = b.x = sp[0]; d.y = b.y = sp[1]; b.kind = k; b.level = 0; b.paid = {}; b.r = d.r; return id; }
+function autoPlace(id){ if (!needsPlace(id) || !BDEFS[id].req() || !bVisible(id)) return false; const H = HOME_OF(id), k = G.buildings[id].kind, r = BDEFS[id].r || 34, sp = MINE_RES[k] ? (findSpot(H.x, H.y, r, 300, k) || findResSpot(k, H.x, H.y, r)) : findSpot(H.x, H.y, r, 1400); if (!sp) return false; placeFixed(id, sp[0], sp[1]); return true; }
 function confirmPlacing(){
-  if (!placing) return; const r = placingR(placing); placing.why = placeCheck(placing.x, placing.y, r); if (placing.why){ sfx('hit'); updatePlacing(0); return; }
+  if (!placing) return; const r = placingR(placing); placing.why = placeCheck(placing.x, placing.y, r, placingKind(placing)); if (placing.why){ sfx('hit'); updatePlacing(0); return; }
   let id = placing.id;
   if (id){ if (!needsPlace(id)){ cancelPlacing(); return; } placeFixed(id, placing.x, placing.y); }
   else {
@@ -1771,7 +1787,7 @@ function confirmPlacing(){
   }
   const b = G.buildings[id], nm = placingName(placing);
   sfx('build'); burst(b.x, b.y, '#ffd27a', 16, 120); cancelPlacing(); G.markPad = id;
-  toast(`📐 ${nm} abgesteckt – bring das Material zum Bauplatz!`, '', 2.6);
+  toast(`📐 ${nm} abgesteckt – tippe es an und drücke „Bauen“, sobald das Material da ist.`, '', 2.6);
 }
 function drawPlacing(){
   if (!placing) return; const { x, y, why } = placing, ok = !why, col = ok ? '120,230,120' : '255,110,90', pr = placingR(placing), half = pr + 12, nm = placingName(placing);
@@ -1781,7 +1797,7 @@ function drawPlacing(){
   for (let i = -3; i <= 3; i++){ ctx.beginPath(); ctx.moveTo(x + i * GRID - GRID / 2, y - 3.5 * GRID); ctx.lineTo(x + i * GRID - GRID / 2, y + 3.5 * GRID); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x - 3.5 * GRID, y + i * GRID - GRID / 2); ctx.lineTo(x + 3.5 * GRID, y + i * GRID - GRID / 2); ctx.stroke(); }
   ctx.fillStyle = `rgba(${col},.22)`; ctx.strokeStyle = `rgba(${col},.95)`; ctx.lineWidth = 3; ctx.setLineDash([10, 6]);
   ctx.fillRect(x - half, y - half, half * 2, half * 2); ctx.strokeRect(x - half, y - half, half * 2, half * 2); ctx.setLineDash([]);
-  // Bauplatz-Markierung (dort wird später das Material abgelegt)
+  // Bauplatz-Markierung (Pflöcke des späteren Gebäudes)
   ctx.beginPath(); ctx.ellipse(x, y + pr + 46, 30, 14, 0, 0, TAU); ctx.stroke();
   ctx.font = 'bold 15px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(14,30,52,.85)'; const tw = ctx.measureText(nm).width + 24; rr(ctx, x - tw / 2, y - half - 36, tw, 26, 9); ctx.fill();
   ctx.fillStyle = ok ? '#c8ffc0' : '#ffc0b0'; ctx.fillText(nm, x, y - half - 18);
@@ -1795,6 +1811,7 @@ function openPlot(id){
   if (!G.started) return; plotId = id; G.paused = true; renderPlot(); $('sPlot').classList.add('on');
 }
 function renderPlot(){
+  if (typeof plotId === 'string' && plotId.startsWith('b:')){ renderBld(plotId.slice(2)); return; }
   if (plotId === '__new'){
     const list = $('plList'), q = plotQuota(), w = questWants(); list.innerHTML = ''; $('bPlotDemo').style.display = 'none';
     $('plTitle').textContent = 'Baumenü';
@@ -1816,7 +1833,7 @@ function renderPlot(){
       const mark = w.kinds.has(k) || fixedIds.some(id => w.ids.has(id) && needsPlace(id));
       const cnt = kCount(k), extra = pk[k] && kindAvail(k) && q.free.length > 0;
       const nm = (fx ? BDEFS[fx].name : pk[k] ? pk[k][2] : BDEFS[fixedIds[0]].name) + (cnt && !fx ? ` (schon ${cnt}×)` : '');
-      const desc = pk[k] ? pk[k][3] : (ROLE_TXT[fixedIds[0]] || '');
+      const desc = (pk[k] ? pk[k][3] : (ROLE_TXT[fixedIds[0]] || '')) + (MINE_RES[k] ? ` · nur bei ${MINE_RES[k][1]}` : '');
       const cOf = c => Object.keys(c).length ? 'Stufe 1: ' + costTxt(c) : 'Stufe 1: kostenlos';
       if (fx) rows.push({ mark, ok: true, el: () => add(nm, desc, cOf(levelsOf(fx)[0]), true, mark, () => startPlacing({ id: fx })) });
       else if (extra) rows.push({ mark, ok: true, el: () => add(nm, desc + (cnt ? ' · zusätzliches Gebäude' : ''), cOf(kindDef(k).levels[0]), true, mark, () => startPlacing(k)) });
@@ -1831,7 +1848,7 @@ function renderPlot(){
   }
   const b = G.buildings[plotId], built = !!b.kind, list = $('plList'); list.innerHTML = '';
   $('plTitle').textContent = built ? `${KIND_NAME[b.kind]} · Stufe ${b.level}` : 'Freier Bauplatz';
-  $('plText').textContent = built ? 'Abreißen gibt die Hälfte der Baukosten zurück. Danach kannst du hier etwas anderes bauen, oder direkt unten umbauen.' : 'Was soll hier entstehen? Danach bringst du wie gewohnt das Material zum Bauplatz.';
+  $('plText').textContent = built ? 'Abreißen gibt die Hälfte der Baukosten zurück. Danach kannst du hier etwas anderes bauen, oder direkt unten umbauen.' : 'Was soll hier entstehen? Danach tippst du den Bauplatz an und drückst „Bauen“, sobald das Material da ist.';
   $('bPlotDemo').style.display = built ? '' : 'none';
   for (const [k, , n, desc] of plotKinds()){
     const ok = kindAvail(k), btn = document.createElement('button'); btn.className = 'pbtn' + (b.kind === k ? ' cur' : ''); btn.disabled = !ok || b.kind === k;
@@ -1839,7 +1856,7 @@ function renderPlot(){
     const cnt = kCount(k); t1.textContent = n + (cnt ? ` (schon ${cnt}×)` : ''); t2.textContent = desc;
     t3.textContent = ok ? 'Stufe 1: ' + costTxt(kindDef(k).levels[0]) : (REQ_TXT[k] || 'noch gesperrt');
     btn.append(t1, t2, t3);
-    btn.onclick = () => { if (b.kind) demolish(plotId, true); b.kind = k; b.level = 0; b.paid = {}; sfx('build'); closePlot(); toast(`Bauplatz für ${n} abgesteckt – bring das Material!`, '', 2.4); };
+    btn.onclick = () => { if (b.kind) demolish(plotId, true); b.kind = k; b.level = 0; b.paid = {}; sfx('build'); closePlot(); toast(`Bauplatz für ${n} abgesteckt – antippen und „Bauen“ drücken, sobald das Material da ist.`, '', 2.4); };
     list.appendChild(btn);
   }
 }
@@ -1848,6 +1865,7 @@ function demolish(id, quiet){
   const b = G.buildings[id], lv = levelsOf(id), back = {};
   for (let i = 0; i < b.level; i++) for (const t in lv[i]) back[t] = (back[t] || 0) + Math.floor(lv[i][t] / 2);
   for (const t in b.paid) back[t] = (back[t] || 0) + b.paid[t];
+  for (const t in b.buf || {}) back[t] = (back[t] || 0) + b.buf[t]; b.buf = {};
   for (const t in back){ G.stock[t] = (G.stock[t] || 0) + back[t]; flow(t, back[t]); }
   for (const sv of G.survivors) if (sv.job === id){ sv.job = null; sv.task = 'start'; sv.carry = null; if (sv.target){ sv.target.claimed = Math.max(0, sv.target.claimed - 1); sv.target = null; } }
   if (G.convMode) delete G.convMode[id];
@@ -1872,7 +1890,7 @@ const FIX_REQ = { tent1: 'nach den ersten Aufgaben', tent2: 'Ofen Stufe 2 oder N
   quarry: 'Ofen Stufe 4 oder Kapitel 2', oremine: 'Ofen Stufe 5', smelter: 'Erzmine', toolmaker: 'Schmelzhütte', tannery: 'Jagdhütte und Felle oder Nacht 8', armory: 'Schmelzhütte und Schmiede Stufe 2', wall: 'Ofen Stufe 2 oder Nacht 2', tower1: 'Ofen Stufe 2', tower2: 'Ofen Stufe 3', barracks: 'Ofen Stufe 3', wonder: 'Ofen Stufe 6 und Kapitel 2' };
 const REQ_TXT = { forester: 'ab Holzfällerhütte Stufe 2 oder Nacht 2', tent: 'immer möglich', lumber: 'nach dem ersten Zelt', mine: 'nach 10 Kohle oder Ofen Stufe 2', hunter: 'ab Ofen Stufe 2 oder der ersten Nacht', quarry: 'ab Ofen Stufe 4 oder Kapitel 2',
   oremine: 'ab Ofen Stufe 5', saw: 'ab Nacht 4 oder Holzfällerhütte Stufe 2', smoke: 'braucht Jagdhütte und Sägewerk', smelter: 'braucht eine Erzmine', toolmaker: 'braucht eine Schmelzhütte', tannery: 'braucht Jagdhütte und Felle (oder Nacht 8)',
-  armory: 'braucht Schmelzhütte und Schmiede Stufe 2', tower: 'ab Ofen Stufe 2', steel: 'ab dem Dampfzeitalter', factory: 'ab dem Zeitalter des Stroms' };
+  armory: 'braucht Schmelzhütte und Schmiede Stufe 2', tower: 'ab Ofen Stufe 2', carter: 'ab Ofen Stufe 3 oder mit dem ersten Steinbruch', store: 'ab Ofen Stufe 4 oder mit der ersten Erzmine', steel: 'ab dem Dampfzeitalter', factory: 'ab dem Zeitalter des Stroms' };
 // Gebäudearten, die auf freien Bauplätzen entstehen können (Vorlage = festes Gebäude gleicher Art)
 const PLOT_KINDS = [
   ['tent', 'tent1', 'Zelt', '+2 Betten je Stufe'],
@@ -1889,6 +1907,8 @@ const PLOT_KINDS = [
   ['tannery', 'tannery', 'Gerberei', '3 Felle → 1 Pelzmantel'],
   ['armory', 'armory', 'Munitionswerkstatt', '2 Kohle + 1 Eisen → 6 Munition'],
   ['tower', 'tower1', 'Wachturm', 'schießt auf Feinde in Reichweite'],
+  ['carter', null, 'Fuhrhof', 'Fuhrleute holen Ware von Minen-Außenposten und Lagerhäusern ins Dorf · 2 bis 4'],
+  ['store', null, 'Lagerhaus', 'Sammelstelle bei den Außenposten: Minen in der Nähe lagern hier, Fuhrleute holen ab · auch weit draußen'],
   ['steel', null, 'Stahlwerk', '2 Eisen + 2 Kohle → 1 Stahl · ab Dampfzeitalter'],
   ['factory', null, 'Maschinenfabrik', '1 Stahl + 1 Werkzeug → 1 Maschinenteil · ab Stromzeitalter'],
 ];
@@ -1896,6 +1916,8 @@ const KIND_NAME = Object.fromEntries(PLOT_KINDS.map(k => [k[0], k[2]]));
 const KIND_BASE = Object.fromEntries(PLOT_KINDS.map(k => [k[0], k[1]]));
 const EXTRA_KINDS = {
   tent: { levels: [{ wood: 40, meat: 5 }, { wood: 50, plank: 10 }, { wood: 40, plank: 20 }, { plank: 30, coal: 20, coins: 40 }], req: () => true },
+  carter: { levels: [{ wood: 60, plank: 20 }, { plank: 50, stone: 30, coins: 100 }, { plank: 80, iron: 20, coins: 250 }], req: () => lvl('furnace') >= 3 || !!kCount('quarry') || !!kCount('oremine') },
+  store: { levels: [{ wood: 50, plank: 25 }, { plank: 40, stone: 40 }, { plank: 60, iron: 15, coins: 150 }], req: () => lvl('furnace') >= 4 || !!kCount('oremine') },
   steel: { levels: [{ stone: 80, plank: 40, iron: 30, coins: 300 }, { stone: 140, iron: 60, tools: 10, coins: 600 }], req: () => G.epoch >= 1 },
   factory: { levels: [{ steel: 40, plank: 80, tools: 20, coins: 800 }, { steel: 90, tools: 40, coins: 1600 }], req: () => G.epoch >= 2 },
 };
@@ -2264,6 +2286,7 @@ function inHeat(x, y, m = 0){
   if (Math.hypot(x, y) < G.heat - m) return true;
   if (G.buildings.fishzone.level) for (const b of FZ.braziers) if (dist(x, y, b.x, b.y) < b.r - m) return true;
   if (G.buildings.smelter.level && dist(x, y, BDEFS.smelter.x, BDEFS.smelter.y) < 230 * LS - m) return true;
+  for (const f of OUT_FIRES) if (dist(x, y, f[0], f[1]) < FIRE_R - m) return true;
   return false;
 }
 
@@ -2309,6 +2332,7 @@ cv.addEventListener('pointerdown', e => {
   // Erster Finger einer neuen Berührung: alte, hängengebliebene Finger vergessen
   if (e.isPrimary){ touchPts.clear(); pinch = null; joy.on = false; joy.id = null; joy2.on = false; joy2.id = null; }
   touchPts.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+  tapStart = touchPts.size === 1 ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() } : null;
   // Zu zweit: linke Bildschirmhälfte steuert Rot, rechte Hälfte Blau (kein Pinch-Zoom)
   if (G && G.hero2){ const j = e.clientX > innerWidth / 2 ? joy2 : joy; if (!j.on){ j.on = true; j.id = e.pointerId; j.bx = j.x = e.clientX; j.by = j.y = e.clientY; } return; }
   if (touchPts.size >= 2){ joy.on = false; joy.id = null; pinch = { d: pinchDist(), z: zoomMul }; return; }
@@ -2320,7 +2344,7 @@ cv.addEventListener('pointermove', e => {
   if (joy.on && e.pointerId === joy.id){ joy.x = e.clientX; joy.y = e.clientY; }
   if (joy2.on && e.pointerId === joy2.id){ joy2.x = e.clientX; joy2.y = e.clientY; }
 });
-const joyEnd = e => { touchPts.delete(e.pointerId); if (touchPts.size < 2) pinch = null; if (e.pointerId === joy.id){ joy.on = false; joy.id = null; } if (e.pointerId === joy2.id){ joy2.on = false; joy2.id = null; } };
+const joyEnd = e => { if (e.type === 'pointerup' && tapStart && tapStart.id === e.pointerId){ const T = tapStart; tapStart = null; if (performance.now() - T.t < 380 && Math.hypot(e.clientX - T.x, e.clientY - T.y) < 14) worldTap(e.clientX, e.clientY); } touchPts.delete(e.pointerId); if (touchPts.size < 2) pinch = null; if (e.pointerId === joy.id){ joy.on = false; joy.id = null; } if (e.pointerId === joy2.id){ joy2.on = false; joy2.id = null; } };
 // Loslassen überall erkennen, nicht nur über dem Spielfeld
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, joyEnd);
 cv.addEventListener('lostpointercapture', joyEnd);
@@ -2353,7 +2377,7 @@ function update(dt){
   updateClock(dt);
   updateFurnace(dt);
   updateHero(dt);
-  updatePads(dt);
+  updatePads(dt); updatePickup(dt);
   if (G.hero2){ G.hero2.level = G.hero.level; asP2(() => { updateHero(dt); updatePads(dt); }); coopCam(dt); }
   for (const s of G.survivors) updateSurvivor(s, dt);
   updateEnemies(dt);
@@ -2679,29 +2703,90 @@ let padActive = null;
 function onPad(){ return G.hero.padHere || null; }
 const PAY_T = ['wood', 'coal', 'meat', 'plank', 'stone', 'iron', 'steel', 'parts', 'tools', 'coat', 'ammo', 'coins'];
 function updatePads(dt){
+  // Nur noch erkennen, an welchem Gebäude der Held steht – bezahlt wird ausschließlich per Klick auf „Ausbauen“
   const h = G.hero; padActive = null; h.padHere = null; if (h.dead) return;
   for (const id in BDEFS){
     const p = padPos(id); if (!p) continue;
     if (dist(p.x, p.y, h.x, h.y) < 44){ padActive = id; break; }
   }
   h.padHere = padActive;
-  if (h.padLock && h.padLock !== padActive) h.padLock = null;
-  // Erst zahlen, wenn man kurz auf dem Bauplatz stehen bleibt – Darüberlaufen kostet nichts
-  if (padActive && padActive === h.padId && Math.hypot(h.vx, h.vy) < 70) h.padDwell = (h.padDwell || 0) + dt; else if (padActive !== h.padId){ h.padId = padActive; h.padDwell = 0; }
-  if (padActive && BDEFS[padActive].plot && !G.buildings[padActive].kind){ if (h.padDwell > .4 && h.plotAsked !== padActive && !h.p2){ h.plotAsked = padActive; openPlot(padActive); } return; }
-  if (!padActive) h.plotAsked = null;
-  if (!padActive || h.padLock === padActive || h.padDwell < .35) return;
-  h.padT -= dt; if (h.padT > 0) return; h.padT = .055;
-  const b = G.buildings[padActive], cost = getCost(padActive), p = padXY(padActive);
-  // Pro Takt fließt ein Anteil der Kosten, damit auch große Ausbauten in wenigen Sekunden bezahlt sind
-  for (const t of PAY_T){
-    const need = (cost[t] || 0) - (b.paid[t] || 0); if (need <= 0) continue;
-    let chunk = Math.min(need, Math.max(1, Math.ceil(cost[t] / 30))), moved = 0;
-    while (chunk > 0){ const ci = h.carry.lastIndexOf(t); if (ci < 0) break; h.carry.splice(ci, 1); chunk--; moved++; }
-    const fromStock = Math.min(chunk, G.stock[t] || 0); G.stock[t] -= fromStock; flow(t, -fromStock); moved += fromStock;
-    if (moved){ b.paid[t] = (b.paid[t] || 0) + moved; const pile = PILE[t] || [h.x, h.y - 60]; flyer(t, pile[0], pile[1], p.x, p.y, .35); sfx('put'); }
+}
+// ---------- Ausbauen per Klick: Gebäude antippen, Kosten sehen, „Ausbauen“ drücken ----------
+const carriedAll = t => heroList().reduce((n, hh) => n + hh.carry.reduce((m, c) => m + (c === t), 0), 0);
+function upInfo(id){
+  const b = G.buildings[id], can = !!padPos(id), cost = can ? (getCost(id) || {}) : {}, rows = []; let ok = can;
+  for (const t in cost){ const need = cost[t] - (b.paid[t] || 0); if (need <= 0) continue; const have = (G.stock[t] || 0) + carriedAll(t); rows.push([t, need, have]); if (have < need) ok = false; }
+  return { can, ok, rows };
+}
+function tryUpgrade(id){
+  const I = upInfo(id); if (!I.can || !I.ok){ sfx('hit'); return false; }
+  const b = G.buildings[id], p = padXY(id);
+  for (const [t, need] of I.rows){
+    let n = need; for (const hh of heroList()) while (n > 0){ const ci = hh.carry.lastIndexOf(t); if (ci < 0) break; hh.carry.splice(ci, 1); n--; }
+    const fs = Math.min(n, G.stock[t] || 0); G.stock[t] -= fs; flow(t, -fs); b.paid[t] = (b.paid[t] || 0) + need;
+    const pile = PILE[t] || [p.x, p.y - 60]; flyer(t, pile[0], pile[1], p.x, p.y, .5);
   }
-  if (PAY_T.every(t => (b.paid[t] || 0) >= (cost[t] || 0))){ h.padLock = padActive; completeBuilding(padActive); }
+  sfx('put'); completeBuilding(id); return true;
+}
+function upLabel(id){ const b = G.buildings[id]; return id === 'fence' && G.fish.broken ? 'REPARIEREN' : id === 'furnace' && !b.level ? 'ENTZÜNDEN' : !b.level ? 'BAUEN' : `AUSBAUEN AUF STUFE ${b.level + 1}`; }
+// Welches Gebäude liegt an dieser Stelle der Welt? (für Klick und Antippen)
+function bldAt(x, y, extra = 0){
+  let best = null, bd = 1e9;
+  for (const id in G.buildings){
+    const b = G.buildings[id], d = BDEFS[id]; if (!bVisible(id)) continue;
+    if (!d.plot && G.freeBuild && !isPlaced(id)) continue;
+    const pp = padPos(id); let dd = 1e9;
+    if (pp) dd = dist(x, y, pp.x, pp.y) / 50;
+    if (b.x !== undefined && id !== 'wall' && (b.level > 0 || (d.plot ? b.kind : true))){ const r = Math.max(30, d.r || b.r || 30) + 14 + extra; const k = dist(x, y, b.x, b.y - 14) / r; if (k < dd) dd = k; }
+    if (dd < 1 && dd < bd){ bd = dd; best = id; }
+  }
+  return best;
+}
+const nearBld = () => { const h = G.hero; if (h.dead) return null; return padActive || bldAt(h.x, h.y, 40); };
+function openBld(id){ if (!G.started || G.over || !id) return; const b = G.buildings[id]; if (BDEFS[id].plot && !b.kind){ openPlot(id); return; } plotId = 'b:' + id; G.paused = true; renderPlot(); $('sPlot').classList.add('on'); }
+function renderBld(id){
+  const b = G.buildings[id], d = BDEFS[id], list = $('plList'), I = upInfo(id); list.innerHTML = ''; $('bPlotDemo').style.display = 'none';
+  $('plTitle').textContent = `${bName(id)} · ${b.level ? 'Stufe ' + b.level : 'noch nicht gebaut'}`;
+  const role = d.plot ? ((PLOT_KINDS.find(k => k[0] === b.kind) || [])[3] || '') : (ROLE_TXT[id] || '');
+  const rt = b.level ? Object.entries(bRate(id)).filter(e => e[1] > 0).map(([t, n]) => `+${n} ${RES_NAME[t] || RATE_NAME[t]}`).join(', ') : '';
+  const buf = b.buf && Object.entries(b.buf).filter(e => e[1] > 0).map(([t, n]) => `${n} ${RES_NAME[t]}`).join(', ');
+  $('plText').textContent = kidify([role, rt && `Produktion: ${rt} pro Minute`, buf && `Wartet auf Abholung: ${buf}`].filter(Boolean).join(' · ') || ' ');
+  const box = document.createElement('div'); box.className = 'upbox';
+  if (I.can){
+    const h = document.createElement('div'); h.className = 'bgrp'; h.textContent = b.level ? `Für Stufe ${b.level + 1} brauchst du:` : id === 'fence' && G.fish.broken ? 'Zur Reparatur brauchst du:' : 'Zum Bauen brauchst du:'; box.appendChild(h);
+    const g = document.createElement('div'); g.className = 'upgrid';
+    if (!I.rows.length){ const e = document.createElement('span'); e.textContent = 'nichts – kostenlos'; g.appendChild(e); }
+    for (const [t, need, have] of I.rows){ const e = document.createElement('div'); e.className = 'uprow' + (have >= need ? ' ok' : ' no'); e.textContent = `${have >= need ? '✔' : '✖'} ${kidify(RES_NAME[t])}: ${Math.min(have, need)} / ${need}`; g.appendChild(e); }
+    box.appendChild(g);
+    const go = document.createElement('button'); go.className = 'go upgo'; go.textContent = upLabel(id); go.disabled = !I.ok;
+    go.onclick = () => { if (tryUpgrade(id)){ closePlot(); } else renderPlot(); };
+    box.appendChild(go);
+    if (!I.ok){ const n = document.createElement('small'); n.className = 'upmiss'; n.textContent = 'Es fehlt noch Material. Gezählt wird das Lager und was du trägst.'; box.appendChild(n); }
+  } else {
+    const n = document.createElement('p'); n.className = 'thead';
+    n.textContent = id === 'furnace' && furnaceCapped() ? 'Der Ofen ist für dieses Zeitalter ausgereizt. Weiter geht es mit dem Aufstieg.' : b.level && b.level >= maxLv(id) ? 'Höchste Stufe erreicht.' + (EPOCH_KINDS.has(b.kind) && (G.epoch || 0) < 3 ? ' Die nächste Epoche bringt eine weitere Stufe.' : '') : 'Noch gesperrt.' + (FIX_REQ[id] ? ' Freigabe: ' + FIX_REQ[id] : '');
+    box.appendChild(n);
+    if (id === 'furnace' && furnaceCapped()){ const e = document.createElement('button'); e.className = 'go upgo'; e.textContent = 'AUFSTIEG ANSEHEN'; e.onclick = () => { closePlot(); openPanel('epoch'); }; box.appendChild(e); }
+  }
+  list.appendChild(box);
+  const row = document.createElement('div'); row.className = 'uprow2';
+  if (d.plot && b.kind){ const e = document.createElement('button'); e.className = 'go alt'; e.textContent = b.level ? 'UMBAUEN / ABREISSEN' : 'ANDERES GEBÄUDE'; e.onclick = () => { plotId = id; renderPlot(); }; row.appendChild(e); }
+  if (G.freeBuild && !b.level && (d.plot ? b.kind : PLACE_HOME[id])){ const e = document.createElement('button'); e.className = 'go alt'; e.textContent = 'VERSETZEN'; e.onclick = () => { closePlot(); moveUnbuilt(id); }; row.appendChild(e); }
+  if (row.children.length) list.appendChild(row);
+}
+// Noch nicht gebautes Gebäude an eine andere Stelle setzen
+function moveUnbuilt(id){
+  const b = G.buildings[id], d = BDEFS[id]; if (b.level) return;
+  if (d.plot){ const k = b.kind; for (const t in b.paid) G.stock[t] = (G.stock[t] || 0) + b.paid[t]; b.kind = ''; b.paid = {}; startPlacing(k); }
+  else { b.placed = false; startPlacing({ id }); }
+}
+// Antippen oder Klicken auf das Spielfeld
+let tapStart = null;
+function worldTap(cx, cy){
+  if (!G || !G.started || G.paused || G.over) return;
+  const r = cv.getBoundingClientRect(), wx = (cx - r.left - VW / 2) / ZOOM + cam.x, wy = (cy - r.top - VH / 2) / ZOOM + cam.y;
+  if (placing){ placing.x = snapG(wx); placing.y = snapG(wy); placing.hold = true; placing.why = placeCheck(placing.x, placing.y, placingR(placing), placingKind(placing)); placing.info = placing.why ? '' : rangeInfo(placing.id || placing.kind, placing.x, placing.y); updatePlacing(0); return; }
+  const id = bldAt(wx, wy); if (id){ sfx('put'); openBld(id); }
 }
 // Rohstoffe, die für angefangene Bauten (teilweise bezahlt oder gerade betreten) gebraucht werden.
 // Betriebe verarbeiten diese Menge nicht weiter, damit der Bau fertig wird.
@@ -2758,7 +2843,7 @@ function adviceList(){
   if (ji.noBed >= 2 && ji.open >= 1) A.push(`<b>${ji.noBed} Bewohner ohne Zelt</b> – sie arbeiten nicht, ${ji.open} Arbeitsplätze bleiben leer. Baue oder verbessere Zelte.`);
   else if (ji.open >= 3 && ji.helpers === 0 && !ji.noBed) A.push(`<b>${ji.open} Arbeitsplätze frei:</b> Es fehlen Leute. Rette Erfrorene oder hol Menschen vom Zaun der Futterstelle (Wahl im Arbeiter-Fenster ⚒).`);
   if (ji.helpers >= 3) A.push(`<b>${ji.helpers} Bewohner ohne festen Job</b> helfen nur aus. Neue Betriebe oder Ausbauten schaffen Arbeitsplätze.`);
-  if (plots.length) A.push(G.freeBuild ? `<b>${plots.length} ${plots.length === 1 ? 'Gebäude' : 'Gebäude'} frei:</b> Tippe auf 🏗 (Taste F), wähle ein Gebäude und setz es mit dem Helden aufs Raster.` : `<b>${plots.length} freie Bauplätze:</b> Stell dich auf einen Bauplatz und wähle, was entstehen soll (Übersicht: Bauen-Tab, Taste B).`);
+  if (plots.length) A.push(G.freeBuild ? `<b>${plots.length} ${plots.length === 1 ? 'Gebäude' : 'Gebäude'} frei:</b> Tippe auf 🏗 (Taste F), wähle ein Gebäude und setz es mit dem Helden aufs Raster.` : `<b>${plots.length} freie Bauplätze:</b> Tippe einen Bauplatz an und wähle, was entstehen soll (Übersicht: Bauen-Tab, Taste B).`);
   if (G.started && furnaceCapped && furnaceCapped()) A.push(`<b>Der Ofen hat die Grenze dieses Zeitalters erreicht.</b> Der nächste Schritt ist der Aufstieg im Epochen-Tab (lila Schild am Ofen).`);
   if (G.hero.sp > 0) A.push(`<b>${G.hero.sp} freie Fertigkeitspunkte</b> – verteil sie im Fertigkeiten-Tab (Taste K).`);
   if (G.fuel < maxFuel(Math.max(1, lvl('furnace'))) * .25 && lvl('furnace')) A.push(`<b>Der Ofen hat wenig Brennstoff.</b> Bring Holz oder Kohle hin – ohne Glut wird es kalt.`);
@@ -2771,12 +2856,15 @@ const FAQ = [
   ['Wie bringe ich Bewohner zum Flugplatz?', 'Im Reiter „✈ Flugplatz“ stellst du ein, wie viele Bewohner losgehen sollen, und tippst auf „Losschicken“. Aufgetaute Eingefrorene kannst du auch direkt bis zum Terminal führen. Gestartet wird, sobald ein Flugzeug gelandet ist.'],
   ['Mein Holz steht auf 0, obwohl Holzfäller arbeiten', 'Sägewerke machen aus 2 Holz 1 Brett und können mehr verbrauchen, als geschlagen wird. Stell Sägewerke im Lager auf „bis Lagerziel“ oder ⏸, bau mehr Holzfällerhütten (und eine Forsthütte, damit Bäume nachwachsen) oder kauf Holz per Liefervertrag.'],
   ['Ein Betrieb sagt „… fehlt!“', 'Ihm fehlt Material aus einer Vorstufe. Im Handbuch unter „Rohstoffe“ steht, wer es herstellt und wer es noch verbraucht. Betriebe auf „ohne Grenze“ mit vollem Lager lassen hungernden Betrieben den Vortritt.'],
-  ['Was heißt „Material ist für einen Bau reserviert“?', 'Sobald du an einem Bau Material abgeliefert hast, hält das Lager den Rest dafür zurück. Betriebe, die ein Zwischenprodukt für diesen Bau herstellen (z. B. Stahl für Maschinenteile), dürfen trotzdem weiterarbeiten.'],
+  ['Was heißt „Material ist für einen Bau reserviert“?', 'Hast du an einem Bau schon Material abgeliefert (alte Spielstände), hält das Lager den Rest dafür zurück. Betriebe, die ein Zwischenprodukt für diesen Bau herstellen (z. B. Stahl für Maschinenteile), dürfen trotzdem weiterarbeiten.'],
   ['Ich habe Arbeitsplätze, aber niemand arbeitet', 'Nur Bewohner mit Bett arbeiten. Zeigt die Anzeige „⛺!“, fehlen Zelte. Fehlen Leute, rette Erfrorene oder nimm Menschen vom Futterzaun auf (Wahl im Arbeiter-Fenster).'],
   ['Der Ofen lässt sich nicht weiter ausbauen', 'Jedes Zeitalter hat eine Höchststufe (Steinzeit 6, Dampf 9). Danach geht es nur über den Aufstieg im Epochen-Tab weiter.'],
   ['Wie komme ich an Münzen?', 'Vor allem über das Füttern an der Futterstelle: Je weiter Zaun und Forschung „Gute Küche“ ausgebaut sind, desto mehr zahlt jede Mahlzeit. Volle Lieferwagen zahlen extra.'],
-  ['Wo bekomme ich mehr Bauplätze?', 'Neue Bauplätze öffnen sich mit jeder Ofenstufe, die letzten bis Ofen Stufe 13. Mit 🔨 kannst du ein Gebäude abreißen (halbe Kosten zurück) oder umbauen.'],
-  ['Wie funktioniert freies Bauen?', 'In neuen Spielen setzt du Gebäude selbst: 🏗 (Taste F) öffnet das Baumenü. Nach der Wahl folgt ein Rahmen dem Helden über das Raster – grün heißt, der Platz passt (nicht auf Wegen zu den Toren, dem Lagerzaun, Bäumen oder Felsen und nicht zu nah an anderen Gebäuden). „Hier bauen“ (Enter) steckt den Bauplatz ab, danach bringst du wie gewohnt das Material. Wie viele Gebäude du setzen darfst, bestimmt die Ofenstufe.'],
+  ['Wo bekomme ich mehr Bauplätze?', 'Neue Bauplätze öffnen sich mit jeder Ofenstufe, die letzten bis Ofen Stufe 13. Tippe ein Gebäude an: Dort kannst du es ausbauen, abreißen (halbe Kosten zurück) oder umbauen.'],
+  ['Wie funktioniert freies Bauen?', 'In neuen Spielen setzt du Gebäude selbst: 🏗 (Taste F) öffnet das Baumenü. Nach der Wahl folgt ein Rahmen dem Helden über das Raster – grün heißt, der Platz passt (nicht auf Wegen zu den Toren, dem Lagerzaun, Bäumen oder Felsen und nicht zu nah an anderen Gebäuden). „Hier bauen“ (Enter) steckt den Bauplatz ab. Danach tippst du ihn an und drückst „Bauen“. Du kannst auch auf den Boden tippen, um den Rahmen dorthin zu setzen. Minen und Steinbrüche gehen nur dort, wo Kohle, Erz oder Stein im Boden liegt. Wie viele Gebäude du setzen darfst, bestimmt die Ofenstufe.'],
+  ['Wie baue ich aus?', 'Tippe oder klicke auf das Gebäude (in der Nähe auch 🔨 oder Taste U). Das Fenster zeigt, was die nächste Stufe kostet und was du schon hast (Lager plus Getragenes). Erst wenn alles da ist, wird „Ausbauen“ grün – ein Druck, und es wird gebaut. Über Bauplätze laufen kostet nichts. Ein grüner Pfeil über einem Gebäude heißt: Ausbau bezahlbar.'],
+  ['Wo darf ich Minen bauen?', 'Kohleminen, Erzminen und Steinbrüche nur dort, wo ihr Rohstoff vorkommt (mindestens 3 passende Felsen in der Nähe). „🔎 Platz suchen“ findet den nächsten passenden Platz. Minen dürfen auch weit außerhalb des Baugebiets stehen – als Außenposten.'],
+  ['Was machen Fuhrhof und Lagerhaus?', 'Steht eine Mine außerhalb des Baugebiets, bringen die Bergleute die Ware nicht selbst ins Dorf. Sie wartet am Außenposten (Platz für 16 + 8 je Stufe). Fuhrleute aus dem Fuhrhof holen sie mit Schlitten ab (8 + 4 je Stufe pro Fahrt) und fahren zur Fahrt mit der meisten Ware. Ein Lagerhaus nahe den Minen sammelt die Ware mehrerer Außenposten (60 je Stufe), damit nichts stillsteht. Du kannst die Ware auch selbst abholen: einfach hinlaufen. Die Kohlemine mit Grubenbahn braucht keine Fuhrleute.'],
   ['Die Angriffe werden zu stark', 'Wachtürme und Kaserne verteidigen das Lager, die Bauhütte flickt den Zaun. Der Bogen (Taste Q) trifft aus der Entfernung, Munition kommt aus der Munitionswerkstatt.'],
 ];
 const KIDS_FAQ = [
@@ -2800,7 +2888,7 @@ function bookHtml(){
 }
 // Hinweisfenster: Jeder Tipp erscheint einmal, wenn er zum ersten Mal passt (über alle Spiele gemerkt)
 const TIPS = [
-  { id: 'plot', t: 'Freie Bauplätze', x: 'Auf den markierten Bauplätzen entscheidest du selbst, was entsteht: Stell dich drauf und wähle Zelt, Werkstatt, Turm … Die Übersicht im Bauen-Tab (B) zeigt den Weg.', fx: 'Du darfst jetzt selbst bauen: Tippe auf 🏗 (Taste F), wähle ein Gebäude und lauf mit dem Helden dorthin, wo es stehen soll. Der Rahmen auf dem Raster wird grün, wenn der Platz passt.', w: () => Object.keys(BDEFS).some(id => BDEFS[id].plot && BDEFS[id].req() && !G.buildings[id].kind) },
+  { id: 'plot', t: 'Freie Bauplätze', x: 'Auf den markierten Bauplätzen entscheidest du selbst, was entsteht: Tippe ihn an und wähle Zelt, Werkstatt, Turm … Die Übersicht im Bauen-Tab (B) zeigt den Weg.', fx: 'Du darfst jetzt selbst bauen: Tippe auf 🏗 (Taste F), wähle ein Gebäude und lauf mit dem Helden dorthin, wo es stehen soll. Der Rahmen auf dem Raster wird grün, wenn der Platz passt.', w: () => Object.keys(BDEFS).some(id => BDEFS[id].plot && BDEFS[id].req() && !G.buildings[id].kind) },
   { id: 'night', t: 'Die Nacht kommt', x: 'Nachts wird es kälter und Wölfe greifen an. Bleib in der Wärme des Ofens, halte ihn mit Holz und Kohle am Brennen und hilf deinen Leuten am Zaun.', kx: 'Nachts wird es kälter. Bleib in der Wärme des Ofens und halte ihn mit Holz und Kohle am Brennen. Am Morgen geht es weiter!', w: () => G.isNight && !G.nightsSurvived },
   { id: 'conv', t: 'Betriebe steuern', x: 'Betriebe verarbeiten Rohstoffe weiter. Im Lager (Knopf „Lager ▾“) stellst du jeden auf „bis Lagerziel“, „ohne Grenze“ oder „angehalten“ – so verhinderst du, dass einer alles aufbraucht.', w: () => Object.keys(CONV).some(k => kCount(k) > 0) },
   { id: 'reserve', t: 'Material wird zurückgelegt', x: 'Hast du an einem Bau angefangen abzuliefern, hält das Lager den Rest dafür zurück (🔒 im Lager). Betriebe, die etwas anderes daraus machen würden, warten so lange.', w: () => Object.keys(CONV).some(k => kCount(k) > 0) && Object.keys(G.reserve || {}).some(k => k !== 'coins' && CONV_IN.has(k)) },
@@ -2810,6 +2898,8 @@ const TIPS = [
   { id: 'forge', t: 'Ausrüstung schmieden', kx: 'Die Schmiede stellt bessere Äxte, Spitzhacken, Angeln und warme Kleidung her. Öffne sie über ★ und den Reiter „⚒ Werkbank“ (am PC Taste E).', x: 'Die Schmiede stellt bessere Äxte, Spitzhacken, Waffen und Kleidung her. Öffne sie über ★ und den Reiter „⚒ Werkbank“ (am PC Taste E).', w: () => lvl('forge') > 0 },
   { id: 'forester', t: 'Bäume wachsen nicht nach', x: 'Gefällte Bäume sind weg. Eine Forsthütte pflanzt neue – bau sie in die Nähe deiner Holzfäller, bevor der Wald leer ist.', w: () => BDEFS.forester.req() && !kCount('forester') },
   { id: 'market', t: 'Lieferverträge', x: 'Am Handelsposten (📜, Taste H) schließt du Verträge: Händler liefern alle 30 Sekunden Rohstoffe gegen Münzen. Ideal, wenn eine Produktion hinterherhinkt.', w: () => lvl('market') > 0 },
+  { id: 'tapup', t: 'Bauen und Ausbauen', x: 'Tippe oder klicke ein Gebäude an (in der Nähe auch 🔨 oder Taste U). Das Fenster zeigt, was du brauchst. Hast du alles, drückst du „Bauen“ bzw. „Ausbauen“ – sonst passiert nichts. Über Bauplätze zu laufen kostet also nie Material.', w: () => G.t > 4 },
+  { id: 'outpost', t: 'Außenposten brauchen Fuhrleute', x: 'Eine Mine steht außerhalb des Baugebiets. Ihre Ware wartet dort, bis sie jemand abholt: Baue einen Fuhrhof (🏗), dessen Fuhrleute fahren mit Schlitten hin und her. Ein Lagerhaus nahe den Minen sammelt die Ware mehrerer Außenposten. Du kannst sie auch selbst mitnehmen.', w: () => Object.keys(G.buildings).some(isOutpost) && !kCount('carter') },
   { id: 'place', t: 'Gebäude selbst setzen', x: 'Für diese Aufgabe muss ein neues Gebäude her. Tippe auf 🏗 (Taste F) – im Baumenü ist es mit 📌 markiert. Dann lauf mit dem Helden an die gewünschte Stelle (oder tippe „Platz suchen“) und bestätige mit „Hier bauen“.', w: () => !!questNeedsPlace() },
   { id: 'craft', t: 'Werkbank', x: 'Deine Werkzeuge und Waffen nutzen sich ab. Im Reiter „⚒ Werkbank“ (Taste E) siehst du die Haltbarkeit, reparierst, stellst neue Stücke her oder legst Fundstücke aus Ruinen an.', kx: 'Deine Werkzeuge nutzen sich ab. Im Reiter „⚒ Werkbank“ (Taste E) siehst du, wie lange sie noch halten, und kannst sie reparieren oder neue bauen.', w: () => (G.inv || []).some(i => i.dur < i.max * .5) || (G.found || 0) > 0 },
   { id: 'k_bush', t: 'Beeren pflücken', x: 'Die Büsche mit roten Beeren kannst du im Vorbeigehen abernten – ganz ohne Werkzeug. Beeren zählen als Nahrung (wie Fleisch) und wachsen nach.', kx: 'Siehst du die Büsche mit roten Beeren? Lauf einfach hin – du pflückst automatisch. Beeren und Äpfel machen alle im Lager satt.', w: () => G.t > 25 && G.nodes.some(n => n.type === 'bush') },
@@ -2908,6 +2998,79 @@ function helperType(){
 }
 const HELP_NODE = { wood: 'tree', coal: 'coal', stone: 'stone', ore: 'ore' };
 // Der Ofen-Magnet wirkt nur auf den Rucksack des Helden: Bewohner tragen ihre Ladung selbst zurück
+// ---------- Transport: Außenposten, Lagerhäuser und Fuhrleute ----------
+// Liegt eine Mine außerhalb des Baugebiets, bringen die Bergleute die Ware nicht mehr selbst ins Dorf.
+// Sie lagert am Außenposten (oder im nächsten Lagerhaus), bis Fuhrleute oder der Held sie abholen.
+const STORE_R = 520 * LS, BUF_CAP = L => 16 + 8 * L, STORE_CAP = L => 60 * L, CART_CAP = L => 8 + 4 * L;
+let OUT_FIRES = []; const FIRE_R = 210 * LS;
+const bufSum = b => b && b.buf ? Object.values(b.buf).reduce((a, n) => a + n, 0) : 0;
+function isOutpost(id){
+  const b = G.buildings[id]; if (!G.freeBuild || !b || !b.level || !MINE_RES[b.kind]) return false;
+  if (id === 'mine' && lvl('rail')) return false; // die Grubenbahn fährt die Kohle ins Dorf
+  return Math.hypot(b.x, b.y) > buildLimit() + 40;
+}
+const storesNear = (x, y) => Object.keys(G.buildings).filter(id => { const b = G.buildings[id]; return b.kind === 'store' && b.level > 0 && dist(b.x, b.y, x, y) < STORE_R && bufSum(b) < STORE_CAP(b.level); }).sort((a, c) => dist(G.buildings[a].x, G.buildings[a].y, x, y) - dist(G.buildings[c].x, G.buildings[c].y, x, y));
+// Ware eines Außenpostens ablegen: 1 = abgelegt, 0 = kein Außenposten (normal ins Lager), -1 = alles voll
+function outpostPut(id, t, n){
+  if (!isOutpost(id)) return 0;
+  const b = G.buildings[id], st = storesNear(b.x, b.y)[0], tgt = st ? G.buildings[st] : b, cap = st ? STORE_CAP(tgt.level) : BUF_CAP(b.level);
+  if (bufSum(tgt) + n > cap) return -1;
+  tgt.buf = tgt.buf || {}; tgt.buf[t] = (tgt.buf[t] || 0) + n; bflow(id, t, n);
+  if (t === 'coal') G.coalCollected += n; else G.made[t] = (G.made[t] || 0) + n;
+  floater(b.x, b.y - 60, `+${n} ${RES_NAME[t]} ${st ? '→ Lagerhaus' : '(wartet)'}`, '#d8c8a8', 13);
+  if (st) flyer(t, b.x, b.y - 30, tgt.x, tgt.y - 20, .9);
+  if (!(G.flags || {}).outpostHint){ (G.flags = G.flags || {}).outpostHint = true; toast(`🚚 ${bName(id)} liegt außerhalb des Baugebiets: Die Ware wartet dort. Baue einen Fuhrhof (🏗) – Fuhrleute holen sie ab. Du kannst sie auch selbst abholen.`, 'big', 6); }
+  return 1;
+}
+const outpostWait = (s, dt) => { s.moving = false; if (!s.bubble && Math.random() < dt * .05) say(s, 'Alles voll – wir warten auf die Fuhrleute!', 2.4); };
+// Alle Stellen, an denen Ware auf Abholung wartet
+function pickups(){ const out = []; for (const id in G.buildings){ const b = G.buildings[id]; const n = bufSum(b); if (n > 0 && b.level > 0) out.push([id, n]); } return out; }
+function updateCarter(s, b, speed, work, dt){
+  const L = b.level, cap = CART_CAP(L), sp = speed * 1.35;
+  if (s.task === 'start' || s.task === 'find'){
+    s.load = null; s.carry = null;
+    // Die Stelle mit der meisten Ware, die noch nicht von anderen Fuhrleuten angefahren wird
+    let best = null, bv = 0;
+    for (const [id, n] of pickups()){ const other = G.survivors.filter(o => o !== s && o.cartTo === id).length, left = n - other * cap; const B = G.buildings[id], v = left / (1 + dist(B.x, B.y, s.x, s.y) / 1500); if (left > 0 && v > bv){ bv = v; best = id; } }
+    if (best){ s.cartTo = best; s.task = 'go'; if (!s.bubble) say(s, `Ich hole Ware bei ${bName(best)}!`, 2); }
+    else { s.cartTo = null; if (moveTo(s, b.x + 34, b.y + b.r + 14, speed, dt)) s.moving = false; if (!s.bubble && Math.random() < dt * .02) say(s, pickups().length ? 'Die anderen fahren schon.' : 'Nichts abzuholen – alle Außenposten sind leer.', 2.4); }
+  } else if (s.task === 'go'){
+    const B = G.buildings[s.cartTo]; if (!B || !bufSum(B)){ s.task = 'find'; return; }
+    if (moveTo(s, B.x + 30, B.y + B.r + 16, sp, dt)){
+      s.load = {}; let room = cap;
+      for (const t of Object.keys(B.buf).sort((x, y) => B.buf[y] - B.buf[x])){ const n = Math.min(room, B.buf[t]); if (n <= 0) continue; B.buf[t] -= n; if (!B.buf[t]) delete B.buf[t]; s.load[t] = n; room -= n; if (room <= 0) break; }
+      const main = Object.keys(s.load).sort((x, y) => s.load[y] - s.load[x])[0]; s.carry = main ? { type: main, n: cap - room } : null; s.cartTo = null; s.task = main ? 'back' : 'find';
+      if (main){ sfx('put'); floater(B.x, B.y - 70, `🚚 ${cap - room} aufgeladen`, '#ffd27a', 13); }
+    }
+  } else if (s.task === 'back'){
+    const main = s.carry ? s.carry.type : 'stone', pl = PILE[main] || [0, 60];
+    if (moveTo(s, pl[0], pl[1] + 24, sp, dt)){
+      for (const t in s.load || {}){ const n = s.load[t]; G.stock[t] = (G.stock[t] || 0) + n; flow(t, n); bflow(s.job, t, n); floater(s.x, s.y - 50 - Object.keys(s.load).indexOf(t) * 16, `+${n} ${RES_NAME[t]}`, '#ffd27a', 14); }
+      s.load = null; s.carry = null; s.task = 'find'; G.carted = (G.carted || 0) + 1;
+    }
+  }
+}
+// Der Held kann Ware von Außenposten und Lagerhäusern selbst mitnehmen
+function updatePickup(dt){
+  // Außenposten und Lagerhäuser draußen haben eine Feuerstelle, an der sich die Arbeiter wärmen
+  if ((G.fireT = (G.fireT || 0) - dt) <= 0){ G.fireT = .5; OUT_FIRES = []; if (G.freeBuild) for (const id in G.buildings){ const b = G.buildings[id]; if (b.level && (MINE_RES[b.kind] || b.kind === 'store') && Math.hypot(b.x, b.y) > G.heat - 40) OUT_FIRES.push([b.x - 46, b.y + 30]); } }
+  for (const h of heroList()){
+    if (h.dead || h.carry.length >= h.cap) continue; h.pickT = (h.pickT || 0) - dt; if (h.pickT > 0) continue;
+    for (const id in G.buildings){ const b = G.buildings[id]; if (!b.level || !bufSum(b) || dist(h.x, h.y, b.x, b.y) > (b.r || 34) + 60) continue;
+      const t = Object.keys(b.buf).find(k => b.buf[k] > 0); b.buf[t]--; if (!b.buf[t]) delete b.buf[t]; h.carry.push(t); flyer(t, b.x, b.y - 30, h.x, h.y - 40, .25); h.pickT = .09; sfx('put'); break; }
+  }
+}
+function drawCart(s){
+  if (!s.load) return; const a = s.dir + Math.PI, x = s.x + Math.cos(a) * 26, y = s.y + Math.sin(a) * 12 + 4;
+  ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(x, y + 6, 18, 5, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#7a5434'; rr(ctx, x - 16, y - 10, 32, 14, 3); ctx.fill(); ctx.strokeStyle = '#4a3020'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 18, y + 5); ctx.lineTo(x + 18, y + 5); ctx.stroke();
+  const ks = Object.keys(s.load); ks.slice(0, 3).forEach((t, i) => drawIcon(ctx, t, x - 9 + i * 9, y - 13, 13)); ctx.restore();
+}
+// Ware im Lager eines Gebäudes sichtbar machen
+function drawOutFire(b){ if (!OUT_FIRES.some(f => f[0] === b.x - 46 && f[1] === b.y + 30)) return; const x = b.x - 46, y = b.y + 30, fl = Math.sin(G.t * 9 + b.x) * 2;
+  ctx.save(); ctx.fillStyle = 'rgba(255,170,80,.10)'; ctx.beginPath(); ctx.ellipse(x, y, FIRE_R * .55, FIRE_R * .3, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#4a3428'; ctx.fillRect(x - 10, y - 3, 20, 5);
+  ctx.fillStyle = '#ff8a3a'; ctx.beginPath(); ctx.moveTo(x - 7, y - 2); ctx.quadraticCurveTo(x, y - 22 - fl, x + 7, y - 2); ctx.fill(); ctx.fillStyle = '#ffd27a'; ctx.beginPath(); ctx.moveTo(x - 3, y - 2); ctx.quadraticCurveTo(x, y - 12 - fl, x + 3, y - 2); ctx.fill(); ctx.restore(); }
+function drawBuf(b){ const n = bufSum(b); if (!n || !b.level) return; const ks = Object.keys(b.buf); for (let i = 0; i < Math.min(6, Math.ceil(n / 6)); i++) drawIcon(ctx, ks[i % ks.length], b.x + 38 + (i % 3) * 11, b.y + 6 - Math.floor(i / 3) * 10, 15); }
 function magnetFly(s){ return false; }
 // Förster: Baumstümpfe neu bepflanzen, sonst freie Flächen rund um die Hütte aufforsten
 const growTime = L => Math.round(60 / (1 + .35 * Math.max(0, L - 1)));
@@ -2983,7 +3146,7 @@ function assignJobs(){
     // Kein freier Platz in einem Betrieb: als Helfer Rohstoffe sammeln, damit niemand herumsteht
     if (!best){ if (!s.job){ s.job = 'helper'; s.task = 'find'; say(s, 'Ich helfe beim Sammeln!'); } continue; }
     if (s.job === 'helper' && s.target){ s.target.claimed = Math.max(0, s.target.claimed - 1); s.target = null; }
-    if (best){ const bk = G.buildings[best].kind; s.job = best; s.task = 'start'; say(s, CONV[bk] ? CONV[bk].say : GATHER[bk] ? GATHER[bk].say : { lumber: 'Ich fälle Holz!', forester: 'Ich pflanze neue Bäume!', mine: 'Ab in die Mine!', hunter: 'Ich gehe jagen!', barracks: 'Ich halte Wache!' }[bk] || 'An die Arbeit!'); }
+    if (best){ const bk = G.buildings[best].kind; s.job = best; s.task = 'start'; say(s, CONV[bk] ? CONV[bk].say : GATHER[bk] ? GATHER[bk].say : { lumber: 'Ich fälle Holz!', forester: 'Ich pflanze neue Bäume!', mine: 'Ab in die Mine!', hunter: 'Ich gehe jagen!', barracks: 'Ich halte Wache!', carter: 'Ich spanne den Schlitten an!' }[bk] || 'An die Arbeit!'); }
   }
 }
 
@@ -3060,6 +3223,7 @@ function updateSurvivor(s, dt){
   const b = G.buildings[s.job];
   if (!b){ s.job = null; return; }
   const K = b.kind;
+  if (K === 'carter'){ updateCarter(s, b, speed, work, dt); return; }
   if (CONV[K]){
     const C = CONV[K], idx = G.survivors.filter(o => o.job === s.job).indexOf(s);
     if (moveTo(s, b.x - 26 + idx * 52, b.y + b.r + 14, speed, dt)){
@@ -3104,6 +3268,7 @@ function updateSurvivor(s, dt){
         if (got > 0){ s.carry = { type: Gd.res, n: got }; s.task = 'back'; } else s.task = 'find';
       }
     } else if (s.task === 'back'){
+      if (isOutpost(s.job)){ if (moveTo(s, b.x, b.y + b.r + 12, speed, dt)){ const r = outpostPut(s.job, Gd.res, s.carry.n); if (r < 0){ outpostWait(s, dt); return; } s.carry = null; s.task = 'find'; } return; }
       if (magnetFly(s) || moveTo(s, b.x, b.y + b.r + 12, speed, dt)){ flow(Gd.res, s.carry.n); bflow(s.job, Gd.res, s.carry.n); G.stock[Gd.res] += s.carry.n; G.made[Gd.res] = (G.made[Gd.res] || 0) + s.carry.n; floater(b.x, b.y - 60, `+${s.carry.n} ${RES_NAME[Gd.res]}`, '#d8d2c4', 14); s.carry = null; s.task = 'find'; }
     }
     return;
@@ -3135,7 +3300,8 @@ function updateSurvivor(s, dt){
     else if (s.task === 'dig'){
       s.dir = Math.atan2(b.y - s.y, b.x - s.x); s.timer -= dt * work * (lvl('rail') ? 1.6 : 1);
       if (Math.random() < dt * 2.5 && dist(s.x, s.y, G.hero.x, G.hero.y) < 400) sfx('mine');
-      if (s.timer <= 0){ s.timer = 5; G.stock.coal++; flow('coal', 1); bflow(s.job, 'coal', 1); G.coalCollected++; floater(b.x, b.y - 60, '+1', '#9aa8c8'); flyer('coal', b.x, b.y - 30, 70, 32, .9); }
+      if (s.timer <= 0 && isOutpost(s.job)){ const r = outpostPut(s.job, 'coal', 1); if (r < 0){ s.timer = 0; outpostWait(s, dt); } else s.timer = 5; }
+      else if (s.timer <= 0){ s.timer = 5; G.stock.coal++; flow('coal', 1); bflow(s.job, 'coal', 1); G.coalCollected++; floater(b.x, b.y - 60, '+1', '#9aa8c8'); flyer('coal', b.x, b.y - 30, 70, 32, .9); }
     }
   } else if (K === 'hunter' && G.kids){ updatePicker(s, b, speed, work, dt);
   } else if (K === 'orchard'){ updateOrchard(s, b, speed, work, dt);
@@ -3738,6 +3904,7 @@ function saveData(){
     b: Object.fromEntries(Object.entries(G.buildings).map(([k, b]) => [k, BDEFS[k].plot ? (G.freeBuild && b.kind ? [b.level, b.paid, b.kind, b.x, b.y] : [b.level, b.paid, b.kind]) : (G.freeBuild && b.placed ? [b.level, b.paid, b.x, b.y] : [b.level, b.paid])])), fb: G.freeBuild ? 1 : 0,
     nodes: G.nodes.filter(n => !n.fresh).map(n => [n.amount, Math.round(n.type === 'tree' ? (n.grow || 0) : n.regrow)]),
     planted: G.nodes.filter(n => n.fresh).map(n => [Math.round(n.x), Math.round(n.y), +n.s.toFixed(2), n.amount, Math.round(n.type === 'tree' ? (n.grow || 0) : Math.min(9999, n.regrow || 0)), Math.round(n.growMax || 1), n.type]),
+    bufs: Object.fromEntries(Object.entries(G.buildings).filter(([, b]) => bufSum(b)).map(([k, b]) => [k, b.buf])), carted: G.carted || 0,
     surv: G.survivors.map(s => ({ id: s.id, name: s.name, coat: s.coat, x: Math.round(s.x), y: Math.round(s.y), mode: s.mode, hp: s.hp, cold: s.cold, bed: s.bed, job: s.job })),
     fish: { unlocked: F.unlocked, tIn: F.tIn, tOut: F.tOut, cs: F.cs, dock: F.dock, trucksDone: F.trucksDone, hp: F.hp, broken: F.broken, fedTotal: F.fedTotal, fishCaught: F.fishCaught, portionsMade: F.portionsMade, coinAcc: F.coinAcc || 0 } };
 }
@@ -3761,6 +3928,7 @@ function loadGame(){
     if (!BDEFS[k].plot && d.fb && d.b[k][2] !== undefined && PLACE_HOME[k]){ B.x = BDEFS[k].x = d.b[k][2]; B.y = BDEFS[k].y = d.b[k][3]; B.placed = true; }
     if (BDEFS[k].plot) B.kind = d.b[k][2] !== undefined ? d.b[k][2] : (B.level > 0 || Object.keys(B.paid).length ? 'tent' : ''); }
   railPos();
+  for (const k in d.bufs || {}) if (G.buildings[k]) G.buildings[k].buf = Object.assign({}, d.bufs[k]); G.carted = d.carted || 0;
   expandWorld();
   for (const i of d.ruinsDone || []) if (G.ruins[i]) G.ruins[i].looted = true;
   G.relics = d.relics || {}; if (d.relicAt){ G.relicAt = d.relicAt; markRelics(); } else assignRelics();
@@ -3920,6 +4088,7 @@ function drawSurvivor(s){
     if ((G.recruit || 'both') !== 'fence'){ ctx.fillStyle = `rgba(255,210,120,${.5 + pu * .5})`; ctx.font = 'bold 18px system-ui'; ctx.textAlign = 'center'; ctx.fillText('!', s.x, s.y - 56 - pu * 4); }
     return;
   }
+  if (s.load) drawCart(s);
   drawPerson(s.x, s.y, { coat: s.coat, dir: s.dir, walk: s.walk, moving: s.moving, tool: s.job === 'barracks' ? 'sword' : s.job === 'helper' || (G.buildings[s.job] && ['lumber', 'mine', 'quarry', 'oremine', 'forester'].includes(G.buildings[s.job].kind)) ? 1 : 0, tier: s.job === 'barracks' ? Math.min(3, lvl('barracks')) : 0, hat: s.job === 'barracks' ? 'helm' : null, swing: (s.task === 'chop' || s.task === 'dig' || s.task === 'plant') ? Math.abs(Math.sin(G.t * 6)) : s.task === 'fight' ? Math.max(0, s.swing || 0) : 0,
     carry: s.carry ? s.carry.type : null, hurt: s.hurtT > 0, cold: s.cold > 50 || s.mode === 'sick', shiver: s.cold > 60 || s.mode === 'sick', scale: .92 });
   if (s.mode === 'injured'){ ctx.fillStyle = '#fff'; ctx.fillRect(s.x - 6, s.y - 60, 12, 4); ctx.fillStyle = '#e34'; ctx.fillRect(s.x - 2, s.y - 64, 4, 12); }
@@ -4068,6 +4237,7 @@ function cabin(x, y, w, h, wall, roof, roofH){
 function windowGlow(x, y, w, h){ const lit = .35 + G.nightF * .65; ctx.fillStyle = (G.epoch || 0) >= 2 ? `rgba(225,240,255,${lit})` : `rgba(255,${180 + (Math.sin(G.t * 5 + x) * 20 | 0)},90,${lit})`; ctx.fillRect(x, y, w, h); }
 function drawBuilding(b){
   const L = b.level; if (!L) return;
+  drawBuf(b); drawOutFire(b);
   ctx.save(); const pop = 1 + Math.sin(b.pop * Math.PI) * .15 * b.pop; ctx.translate(b.x, b.y); ctx.scale(pop, pop); ctx.translate(-b.x, -b.y);
   const { x, y } = b;
   const kb = K_BUILD[b.kind], kf = kb && kb[Math.min(kb.length - 1, G.epoch || 0)];
@@ -4205,6 +4375,18 @@ function drawBuilding(b){
       ctx.fillStyle = '#6a4a2e'; rr(ctx, x + 34, y - 16, 18, 16, 2); ctx.fill(); drawIcon(ctx, 'ammo', x + 43, y - 24, 16);
       for (let k = 0; k < Math.min(4, Math.ceil(G.stock.ammo / 20)); k++) drawIcon(ctx, 'ammo', x - 42, y - 6 - k * 9, 14);
       break;
+    case 'store': {
+      shadow(x + 6, y + 2, 50, 12); cabin(x, y, 76, 36, '#8a6a48', '#4a3a30', 20 + L * 2);
+      ctx.fillStyle = '#3a2618'; ctx.fillRect(x - 14, y - 26, 28, 26); ctx.strokeStyle = '#a88a62'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 14, y - 26); ctx.lineTo(x + 14, y); ctx.moveTo(x + 14, y - 26); ctx.lineTo(x - 14, y); ctx.stroke();
+      for (let k = 0; k < 2 + L; k++){ ctx.fillStyle = k % 2 ? '#8a6a3e' : '#7a5a34'; ctx.fillRect(x - 58 + (k % 2) * 4, y - 8 - Math.floor(k / 2) * 10, 16, 9); }
+      ctx.fillStyle = '#ffd27a'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center'; ctx.fillText('LAGER', x, y - 44 - L * 2); break;
+    }
+    case 'carter': {
+      shadow(x + 6, y + 2, 48, 12); cabin(x, y, 60, 32, '#7a5a3a', '#3e4a5a', 20);
+      ctx.fillStyle = '#2a1c14'; ctx.fillRect(x - 6, y - 18, 12, 18); windowGlow(x + 14, y - 22, 8, 7);
+      const sx = x + 52, sy = y + 4; ctx.fillStyle = '#7a5434'; rr(ctx, sx - 16, sy - 10, 32, 12, 3); ctx.fill(); ctx.strokeStyle = '#4a3020'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx - 20, sy + 4); ctx.lineTo(sx + 18, sy + 4); ctx.quadraticCurveTo(sx + 24, sy + 4, sx + 24, sy - 2); ctx.stroke();
+      drawIcon(ctx, 'stone', sx - 6, sy - 12, 12); drawIcon(ctx, 'ore', sx + 6, sy - 12, 12); break;
+    }
     case 'steel': {
       cabin(x, y, 66, 36, '', '', 20); ctx.fillStyle = '#3a3a42'; ctx.fillRect(x - 30, y - 82, 12, 46); ctx.fillRect(x - 12, y - 74, 10, 38);
       ctx.fillStyle = `rgba(255,${120 + (Math.sin(G.t * 8) * 40 | 0)},40,.9)`; rr(ctx, x + 6, y - 22, 18, 14, 3); ctx.fill();
@@ -4495,22 +4677,20 @@ function padNear(id, p){
   return heroList().some(h => dist(h.x, h.y, p.x, p.y) < 300);
 }
 function drawPadGround(id){
+  // Keine Zahlflächen mehr: unfertige Gebäude zeigen Pflöcke und Schnur, fertige ein kleines Pfeilschild, wenn der Ausbau bezahlbar ist
   const p = padPos(id); if (!p) return;
-  const b0 = G.buildings[id];
-  if (!padNear(id, p)){
-    // Weit weg: nur ein dezenter Hinweis
-    ctx.save(); ctx.translate(p.x, p.y);
-    if (BDEFS[id].plot && !b0.kind){ ctx.strokeStyle = 'rgba(120,90,60,.45)'; ctx.lineWidth = 2.5; for (const [sx, sy] of [[-30, -12], [30, -12], [-30, 12], [30, 12]]){ ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx, sy - 9); ctx.stroke(); } }
-    else { ctx.setLineDash([6, 8]); ctx.strokeStyle = 'rgba(255,210,120,.32)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, 0, 40, 20, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
-    ctx.restore(); return;
-  }
-  const act = padActive === id, pu = .5 + .5 * Math.sin(G.t * 4);
+  const b = G.buildings[id], d = BDEFS[id], near = padNear(id, p), act = padActive === id;
   ctx.save(); ctx.translate(p.x, p.y);
-  ctx.fillStyle = act ? 'rgba(255,200,90,.32)' : 'rgba(255,200,90,.14)'; ctx.beginPath(); ctx.ellipse(0, 0, 44, 22, 0, 0, TAU); ctx.fill();
-  ctx.setLineDash([8, 6]); ctx.lineDashOffset = -G.t * 20; ctx.strokeStyle = `rgba(255,210,120,${.6 + pu * .4})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(0, 0, 44, 22, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
-  // Fortschritt
-  const b = G.buildings[id], cost = getCost(id); let tot = 0, paid = 0; for (const t in cost){ tot += cost[t]; paid += b.paid[t] || 0; }
-  if (paid > 0){ ctx.strokeStyle = '#ffd27a'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(0, 0, 44, 22, 0, -Math.PI / 2, -Math.PI / 2 + TAU * paid / tot); ctx.stroke(); }
+  if (!b.level || (d.plot && !b.kind)){
+    const w = Math.max(30, (d.r || b.r || 34) - 2), hgt = Math.round(w * .5), a = near ? .9 : .45;
+    ctx.strokeStyle = `rgba(230,220,200,${a * .7})`; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]); ctx.strokeRect(-w, -hgt, w * 2, hgt * 2); ctx.setLineDash([]);
+    ctx.strokeStyle = `rgba(120,90,60,${a})`; ctx.lineWidth = 3;
+    for (const [sx, sy] of [[-w, -hgt], [w, -hgt], [-w, hgt], [w, hgt]]){ ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx, sy - 11); ctx.stroke(); }
+    if (near){ ctx.fillStyle = '#6a4a2e'; ctx.fillRect(-2, -30, 4, 30); ctx.fillStyle = act ? '#ffe2a0' : '#e8d2a8'; rr(ctx, -15, -44, 30, 18, 4); ctx.fill(); ctx.font = '12px system-ui'; ctx.textAlign = 'center'; ctx.fillText('🔨', 0, -31); }
+  } else if (near && upInfo(id).ok){
+    const bob = Math.sin(G.t * 4) * 3; ctx.fillStyle = 'rgba(60,170,90,.92)'; ctx.beginPath(); ctx.arc(0, -6 + bob, 13, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(0, -15 + bob); ctx.lineTo(8, -4 + bob); ctx.lineTo(3, -4 + bob); ctx.lineTo(3, 3 + bob); ctx.lineTo(-3, 3 + bob); ctx.lineTo(-3, -4 + bob); ctx.lineTo(-8, -4 + bob); ctx.closePath(); ctx.fill();
+  }
   ctx.restore();
 }
 function drawPadLabel(id){
@@ -4519,9 +4699,10 @@ function drawPadLabel(id){
   if (d.plot && !b.kind){ ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(14,30,52,.85)'; rr(ctx, p.x - 74, p.y - 84, 148, 30, 10); ctx.fill(); ctx.fillStyle = '#ffd27a'; ctx.fillText('🔨 Freier Bauplatz', p.x, p.y - 64); return; }
   let title = d.plot ? (b.level === 0 ? `${bName(id)} bauen` : `${bName(id)} → St. ${b.level + 1}`) : id === 'wall' && b.level > 0 ? `Verstärken → ${WALL_NAMES[b.level + 1]}` : id === 'fence' && G.fish.broken ? 'Zaun reparieren' : id === 'furnace' ? (b.level === 0 ? 'Ofen entzünden' : `Ofen → Stufe ${b.level + 1}`) : (b.level === 0 ? (d.label0 || d.name) : `${d.name} → St. ${b.level + 1}`);
   const items = Object.keys(cost).map(t => [t, cost[t] - (b.paid[t] || 0)]).filter(i => i[1] > 0);
+  const okUp = upInfo(id).ok; title = (okUp ? '⬆ ' : '') + title + ' · antippen';
   if (b.level){ const rt = Object.entries(bRate(id)).filter(e => e[1] > 0).map(([t, n]) => `+${n} ${RES_NAME[t] || RATE_NAME[t]}`).join(', '); if (rt) title += ` · ${rt}/min`; }
   ctx.font = 'bold 13px system-ui'; const tw = ctx.measureText(title).width; const w = Math.max(tw + 20, items.length * 52 + 12), y = p.y - 70 + (padActive === id ? Math.sin(G.t * 8) * 2 : 0);
-  ctx.fillStyle = 'rgba(14,30,52,.85)'; rr(ctx, p.x - w / 2, y - 18, w, 46, 10); ctx.fill(); ctx.strokeStyle = 'rgba(255,210,120,.6)'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = 'rgba(14,30,52,.85)'; rr(ctx, p.x - w / 2, y - 18, w, 46, 10); ctx.fill(); ctx.strokeStyle = okUp ? 'rgba(120,230,140,.85)' : 'rgba(255,210,120,.6)'; ctx.lineWidth = okUp ? 2.5 : 1.5; ctx.stroke();
   ctx.beginPath(); ctx.moveTo(p.x - 7, y + 28); ctx.lineTo(p.x, y + 36); ctx.lineTo(p.x + 7, y + 28); ctx.fillStyle = 'rgba(14,30,52,.85)'; ctx.fill();
   ctx.fillStyle = '#ffd27a'; ctx.textAlign = 'center'; ctx.fillText(title, p.x, y - 2);
   ctx.font = 'bold 13px system-ui';
@@ -5075,7 +5256,7 @@ function hud(){
   const bd = $('spBadge'); bd.style.display = h.sp > 0 ? 'block' : 'none'; bd.textContent = h.sp;
   $('bTech').style.display = lvl('academy') ? '' : 'none';
   const camp = campCount(); $('rPeople').textContent = `${camp}/${bedCap()}${G.evacuated ? ` · ✈${G.evacuated}` : ''}`;
-  $('bPlotHere').style.display = G.started && nearPlot() ? '' : 'none'; $('bNewB').style.display = G.started && G.freeBuild && !placing ? '' : 'none'; $('bNewB').classList.toggle('qpulse', !!questNeedsPlace());
+  { const nb = G.started && !placing && nearBld(); $('bPlotHere').style.display = nb ? '' : 'none'; $('bPlotHere').classList.toggle('qpulse', !!nb && upInfo(nb).ok); } $('bNewB').style.display = G.started && G.freeBuild && !placing ? '' : 'none'; $('bNewB').classList.toggle('qpulse', !!questNeedsPlace());
   $('bContract').style.display = G.started && nearMarket() ? '' : 'none';
   if (G.started && nearMarket() && !(G.flags || {}).contractHint){ (G.flags = G.flags || {}).contractHint = true; toast('📜 Am Handelsposten kannst du Lieferverträge abschließen (Knopf 📜 oben rechts oder Taste H).', 'big', 4); }
   $('bGuard').style.display = lvl('barracks') ? '' : 'none'; $('bGuard').classList.toggle('act', !!G.guardFollow); $('bGuard').textContent = G.guardFollow ? '⚔' : '🛡';
@@ -5276,7 +5457,7 @@ function renderPanel(){
   } else if (panelTab === 'book'){
     html = bookHtml();
   } else if (panelTab === 'build'){
-    html = `<p class="thead">Alle Gebäude auf einen Blick. <b>📍</b> zeigt den Weg zum Bauplatz. ${G.freeBuild ? 'Neue Gebäude setzt du mit 🏗 (Taste F) frei aufs Raster.' : 'Freie Bauplätze belegst du selbst: Stell dich darauf und wähle, was entstehen soll.'}</p><div style="max-width:640px;margin:0 auto">`;
+    html = `<p class="thead">Alle Gebäude auf einen Blick. <b>📍</b> zeigt den Weg zum Bauplatz. ${G.freeBuild ? 'Neue Gebäude setzt du mit 🏗 (Taste F) frei aufs Raster.' : 'Freie Bauplätze belegst du selbst: Tippe sie an und wähle, was entstehen soll.'}</p><div style="max-width:640px;margin:0 auto">`;
     const plots = Object.keys(BDEFS).filter(id => BDEFS[id].plot), open = plots.filter(id => BDEFS[id].req()), free = open.filter(id => !G.buildings[id].kind), nextNeed = Math.min(...plots.filter(id => !BDEFS[id].req()).map(id => BDEFS[id].need), 99);
     const near = free.slice().sort((a, b) => dist(G.buildings[a].x, G.buildings[a].y, G.hero.x, G.hero.y) - dist(G.buildings[b].x, G.buildings[b].y, G.hero.x, G.hero.y))[0];
     const used = {}; for (const id of plots){ const k = G.buildings[id].kind; if (k) used[k] = (used[k] || 0) + 1; }
@@ -5571,7 +5752,7 @@ const skinLabel = () => { $('bSkin').textContent = skinKenney ? 'GRAFIK: KENNEY'
 $('bSkin').onclick = () => { skinKenney = !skinKenney; try { localStorage.setItem('letzteGlut.skin', skinKenney ? 'kenney' : 'drawn'); } catch (e) {} skinLabel(); };
 skinLabel();
 $('bPlotDemo').onclick = () => { if (plotId && plotId !== '__new' && G.buildings[plotId].kind){ demolish(plotId); renderPlot(); } };
-$('bPlotHere').onclick = () => { const id = nearPlot(); if (id) openPlot(id); };
+$('bPlotHere').onclick = () => openBld(nearBld());
 $('bNewB').onclick = () => openBuildMenu(); $('bPlaceOk').onclick = () => confirmPlacing(); $('bPlaceNo').onclick = () => cancelPlacing(); $('bPlaceFind').onclick = () => suggestPlacing();
 $('bTradeClose').onclick = () => { $('sTrade').classList.remove('on'); G.paused = false; };
 $('bContractClose').onclick = () => { $('sContract').classList.remove('on'); G.paused = false; };
@@ -5592,6 +5773,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyQ' && G.started && G.gear.bow) setWeapon(G.weapon === 'bow' ? 'sword' : 'bow');
   if (placing && (e.code === 'Enter' || e.code === 'NumpadEnter')){ confirmPlacing(); e.preventDefault(); return; }
   if (e.code === 'KeyF' && G && G.started && !G.paused && G.freeBuild && !placing) openBuildMenu();
+  if (e.code === 'KeyU' && G && G.started && !G.paused && !placing) openBld(nearBld());
   if (e.code === 'KeyI') openPanel('book');
   if (e.code === 'KeyB') openPanel('build'); else if (e.code === 'KeyK') openPanel('skills'); else if (e.code === 'KeyT') openPanel('tech'); else if (e.code === 'KeyM') openPanel('miles'); else if (e.code === 'KeyE') openPanel('gear');
 });
@@ -5632,7 +5814,7 @@ requestAnimationFrame(frame);
 // Als App installierbar und offline spielbar, wenn die Seite öffentlich über https läuft
 if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
 // Zugriff für automatische Tests
-window.LG = { needsPlace, autoPlace, questNeedsPlace, relocate, get site(){ return site; }, set site(v){ site = v; }, applyMode, onHumanDown, spawnRaider, updateRaids, toggleGuard, showStory, openTrade, get modeSel(){ return modeSel; }, joinP2, leaveP2, resultTag, parseResult, resultText, encodeSave, decodeSave, saveData, viaGate, WR, get G(){ return G; }, update, start, completeBuilding, QUESTS, BDEFS, getCost, padPos, buySkill, buyTech, SKILLS, TECHS, FZ, saveGame, loadGame, openPanel, closePanel };
+window.LG = { needsPlace, autoPlace, autoPlaceKind, tryUpgrade, upInfo, bldAt, openBld, isOutpost, placeCheck, findResSpot, resNear, worldTap, questNeedsPlace, relocate, get site(){ return site; }, set site(v){ site = v; }, applyMode, onHumanDown, spawnRaider, updateRaids, toggleGuard, showStory, openTrade, get modeSel(){ return modeSel; }, joinP2, leaveP2, resultTag, parseResult, resultText, encodeSave, decodeSave, saveData, viaGate, WR, get G(){ return G; }, update, start, completeBuilding, QUESTS, BDEFS, getCost, padPos, buySkill, buyTech, SKILLS, TECHS, FZ, saveGame, loadGame, openPanel, closePanel };
 window.__BDEFS = BDEFS;
 </script>
 </body>

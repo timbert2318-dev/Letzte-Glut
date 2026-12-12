@@ -14,7 +14,7 @@ const path = require('path');
   if (await p.isVisible('#bSiteOk')){ if (process.env.SITE === 'rnd') await p.click('#bSiteRnd'); await p.click('#bSiteOk'); }
   const log = await p.evaluate(() => {
     const G = LG.G, h = G.hero, F = G.fish, FZ = LG.FZ, out = [];
-    let lastQ = -1, lastN = -1, deaths = 0, wasDead = false, tgt = null;
+    let lastQ = -1, lastN = -1, deaths = 0, wasDead = false, tgt = null, tgtPad = null;
     const lvl = id => G.buildings[id].level;
     const order = ['furnace', 'tent1', 'lumber', 'mine', 'academy', 'fishzone', 'angler', 'cook', 'server', 'market', 'wall', 'hunter', 'forester', 'furnace', 'tent2', 'tower1', 'wall', 'forge', 'hunter',
       'fence', 'angler', 'cook', 'server', 'saw', 'hunter2', 'tent3', 'tower2', 'barracks', 'furnace', 'lumber', 'mine', 'smoke', 'workshop', 'market', 'rail', 'wall', 'tent1', 'tent2', 'tower1', 'forge', 'hunter', 'saw',
@@ -46,6 +46,7 @@ const path = require('path');
           const affordableR = id => { if (!padOf(id)) return false; const c = LG.getCost(id), b = G.buildings[id]; return Object.keys(c).every(k => (G.stock[k] || 0) + h.carry.filter(x => x === k).length + (b.paid[k] || 0) - (id === reserveFor ? 0 : (reserve[k] || 0)) >= c[k]); };
           const goalNeedsCoal = reserveFor && (reserve.coal || 0) > G.stock.coal;
           const pad = (F.broken && affordable('fence')) ? 'fence' : prio.find(id => lvl(id) === 0 && padOf(id) && affordable(id)) || order.find(affordableR);
+          tgtPad = pad || null;
           if (pad) t = padOf(pad);
           else if (qt && qt.mode === 'frozen') t = qt;
           else if (G.survivors.some(s => s.mode === 'follow')) t = home;
@@ -69,6 +70,8 @@ const path = require('path');
       // Lücken im Lagerzaun tagsüber reparieren
       if (i % 15 === 0 && !G.isNight && G.buildings.wall.level){ const gap = G.wall.hp.findIndex(v => v <= 0); if (gap >= 0 && G.stock.wood > 5){ const a = gap * Math.PI * 2 / 48; tgt = { x: Math.cos(a) * (LG.WR - 25), y: Math.sin(a) * (LG.WR - 25) }; } }
       LG.update(1 / 30);
+      // Am Bauplatz angekommen: wie ein Mensch auf „Ausbauen“ drücken
+      if (tgtPad && i % 5 === 0){ const pp = LG.padPos(tgtPad); if (pp && Math.hypot(h.x - pp.x, h.y - pp.y) < 50 && LG.tryUpgrade(tgtPad)) tgtPad = null; }
       if (h.dead && !wasDead) deaths++; wasDead = h.dead;
       if (G.questIdx !== lastQ){ lastQ = G.questIdx; out.push(`t=${G.t.toFixed(0)}s Aufgabe ${G.questIdx + 1}: ${(LG.QUESTS[G.questIdx] || { t: 'ENDE' }).t}`); }
       if (G.nightsSurvived !== lastN){ lastN = G.nightsSurvived; out.push(`t=${G.t.toFixed(0)}s Nächte=${G.nightsSurvived} Brennstoff=${G.fuel.toFixed(0)} Lager=${JSON.stringify(G.stock)} Leute=${G.survivors.filter(s => s.mode !== 'frozen').length} Gefüttert=${F.fedTotal} Stufe=${h.level} Tode=${deaths}`); }

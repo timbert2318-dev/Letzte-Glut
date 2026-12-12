@@ -24,8 +24,9 @@ sein, z. B. per GitHub Pages. Seite dann am Handy öffnen und „Zum Home-Bildsc
 | Zu zweit am Handy/Tablet | linke Bildschirmhälfte steuert Rot, rechte Hälfte Blau (Zoom dann nur über ＋/−) |
 
 Alles andere läuft automatisch, sobald man nah genug dran ist: Bäume fällen, Kohle schlagen,
-Tiere bekämpfen, Erfrorene auftauen, Beute einsammeln. Gebaut wird, indem man sich auf einen
-leuchtenden Bauplatz stellt. Dann wandern die Rohstoffe aus Rucksack und Lager hinein.
+Tiere bekämpfen, Erfrorene auftauen, Beute einsammeln. Gebaut und ausgebaut wird per Antippen
+oder Klick auf das Gebäude (in der Nähe auch 🔨 oder Taste U): Das Fenster zeigt die Kosten, und erst wenn alles
+da ist, wird mit „Ausbauen“ bezahlt. Über Bauplätze zu laufen kostet nichts.
 
 ## Spielprinzip
 
@@ -195,7 +196,7 @@ leuchtenden Bauplatz stellt. Dann wandern die Rohstoffe aus Rucksack und Lager h
   und sammelt den gerade knappsten Rohstoff (Holz, Kohle, später Stein und Erz) und bringt ihn zum Lager
   am Ofen. Wird ein Platz frei oder ein Betrieb ausgebaut, wechseln Helfer dorthin. Arbeiten (auch als
   Helfer) darf nur, wer einen Schlafplatz im Zelt hat.
-* **Material für Bauten zurücklegen:** Sobald ein Bau angezahlt ist (oder man auf seinem Bauplatz steht),
+* **Material für Bauten zurücklegen:** Sobald ein Bau angezahlt ist (alte Spielstände) oder man an seinem Bauplatz steht,
   verarbeiten Betriebe die noch fehlenden Rohstoffe nicht mehr weiter. Der Werkzeugmacher frisst also
   kein Eisen mehr weg, auf das ein Bau wartet. Das Lagerfenster zeigt, was zurückgelegt ist.
 * **Betriebe anhalten:** Im Lagerfenster lässt sich jeder Betrieb (Sägewerk, Räucherei, Schmelzhütte,
@@ -264,7 +265,7 @@ Spiel automatisch die gezeichnete Grafik.
   Zelt, Holzfällerhütte, Kohlemine, Jagdhütte, Steinbruch, Erzmine, Sägewerk, Räucherei, Schmelzhütte,
   Werkzeugmacher, Gerberei, Munitionswerkstatt, Wachturm, ab dem Dampfzeitalter Stahlwerk, ab dem
   Zeitalter des Stroms Maschinenfabrik. So balanciert man die Ketten selbst.
-* **Abreißen und Umbauen:** Neben einem Gebäude auf einem Bauplatz erscheint 🔨. Abreißen gibt die Hälfte
+* **Abreißen und Umbauen:** Gebäude antippen, dann „Umbauen / Abreißen“. Abreißen gibt die Hälfte
   der Baukosten zurück (bereits Angezahltes ganz), direktes Umbauen geht im selben Fenster.
 * **Baumenü (Taste B, Reiter „Bauen“):** alle Gebäude nach Ketten gruppiert mit Stufe, Aufgabe, nächsten
   Kosten oder Voraussetzung; 📍 zeigt mit einem blauen Pfeil den Weg zum Bauplatz.
@@ -338,12 +339,12 @@ In der Kindervariante gilt:
 In neuen Spielen gibt es keine festen Bauplätze mehr.
 
 - **🏗 (Taste F)** öffnet das Baumenü: Zelt, Werkstätten, Türme, Obstgarten …
-- **Platz wählen:** Nach der Wahl folgt ein Rahmen auf einem Raster dem Helden. Daneben ist die Stelle markiert, an der später das Material abgelegt wird.
+- **Platz wählen:** Nach der Wahl folgt ein Rahmen auf einem Raster dem Helden. Antippen des Bodens setzt den Rahmen direkt dorthin.
   - **Grün:** Der Platz passt.
   - **Rot:** Der Platz passt nicht, und der Grund steht dabei: zu nah am Ofen oder an einem anderen Gebäude, auf dem Weg zum Tor, auf dem Lagerzaun, in der Futterstelle oder am Flugplatz, Bäume oder Felsen im Weg, zu weit draußen.
-- **„✔ Hier bauen“ (Enter)** steckt den Bauplatz ab. Danach bringst du wie gewohnt das Material. „✖ Abbrechen“ (Esc) bricht ab.
+- **„✔ Hier bauen“ (Enter)** steckt den Bauplatz ab (Pflöcke und Schnur). Danach tippst du ihn an und drückst „Bauen“, sobald das Material da ist. „✖ Abbrechen“ (Esc) bricht ab.
 - **Wie viele Gebäude du setzen darfst,** bestimmt weiterhin die Ofenstufe, wie früher die Zahl der Bauplätze. Insgesamt sind es 46. Der Bauen-Tab zeigt, wie viele noch frei sind.
-- **Abreißen und Umbauen** gehen wie bisher mit 🔨 neben dem Gebäude. Ein abgerissenes Gebäude gibt seinen Platz im Kontingent frei.
+- **Abreißen und Umbauen:** Gebäude antippen, dann „Umbauen / Abreißen“. Noch nicht gebaute Gebäude lassen sich dort auch versetzen. Ein abgerissenes Gebäude gibt seinen Platz im Kontingent frei.
 - **Auch die festen Gebäude** setzt du über das Baumenü, schon das erste Zelt und die Holzfällerhütte, dazu Mine, Jagdhütte, Schmiede, Forschungszentrum, Handelsposten, Sägewerk, Türme und alle Werkstätten.
   - Fest bleiben nur Ofen, Futterstelle mit Personal, Verladestation, Lagerzaun, Flugplatz und Weltwunder.
   - Die Kohlelore fährt automatisch von deiner Mine zum Ofen.
@@ -354,6 +355,25 @@ In neuen Spielen gibt es keine festen Bauplätze mehr.
 - **„🔎 Platz suchen“** springt zum nächsten passenden Rasterplatz.
 - **Reichweite:** Bei Sammelbetrieben zeigt der Rahmen, was in Reichweite liegt, zum Beispiel „18 Kohlefelsen in Reichweite“.
 - **Ältere Spielstände** behalten ihre festen Bauplätze. Das freie Bauen gibt es nur in neuen Spielen.
+
+## Bauen per Antippen, Minen am Rohstoff, Transport
+
+- **Keine gelben Zahlkreise mehr.** Wer über einen Bauplatz läuft, verliert nichts mehr.
+- **Gebäude antippen oder anklicken** (in der Nähe auch 🔨 oder Taste U) öffnet ein Fenster:
+  - Name und Stufe, Produktion pro Minute.
+  - Was die nächste Stufe kostet, Zeile für Zeile mit ✔/✖ und „hast / brauchst“. Gezählt werden das Lager und was du trägst.
+  - Der Knopf **„Bauen“ / „Ausbauen auf Stufe n“** ist erst aktiv, wenn alles da ist. Ein Druck, und es wird gebaut.
+  - Bei Bauplätzen zusätzlich „Umbauen / Abreißen“, bei noch nicht gebauten Gebäuden „Versetzen“.
+- **Grüner Pfeil** über einem Gebäude: Der Ausbau ist bezahlbar. Unfertige Gebäude zeigen Pflöcke, Schnur und ein 🔨-Schild.
+- **Minen nur am Rohstoff:** Kohlemine, Erzmine und Steinbruch brauchen mindestens 3 passende Felsen in der Nähe.
+  - „🔎 Platz suchen“ springt zum nächsten passenden Feld, auch wenn es weit weg liegt.
+  - Minen dürfen als **Außenposten** weit vor dem Baugebiet stehen. Dort brennt eine Feuerstelle, an der sich die Arbeiter wärmen.
+- **Transport:**
+  - Ware von Außenposten wartet dort (16 + 8 je Stufe), bis jemand sie abholt. Der Held kann sie selbst mitnehmen.
+  - **Fuhrhof** (2 bis 4 Fuhrleute): Fuhrleute fahren mit Schlitten zur Stelle mit der meisten Ware und bringen 8 + 4 je Stufe pro Fahrt ins Dorf.
+  - **Lagerhaus:** Sammelstelle nahe den Minen (60 je Stufe, darf auch weit draußen stehen). Außenposten in der Nähe lagern dort, damit sie nicht stillstehen.
+  - Die Kohlemine mit Grubenbahn braucht keine Fuhrleute.
+- Ältere Spielstände: Auch dort wird nur noch per Antippen gebaut. Minen-Regel und Außenposten gibt es nur beim freien Bauen.
 
 ## Spielarten
 
