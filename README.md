@@ -333,6 +333,19 @@ In der Kindervariante gilt:
 - **Rettungs-Meilensteine** gelten jetzt in beiden Varianten.
 - **Eissee:** Er wird jetzt mit der Karte mitskaliert, deshalb liegen alle Eislöcher im Eis. Am Ufer gibt es Schilf und Schneewehen.
 
+## Freies Bauen mit Raster
+
+In neuen Spielen gibt es keine festen Bauplätze mehr.
+
+- **🏗 (Taste F)** öffnet das Baumenü: Zelt, Werkstätten, Türme, Obstgarten …
+- **Platz wählen:** Nach der Wahl folgt ein Rahmen auf einem Raster dem Helden. Daneben ist die Stelle markiert, an der später das Material abgelegt wird.
+  - **Grün:** Der Platz passt.
+  - **Rot:** Der Platz passt nicht, und der Grund steht dabei: zu nah am Ofen oder an einem anderen Gebäude, auf dem Weg zum Tor, auf dem Lagerzaun, in der Futterstelle oder am Flugplatz, Bäume oder Felsen im Weg, zu weit draußen.
+- **„✔ Hier bauen“ (Enter)** steckt den Bauplatz ab. Danach bringst du wie gewohnt das Material. „✖ Abbrechen“ (Esc) bricht ab.
+- **Wie viele Gebäude du setzen darfst,** bestimmt weiterhin die Ofenstufe, wie früher die Zahl der Bauplätze. Insgesamt sind es 46. Der Bauen-Tab zeigt, wie viele noch frei sind.
+- **Abreißen und Umbauen** gehen wie bisher mit 🔨 neben dem Gebäude. Ein abgerissenes Gebäude gibt seinen Platz im Kontingent frei.
+- **Ältere Spielstände** behalten ihre festen Bauplätze. Das freie Bauen gibt es nur in neuen Spielen.
+
 ## Spielarten
 
 * **Geschichte:** Drei Kapitel mit kurzen Erzähltexten. Kapitel 1 (7 Nächte) das erste Feuer,
