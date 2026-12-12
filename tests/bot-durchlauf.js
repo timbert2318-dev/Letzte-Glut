@@ -12,6 +12,7 @@ const path = require('path');
   await p.click('#bStart'); if (process.env.KIDS) await p.click('#vKids'); await p.click('#bGo'); await p.waitForTimeout(200);
   // Standortwahl (Zufallskarte): wahlweise zufälliger Ort per Umgebungsvariable SITE=rnd
   if (await p.isVisible('#bSiteOk')){ if (process.env.SITE === 'rnd') await p.click('#bSiteRnd'); await p.click('#bSiteOk'); }
+  await p.waitForTimeout(300); await p.evaluate(() => LG.endIntro && LG.endIntro());
   const log = await p.evaluate(() => {
     const G = LG.G, h = G.hero, F = G.fish, FZ = LG.FZ, out = [];
     let lastQ = -1, lastN = -1, deaths = 0, wasDead = false, tgt = null, tgtPad = null;
@@ -25,10 +26,12 @@ const path = require('path');
     const affordable = id => { const pp = padOf(id); if (!pp) return false; const c = LG.getCost(id), b = G.buildings[id]; return Object.keys(c).every(k => (G.stock[k] || 0) + h.carry.filter(x => x === k).length + (b.paid[k] || 0) >= c[k]); };
     for (let i = 0; i < 30 * 60 * 32 && !G.over && !G.won; i++){
       if (i % 15 === 0){
+        // Gestrandet-Start: Werkzeug von Hand herstellen, sobald genug Holz da ist
+        if (LG.handCraft){ LG.handCraft('axe'); LG.handCraft('pick'); LG.handCraft('rod'); }
         // Punkte und Forschung ausgeben
         for (const id of skillPref) LG.buySkill(id);
         if (G.stock.coins > 140) for (const id of techPref) LG.buyTech(id);
-        const q = LG.QUESTS[G.questIdx], qt = q && q.tgt ? q.tgt() : null, home = { x: 0, y: 125 };
+        const q = (LG.QL ? LG.QL() : LG.QUESTS)[G.questIdx], qt = q && q.tgt ? q.tgt() : null, home = { x: 0, y: 125 };
         let t = null;
         const manualFish = lvl('fishzone') && !lvl('server') && !G.isNight;
         if (h.warmth < 35 || h.hp < 45) t = home;
@@ -40,7 +43,7 @@ const path = require('path');
           const reachable = id => { const c = LG.getCost(id), b = G.buildings[id]; return Object.keys(c).every(k => {
             const have = (G.stock[k] || 0) + (b.paid[k] || 0); if (have >= c[k] || k === 'wood' || k === 'coal') return true;
             if (k === 'meat') return lvl('hunter') > 0 || lvl('smoke') > 0; if (k === 'plank') return lvl('saw') > 0; if (k === 'coins') return lvl('server') > 0; return false; }); };
-          const prio = ['lumber', 'forester', 'mine', 'fishzone', 'angler', 'cook', 'server', 'market', 'hunter', 'wall', 'academy', 'saw', 'smoke', 'workshop', 'rail'];
+          const prio = ['bench', 'lumber', 'forester', 'mine', 'fishzone', 'angler', 'cook', 'server', 'market', 'hunter', 'wall', 'academy', 'saw', 'smoke', 'workshop', 'rail'];
           const reserveFor = prio.find(id => lvl(id) === 0 && padOf(id) && reachable(id) && !affordable(id));
           const reserve = reserveFor ? LG.getCost(reserveFor) : {};
           const affordableR = id => { if (!padOf(id)) return false; const c = LG.getCost(id), b = G.buildings[id]; return Object.keys(c).every(k => (G.stock[k] || 0) + h.carry.filter(x => x === k).length + (b.paid[k] || 0) - (id === reserveFor ? 0 : (reserve[k] || 0)) >= c[k]); };
@@ -73,7 +76,7 @@ const path = require('path');
       // Am Bauplatz angekommen: wie ein Mensch auf „Ausbauen“ drücken
       if (tgtPad && i % 5 === 0){ const pp = LG.padPos(tgtPad); if (pp && Math.hypot(h.x - pp.x, h.y - pp.y) < 50 && LG.tryUpgrade(tgtPad)) tgtPad = null; }
       if (h.dead && !wasDead) deaths++; wasDead = h.dead;
-      if (G.questIdx !== lastQ){ lastQ = G.questIdx; out.push(`t=${G.t.toFixed(0)}s Aufgabe ${G.questIdx + 1}: ${(LG.QUESTS[G.questIdx] || { t: 'ENDE' }).t}`); }
+      if (G.questIdx !== lastQ){ lastQ = G.questIdx; out.push(`t=${G.t.toFixed(0)}s Aufgabe ${G.questIdx + 1}: ${((LG.QL ? LG.QL() : LG.QUESTS)[G.questIdx] || { t: 'ENDE' }).t}`); }
       if (G.nightsSurvived !== lastN){ lastN = G.nightsSurvived; out.push(`t=${G.t.toFixed(0)}s Nächte=${G.nightsSurvived} Brennstoff=${G.fuel.toFixed(0)} Lager=${JSON.stringify(G.stock)} Leute=${G.survivors.filter(s => s.mode !== 'frozen').length} Gefüttert=${F.fedTotal} Stufe=${h.level} Tode=${deaths}`); }
     }
     out.push(`ENDE t=${G.t.toFixed(0)} verloren=${G.over} gewonnen=${G.won} Tode=${deaths} Zaunbrüche-aktuell=${F.broken}`);

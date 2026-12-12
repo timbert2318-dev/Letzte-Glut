@@ -356,6 +356,17 @@ In neuen Spielen gibt es keine festen Bauplätze mehr.
 - **Reichweite:** Bei Sammelbetrieben zeigt der Rahmen, was in Reichweite liegt, zum Beispiel „18 Kohlefelsen in Reichweite“.
 - **Ältere Spielstände** behalten ihre festen Bauplätze. Das freie Bauen gibt es nur in neuen Spielen.
 
+## Start: Gestrandet, Rucksack und Werkbank
+
+- **Prolog:** Ein kleines Flugzeug stürzt ab (Kindervariante: Notlandung). Das Wrack bleibt als Kulisse stehen. Antippen oder eine Taste überspringt die Szene.
+- **Ohne Werkzeug:** Mit bloßen Händen fällt und hackt der Held sehr langsam (35 %). Im Nahkampf kämpft er mit den Fäusten.
+- **🎒 Rucksack** (Knopf oben, Taste E): Handwerk und Ausrüstung.
+  - Von Hand: Steinaxt (4 Holz, die Latten aus dem Wrack reichen) und Steinhacke (6 Holz).
+  - An der Werkbank: Holzangel (8 Holz) und alle weiteren Rezepte. Geschmiedetes braucht zusätzlich die Schmiede.
+- **Werkbank:** ein echtes Gebäude, das man früh mit 🏗 setzt (8 Holz). Ohne Werkbank kein weiteres Herstellen und kein Reparieren.
+- **Erste Aufgaben:** Steinaxt herstellen → Steinhacke herstellen → Werkbank bauen → danach die gewohnte Aufgabenliste (Holz, Ofen, Rettung …).
+- Spielstände ohne Prolog behalten ihre Grundwerkzeuge.
+
 ## Bauen per Antippen, Minen am Rohstoff, Transport
 
 - **Gebäude antippen oder anklicken** (in der Nähe auch 🔨 oder Taste U) öffnet ein Fenster:
