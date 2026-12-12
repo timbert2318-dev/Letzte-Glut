@@ -360,7 +360,7 @@
   <h2>Pause</h2><p>Das Eis wartet.</p>
   <button class="go" id="bResume">WEITER</button><button class="go alt" id="bRestart1">MENÜ</button>
   <div class="startBtns small"><button class="go alt" id="bBookP">📖 HANDBUCH</button><button class="go alt" id="bCoop">SPIELER 2 BEITRETEN</button><button class="go alt" id="bShareP">ZWISCHENSTAND TEILEN</button><button class="go alt" id="bExport">SPIELSTAND-CODE</button><button class="go alt" id="bSkin">GRAFIK: KENNEY</button><button class="go alt" id="bPad">ABSTAND OBEN: AUTO</button><button class="go alt lbOnly" id="bLbPause">IN BESTENLISTE EINTRAGEN</button></div>
-  <div class="ver"><span id="mapNo"></span> · Version 12.12. 13 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
+  <div class="ver"><span id="mapNo"></span> · Version 12.12. 14 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
 </div></div>
 
 <div class="screen" id="sOver"><div class="card panel">
@@ -4539,7 +4539,7 @@ function drawFurnace(){
   // Lagerstapel
   const piles = [['wood', -70, 40, G.stock.wood], ['coal', 70, 40, G.stock.coal], ['meat', 0, -78, G.stock.meat], ['plank', -100, -15, G.stock.plank], ['ration', 48, -98, G.stock.ration], ...['stone', 'ore', 'iron', 'tools', 'fur', 'coat', 'steel', 'parts'].map(k => [k, PILE[k][0], PILE[k][1], G.stock[k]])];
   for (const [t, px, py, n] of piles){
-    shadow(px, py + 4, 20, 6, .22); const m = Math.min(12, Math.ceil(n / 3));
+    if (n <= 0) continue; shadow(px, py + 4, 20, 6, .22); const m = Math.min(12, Math.ceil(n / 3));
     for (let i = 0; i < m; i++){ const row = Math.floor(i / 4), col = i % 4; drawIcon(ctx, t, px - 12 + col * 8 + (row % 2) * 4, py - row * 7, 17); }
   }
   if (L === 0 && wreckFurnace()){ ctx.restore(); return; } // noch liegt dort das Wrack
@@ -4886,21 +4886,26 @@ function render(){
   worldTf(ctx);
   // Boden
   ctx.fillStyle = groundPat; ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
+  // sichtbares Schmelzloch: solange dort nur das Wrack liegt, bleibt alles verschneit; danach taut es langsam auf
+  const vTgt = lvl('furnace') === 0 && wreckFurnace() ? 0 : G.heat;
+  G.vHeat = G.vHeat === undefined || G.vHeat > vTgt ? vTgt : lerp(G.vHeat, vTgt, .02);
+  const vH = G.vHeat, pv = Math.min(1, vH / 160);
   // Pflasterkreis um den Ofen
+  if (pv > 0){ ctx.globalAlpha = pv;
   ctx.fillStyle = 'rgba(120,105,90,.35)'; ctx.beginPath(); ctx.ellipse(0, 0, 150, 120, 0, 0, TAU); ctx.fill();
-  ctx.strokeStyle = 'rgba(160,140,120,.35)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(0, 0, 150, 120, 0, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = 'rgba(160,140,120,.35)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(0, 0, 150, 120, 0, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; }
   // Wege zu Gebäuden
   ctx.strokeStyle = 'rgba(110,95,80,.35)'; ctx.lineWidth = 16; ctx.lineCap = 'round';
   for (const id in G.buildings){ const b = G.buildings[id]; if (b.level && id !== 'furnace' && !BDEFS[id].noCollide){ ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(b.x, b.y + 10); ctx.stroke(); } }
   // Schmelzrand
-  ctx.strokeStyle = 'rgba(120,150,180,.35)'; ctx.lineWidth = 18; ctx.beginPath(); ctx.arc(0, 0, G.heat - 6, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = 'rgba(120,150,180,.35)'; ctx.lineWidth = 18; if (vH > 12){ ctx.beginPath(); ctx.arc(0, 0, vH - 6, 0, TAU); ctx.stroke(); }
 
   // Schneeschicht mit Wärmeloch
   sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.globalCompositeOperation = 'source-over'; sctx.clearRect(0, 0, snowCv.width, snowCv.height);
   worldTf(sctx); sctx.fillStyle = snowPat2; sctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
   // Fußspuren-Schatten an Schneewehen
   sctx.globalCompositeOperation = 'destination-out';
-  const hr = Math.max(1, G.heat), gr = sctx.createRadialGradient(0, 0, hr * .8, 0, 0, hr);
+  const hr = Math.max(1, vH), gr = sctx.createRadialGradient(0, 0, hr * .8, 0, 0, hr);
   gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(.7, 'rgba(0,0,0,.85)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
   sctx.fillStyle = gr; sctx.beginPath(); sctx.arc(0, 0, hr, 0, TAU); sctx.fill();
   if (lvl('smelter')){ const b = BDEFS.smelter, g3 = sctx.createRadialGradient(b.x, b.y, 140 * LS, b.x, b.y, 230 * LS); g3.addColorStop(0, 'rgba(0,0,0,1)'); g3.addColorStop(1, 'rgba(0,0,0,0)'); sctx.fillStyle = g3; sctx.beginPath(); sctx.arc(b.x, b.y, 230 * LS, 0, TAU); sctx.fill(); }
@@ -5478,12 +5483,13 @@ function endIntro(){
 }
 function drawPlane(x, y, ang, sc, broken){
   ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(sc, sc);
-  ctx.fillStyle = '#c8ccd4'; ctx.beginPath(); ctx.ellipse(0, 0, 46, 11, 0, 0, TAU); ctx.fill();
+  ctx.strokeStyle = '#5c616b'; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+  ctx.fillStyle = '#c8ccd4'; ctx.beginPath(); ctx.ellipse(0, 0, 46, 11, 0, 0, TAU); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#d9534f'; ctx.fillRect(-30, -3, 50, 4);
   ctx.fillStyle = '#7fb6e0'; rr(ctx, 14, -9, 16, 7, 3); ctx.fill();
   ctx.fillStyle = '#aab0ba'; if (!broken){ ctx.beginPath(); ctx.moveTo(-6, -2); ctx.lineTo(6, -2); ctx.lineTo(-2, -44); ctx.lineTo(-14, -44); ctx.closePath(); ctx.fill(); }
-  ctx.beginPath(); ctx.moveTo(-6, 2); ctx.lineTo(6, 2); ctx.lineTo(-2, broken ? 22 : 44); ctx.lineTo(-14, broken ? 22 : 44); ctx.closePath(); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(-38, -2); ctx.lineTo(-30, -2); ctx.lineTo(-40, -22); ctx.lineTo(-46, -22); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-6, 2); ctx.lineTo(6, 2); ctx.lineTo(-2, broken ? 22 : 44); ctx.lineTo(-14, broken ? 22 : 44); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-38, -2); ctx.lineTo(-30, -2); ctx.lineTo(-40, -22); ctx.lineTo(-46, -22); ctx.closePath(); ctx.fill(); ctx.stroke();
   if (!broken){ ctx.fillStyle = '#555'; const pr = Math.sin(G.t * 90) * 12; ctx.fillRect(46, -pr, 3, pr * 2 || 1); }
   ctx.restore();
 }
