@@ -360,7 +360,7 @@
   <h2>Pause</h2><p>Das Eis wartet.</p>
   <button class="go" id="bResume">WEITER</button><button class="go alt" id="bRestart1">MENÜ</button>
   <div class="startBtns small"><button class="go alt" id="bBookP">📖 HANDBUCH</button><button class="go alt" id="bCoop">SPIELER 2 BEITRETEN</button><button class="go alt" id="bShareP">ZWISCHENSTAND TEILEN</button><button class="go alt" id="bExport">SPIELSTAND-CODE</button><button class="go alt" id="bSkin">GRAFIK: KENNEY</button><button class="go alt" id="bPad">ABSTAND OBEN: AUTO</button><button class="go alt lbOnly" id="bLbPause">IN BESTENLISTE EINTRAGEN</button></div>
-  <div class="ver"><span id="mapNo"></span> · Version 12.12. 17 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
+  <div class="ver"><span id="mapNo"></span> · Version 12.12. 18 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
 </div></div>
 
 <div class="screen" id="sOver"><div class="card panel">
@@ -4135,7 +4135,7 @@ function drawHero(h){
   ctx.strokeStyle = h.p2 ? 'rgba(120,200,255,.6)' : 'rgba(255,200,90,.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(h.x, h.y + 1, 16, 7, 0, 0, TAU); ctx.stroke();
   let showKind = h.showT > 0 ? h.show : bowMain() ? 'bow' : (G.gear.melee || hasRelic('sword') ? 'sword' : 'axe'); if ((showKind === 'axe' || showKind === 'pick' || showKind === 'rod') && bare(showKind)) showKind = 0; const showTier = hasRelic(showKind) ? 4 : showKind === 'sword' ? G.gear.melee : G.gear[showKind];
   drawPerson(h.x, h.y, { coat, scarf, dir: h.dir, walk: h.walk, moving: h.moving, tool: h.rodT > 0 ? 0 : showKind, tier: showTier, swing: h.swing, hurt: h.hurtT > 0, scale: 1.12, cold: h.warmth < 25, shiver: h.warmth < 15 });
-  if (h.rodT > 0 && h.rod) drawRod(h.x + 9, h.y - 32, h.rod.x, h.rod.y);
+  if (h.rodT > 0 && h.rod) drawRod(h.x + 9, h.y - 32, h.rod.x, h.rod.y, bare('rod'));
   drawGun(h);
   // Stapel auf dem Rücken
   for (let i = 0; i < h.carry.length; i++) drawIcon(ctx, h.carry[i], h.x + Math.sin(h.walk * .5 + i * .3) * (h.moving ? 1.2 : 0), h.y - 50 - i * 6.5, 17);
@@ -5055,7 +5055,11 @@ function render(){
   if (G.hero2 && G.started && window.matchMedia('(pointer: coarse)').matches){ ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.setLineDash([8, 10]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(VW / 2, 70); ctx.lineTo(VW / 2, VH - 20); ctx.stroke(); ctx.setLineDash([]); }
 }
 const inV0 = (v, x, y, m) => x > v.x0 - m && x < v.x1 + m && y > v.y0 - m && y < v.y1 + m;
-function drawRod(hx, hy, tx, ty){
+function drawRod(hx, hy, tx, ty, hand){
+  if (hand){ // ohne Angel: nur eine Schnur aus der Hand
+    ctx.strokeStyle = 'rgba(240,248,255,.85)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(hx - 2, hy + 6); ctx.quadraticCurveTo(hx + (tx - hx) * .5, hy + 14, tx, ty - 2); ctx.stroke();
+    ctx.fillStyle = '#ff4a3a'; ctx.beginPath(); ctx.arc(tx, ty - 2 + Math.sin(G.t * 5) * 1.2, 2.2, 0, TAU); ctx.fill(); return;
+  }
   ctx.strokeStyle = '#5a3a22'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + (tx - hx) * .45, hy - 26); ctx.stroke();
   ctx.strokeStyle = 'rgba(240,248,255,.8)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(hx + (tx - hx) * .45, hy - 26); ctx.quadraticCurveTo(tx, hy - 30, tx, ty - 2); ctx.stroke();
   ctx.fillStyle = '#ff4a3a'; ctx.beginPath(); ctx.arc(tx, ty - 2 + Math.sin(G.t * 5) * 1.2, 2.6, 0, TAU); ctx.fill();
@@ -5393,7 +5397,7 @@ function hud(){
   // Leisten unter der Rohstoffzeile mitwandern lassen, falls sie umbricht
   const tb = $('top').getBoundingClientRect().bottom; $('fuelWrap').style.top = (tb + 6) + 'px';
   const fb = $('fuelWrap').getBoundingClientRect().bottom; $('quest').style.top = (fb + 8) + 'px'; $('warn').style.top = (fb + 8) + 'px'; if (innerWidth > 600){ toastsEl.style.top = (fb + 6) + 'px'; } else toastsEl.style.top = '';
-  $('gearRow').innerHTML = ['axe', 'pick', 'rod', 'melee', 'bow', 'ranged'].map(k => { const L = G.gear[k]; if ((k === 'ranged' || k === 'bow') && !L) return ''; if (k === 'melee' && (bowMain() || G.kids)) return ''; if (k === 'bow') return `<span title="${GEAR.bow.items[L].n}"><img src="${ICON_URL.bow}" alt="">${'I'.repeat(L)}</span>`; const rk = k === 'melee' ? 'sword' : k; if (hasRelic(rk)) return `<span title="${RELICS[rk].n}" style="color:#ffb347"><img src="${ICON_URL[RELICS[rk].icon]}" alt="">✨</span>`; return `<span title="${GEAR[k].items[L].n}"><img src="${ICON_URL[GEAR[k].icon]}" alt="">${'I'.repeat(L + 1).replace('IIII', 'IV')}</span>`; }).join('') + (gearItem('ranged').ammo ? `<span><img src="${ICON_URL.ammo}" alt="">${G.stock.ammo}</span>` : '');
+  $('gearRow').innerHTML = ['axe', 'pick', 'rod', 'melee', 'bow', 'ranged'].map(k => { const L = G.gear[k]; if ((k === 'ranged' || k === 'bow') && !L) return ''; if (k === 'melee' && (bowMain() || G.kids)) return ''; if (HAND[k] && bare(k)) return ''; if (k === 'melee' && !L && bare('axe') && !hasRelic('sword')) return '<span title="Fäuste">✊</span>'; if (k === 'bow') return `<span title="${GEAR.bow.items[L].n}"><img src="${ICON_URL.bow}" alt="">${'I'.repeat(L)}</span>`; const rk = k === 'melee' ? 'sword' : k; if (hasRelic(rk)) return `<span title="${RELICS[rk].n}" style="color:#ffb347"><img src="${ICON_URL[RELICS[rk].icon]}" alt="">✨</span>`; return `<span title="${GEAR[k].items[L].n}"><img src="${ICON_URL[GEAR[k].icon]}" alt="">${'I'.repeat(L + 1).replace('IIII', 'IV')}</span>`; }).join('') + (gearItem('ranged').ammo ? `<span><img src="${ICON_URL.ammo}" alt="">${G.stock.ammo}</span>` : '');
   $('lvlTxt').textContent = 'St. ' + h.level; $('xpBar').firstElementChild.style.width = h.xp / xpNeed(h.level) * 100 + '%';
   const bd = $('spBadge'); bd.style.display = h.sp > 0 ? 'block' : 'none'; bd.textContent = h.sp;
   $('bTech').style.display = lvl('academy') ? '' : 'none';
