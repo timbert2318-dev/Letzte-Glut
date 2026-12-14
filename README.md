@@ -94,7 +94,7 @@ da ist, wird mit „Ausbauen“ bezahlt. Über Bauplätze zu laufen kostet nicht
   du arbeitest. Gewehre brauchen Munition aus der Munitionswerkstatt (2 Kohle + 1 Eisen → 6 Patronen).
   Die Figur hält jeweils das passende Werkzeug, Farbe je Stufe.
 * **Wohnraum und Holz:** Ab Ofen Stufe 3 bringt jede Ofenstufe zwei neue Zeltplätze (bis zu 19 Zelte), Zelte haben
-  vier Stufen (2 bis 8 Betten). Eine zweite Holzfällerhütte steht im Westwald, beide Hütten gehen bis Stufe 4
+  vier Stufen (2 bis 8 Betten). Eine zweite Holzfällerhütte lässt sich jederzeit an einem anderen Wald bauen, beide Hütten gehen bis Stufe 4
   (5 Arbeiter), Holzfäller liefern an ihrer Hütte ab. Die Kohlemine geht bis Stufe 3.
 * **Lieferverträge am Handelsposten:** Steht der Held am Handelsposten, erscheint oben rechts der Knopf 📜 (oder
   Taste H). Dort schließt man Verträge ab: Händler liefern alle 30 Sekunden 5, 10 oder 20 Bretter, Holz oder Kohle
@@ -533,3 +533,9 @@ Für einen echten Qualitätssprung bräuchte es:
 * Kochhaus und Sanitätszelt als eigene Gebäude, weitere Heldenfiguren
 * Werbe-artige Bonus-Minispiele zwischen den Tagen (z. B. Rettungs-Rätsel)
 * Balance-Feinschliff anhand echter Spieltests
+
+## Feste Ausbaupunkte
+
+- **Lagerzaun:** Ist er gebaut, öffnet ein Tippen auf eines der vier Zauntore den Ausbau.
+- **Futterstelle:** Neben ihr steht eine orange Fahne mit Fisch und Laterne, die auch nachts und im Schneesturm leuchtet. Antippen öffnet die Futterstelle mit allen Ausbauten dort: Angler, Koch, Ausgeber, Ausgabestellen, Zaun und Verladestation.
+- **Freies Bauen überall:** Steinbruch, Erzmine und zweite Holzfällerhütte werden wie alle anderen Betriebe frei gesetzt. Aufgaben nennen keine festen Orte mehr, und eine zweite Holzfällerhütte ist keine Pflichtaufgabe. Ältere Spielstände werden beim Laden umgestellt: Gebautes bleibt stehen, noch nicht Gebautes wird frei setzbar.

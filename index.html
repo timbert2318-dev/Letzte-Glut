@@ -360,7 +360,7 @@
   <h2>Pause</h2><p>Das Eis wartet.</p>
   <button class="go" id="bResume">WEITER</button><button class="go alt" id="bRestart1">MENÜ</button>
   <div class="startBtns small"><button class="go alt" id="bBookP">📖 HANDBUCH</button><button class="go alt" id="bCoop">SPIELER 2 BEITRETEN</button><button class="go alt" id="bShareP">ZWISCHENSTAND TEILEN</button><button class="go alt" id="bExport">SPIELSTAND-CODE</button><button class="go alt" id="bSkin">GRAFIK: KENNEY</button><button class="go alt" id="bPad">ABSTAND OBEN: AUTO</button><button class="go alt lbOnly" id="bLbPause">IN BESTENLISTE EINTRAGEN</button></div>
-  <div class="ver"><span id="mapNo"></span> · Version 12.12. 18 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
+  <div class="ver"><span id="mapNo"></span> · Version 12.12. 19 · Tipp: Als App vom Startbildschirm läuft das Spiel im echten Vollbild.</div>
 </div></div>
 
 <div class="screen" id="sOver"><div class="card panel">
@@ -664,7 +664,7 @@ const BDEFS = {
   bench:   { name: 'Werkbank', x: 170, y: 150, r: 26, levels: [{ wood: 8 }], req: () => !!G.crash && owns0('pick') },
   tent1:   { name: 'Zelt', x: -195, y: 110, r: 34, levels: [{ wood: 10 }, { wood: 30, meat: 5 }, { wood: 30, plank: 15 }, { plank: 30, coal: 20, coins: 40 }], req: () => G.questIdx - qOff() >= 3 },
   lumber:  { name: 'Holzfällerhütte', x: -305, y: -75, r: 40, levels: [{ wood: 14 }, { wood: 40, coal: 10 }, { wood: 50, plank: 15, coins: 40 }, { wood: 80, plank: 30, coins: 80 }], req: () => lvl('tent1') >= 1 },
-  lumber2: { name: 'Holzfällerhütte (Westwald)', x: -585, y: -200, r: 40, levels: [{ wood: 40, coal: 10 }, { wood: 50, coal: 15 }, { wood: 50, plank: 15, coins: 40 }, { wood: 80, plank: 30, coins: 80 }], req: () => kLvl('lumber') >= 2 },
+  lumber2: { name: 'Holzfällerhütte', x: -585, y: -200, r: 40, levels: [{ wood: 40, coal: 10 }, { wood: 50, coal: 15 }, { wood: 50, plank: 15, coins: 40 }, { wood: 80, plank: 30, coins: 80 }], req: () => kLvl('lumber') >= 2 },
   forester:{ name: 'Forsthütte', x: -357, y: -177, r: 34, levels: [{ wood: 30 }, { wood: 50, plank: 10 }, { plank: 30, coins: 60 }], req: () => kLvl('lumber') >= 2 || G.nightsSurvived >= 2 },
   mine:    { name: 'Kohlemine', x: 325, y: -70, r: 42, levels: [{ wood: 25 }, { wood: 50, coal: 20 }, { wood: 60, plank: 20, coins: 60 }], req: () => G.coalCollected >= 10 || lvl('furnace') >= 2 },
   tent2:   { name: 'Zelt', x: 195, y: 110, r: 34, levels: [{ wood: 25, meat: 3 }, { wood: 40, meat: 8 }, { wood: 30, plank: 15 }, { plank: 30, coal: 20, coins: 40 }], req: () => lvl('furnace') >= 2 || G.nightsSurvived >= 1 },
@@ -1179,9 +1179,9 @@ const QUESTS = [
   { t: 'Baue die Kohlelore zwischen Mine und Ofen', done: () => lvl('rail') >= 1, tgt: () => padPos('rail') },
   { t: 'Baue ein Zelt auf Stufe 3 (mehr Platz für Arbeiter)', done: () => ['tent1', 'tent2', 'tent3'].some(t => lvl(t) >= 3), tgt: () => padPos(['tent1', 'tent2', 'tent3'].find(t => padPos(t)) || 'tent1') },
   { t: 'Baue den Ofen auf Stufe 5', done: () => lvl('furnace') >= 5, tgt: () => padPos('furnace') },
-  { t: 'Baue den Steinbruch im Südwesten (vor dem Westtor)', done: () => lvl('quarry') >= 1, tgt: () => padPos('quarry') },
+  { t: 'Baue einen Steinbruch an einem Steinfeld (🏗)', done: () => lvl('quarry') >= 1, tgt: () => padPos('quarry') },
   { t: 'Sammle 30 Stein', n: 30, p: () => G.made.stone || 0, tgt: () => nearestNode('stone', G.hero) },
-  { t: 'Baue die Erzmine weit im Osten', done: () => lvl('oremine') >= 1, tgt: () => padPos('oremine') },
+  { t: 'Baue eine Erzmine an einer Erzader (🏗)', done: () => lvl('oremine') >= 1, tgt: () => padPos('oremine') },
   { t: 'Baue die Schmelzhütte (2 Erz + 1 Kohle → Eisen)', done: () => lvl('smelter') >= 1, tgt: () => padPos('smelter') },
   { t: 'Stelle 10 Eisen her', n: 10, p: () => G.made.iron || 0, tgt: () => null },
   { t: 'Baue den Werkzeugmacher (Eisen + Brett → Werkzeug, macht Arbeiter schneller)', done: () => lvl('toolmaker') >= 1, tgt: () => padPos('toolmaker') },
@@ -2316,7 +2316,13 @@ const qOff = () => G && G.crash ? CRASH_Q.length : 0;
 let QL_A = null, QL_K = null;
 const Q_FURN = QUESTS.find(q => q.t.startsWith('Tippe den Ofen an')), Q_WRECK = Object.assign({}, Q_FURN, { t: 'Tippe das Wrack an und bau daraus den Ofen', tgt: () => ({ x: 0, y: -10 }) });
 const crashList = L => CRASH_Q.concat(L.map(q => q === Q_FURN ? Q_WRECK : q));
-const QL = () => { if (!G) return QUESTS; if (!G.crash) return G.kids ? KQUESTS : QUESTS; return G.kids ? (QL_K || (QL_K = crashList(KQUESTS))) : (QL_A || (QL_A = crashList(QUESTS))); };
+// Aufgaben, die nicht mehr vorkommen (frei baubar, kein Pflichtbau)
+const Q_DROP = new Set([QUESTS.find(q => q.t.startsWith('Baue eine zweite Holzfällerhütte'))]);
+const qKeep = L => L.filter(q => !Q_DROP.has(q));
+let QL_P = null, QL_KP = null;
+const QL = () => { if (!G) return QUESTS; if (!G.crash) return G.kids ? (QL_KP || (QL_KP = qKeep(KQUESTS))) : (QL_P || (QL_P = qKeep(QUESTS))); return G.kids ? (QL_K || (QL_K = qKeep(crashList(KQUESTS)))) : (QL_A || (QL_A = qKeep(crashList(QUESTS)))); };
+// Alte Spielstände: Aufgabennummer an die gekürzte Liste anpassen
+function qMigrate(){ const full = G.crash ? crashList(G.kids ? KQUESTS : QUESTS) : (G.kids ? KQUESTS : QUESTS); let drop = 0; full.forEach((q, i) => { if (Q_DROP.has(q) && i < G.questIdx) drop++; }); G.questIdx = Math.max(0, G.questIdx - drop); }
 const bName = id => { const d = BDEFS[id], b = G.buildings[id]; return d.plot ? (b.kind ? KIND_NAME[b.kind] : 'Freier Bauplatz') : d.name; };
 // Neue Stufen durch Epochen: Produktion, Zelte, Türme und Wachhaus bekommen je Epoche eine Stufe dazu
 const EPOCH_KINDS = new Set(['tent', 'lumber', 'forester', 'mine', 'hunter', 'quarry', 'oremine', 'saw', 'smoke', 'smelter', 'toolmaker', 'tannery', 'armory', 'tower', 'barracks', 'steel']);
@@ -2789,7 +2795,12 @@ function tryUpgrade(id){
 }
 function upLabel(id){ const b = G.buildings[id]; return id === 'fence' && G.fish.broken ? 'REPARIEREN' : id === 'furnace' && !b.level ? (wreckFurnace() ? 'OFEN AUS DEM WRACK BAUEN' : 'ENTZÜNDEN') : !b.level ? 'BAUEN' : `AUSBAUEN AUF STUFE ${b.level + 1}`; }
 // Welches Gebäude liegt an dieser Stelle der Welt? (für Klick und Antippen)
+const fzFlag = () => { const p = padXY('fishzone'); return { x: p.x + 40, y: p.y + 10 }; };
+const GATE_POS = () => GATE_SEGS.map(gi => ({ x: Math.cos(gi * SEG_A) * WR, y: Math.sin(gi * SEG_A) * WR }));
 function bldAt(x, y, extra = 0){
+  // feste Ausbaupunkte: Fahne der Futterstelle und die vier Zauntore
+  if (lvl('fishzone')){ const f = fzFlag(); if (dist(x, y, f.x, f.y - 30) < 46 + extra) return 'fishzone'; }
+  if (lvl('wall') && GATE_POS().some(g => dist(x, y, g.x, g.y - 20) < 60 + extra)) return 'wall';
   let best = null, bd = 1e9;
   for (const id in G.buildings){
     const b = G.buildings[id], d = BDEFS[id]; if (!bVisible(id)) continue;
@@ -2833,6 +2844,14 @@ function renderBld(id){
   if (d.plot && b.kind){ const e = document.createElement('button'); e.className = 'go alt'; e.textContent = b.level ? 'UMBAUEN / ABREISSEN' : 'ANDERES GEBÄUDE'; e.onclick = () => { plotId = id; renderPlot(); }; row.appendChild(e); }
   if (G.freeBuild && !b.level && (d.plot ? b.kind : PLACE_HOME[id])){ const e = document.createElement('button'); e.className = 'go alt'; e.textContent = 'VERSETZEN'; e.onclick = () => { closePlot(); moveUnbuilt(id); }; row.appendChild(e); }
   if (row.children.length) list.appendChild(row);
+  if (id === 'fishzone' && b.level){
+    const subs = ['angler', 'cook', 'server', 'outlet', 'fence', 'depot'].filter(k => bVisible(k) && (lvl(k) || BDEFS[k].req()));
+    if (subs.length){ const h = document.createElement('div'); h.className = 'bgrp'; h.textContent = 'Ausbauten an der Futterstelle'; list.appendChild(h);
+      for (const k of subs){ const I2 = upInfo(k), L2 = lvl(k), btn = document.createElement('button'); btn.className = 'pbtn';
+        const t1 = document.createElement('b'), t2 = document.createElement('small'), t3 = document.createElement('div'); t3.className = 'pc';
+        t1.textContent = BDEFS[k].name; t2.textContent = L2 ? 'Stufe ' + L2 : 'noch nicht gebaut'; t3.textContent = I2.can ? (I2.ok ? '✔ ' : '') + upLabel(k).toLowerCase() : 'höchste Stufe';
+        btn.append(t1, t2, t3); btn.onclick = () => { plotId = 'b:' + k; renderPlot(); }; list.appendChild(btn); } }
+  }
 }
 // Noch nicht gebautes Gebäude an eine andere Stelle setzen
 function moveUnbuilt(id){
@@ -3960,7 +3979,7 @@ function saveGame(){
 function saveData(){
   const h = G.hero, F = G.fish, h2 = G.hero2;
   return { v: 2, savedAt: Date.now(), t: G.t, clock: G.clock, cycleOn: G.cycleOn, phase: G.phase, isNight: G.isNight, nightNo: G.nightNo, nightsSurvived: G.nightsSurvived, blizzard: G.blizzard,
-    stock: G.stock, fuel: G.fuel, heat: G.heat, hungry: G.hungry, questIdx: G.questIdx, rescued: G.rescued, kills: G.kills, coalCollected: G.coalCollected, woodTotal: G.woodTotal,
+    stock: G.stock, fuel: G.fuel, heat: G.heat, hungry: G.hungry, questIdx: G.questIdx, qv: 2, rescued: G.rescued, kills: G.kills, coalCollected: G.coalCollected, woodTotal: G.woodTotal,
     own0: G.own0 || null, crash: G.crash || false, wreck: G.wreck || null,
     seed: G.seed, site: G.site || null, runId: G.runId || '', epoch: G.epoch || 0, convMode: G.convMode || {}, contracts: G.contracts || {}, contractT: G.contractT, recruit: G.recruit || 'both', inv: G.inv || [], eq: G.eq || {}, crafted: G.crafted || 0, found: G.found || 0, kids: !!G.kids, aw: G.aw || 2, evacSend: G.evacSend || 0, evacuated: G.evacuated || 0, fruitPicked: G.fruitPicked || 0, applesPlanted: G.applesPlanted || 0, kidsWon: !!G.kidsWon, mode: G.mode, set: G.set, camps: G.camps.map(c => [c.alive ? 1 : 0, Math.round(c.hp)]), campsDestroyed: G.campsDestroyed, chiefKilled: G.chiefKilled, storyDone: G.storyDone, raidT: Math.round(G.raidT), raidsSeen: G.raidsSeen, revenge: G.revenge, guardFollow: G.guardFollow, evT: Math.round(G.evT), loreIdx: G.loreIdx, flags: G.flags,
     convOff: G.convOff || {}, ruinsDone: G.ruins.map((r, i) => r.looted ? i : -1).filter(i => i >= 0), ruinsLooted: G.ruinsLooted || 0, relics: G.relics || {}, relicAt: G.relicAt || null, emiles: G.emiles || {}, wonderDone: !!G.wonderDone, gear: G.gear, weapon: G.weapon || 'sword', made: G.made, chapter: G.chapter, planksMade: G.planksMade, rationsMade: G.rationsMade, endless: G.endless, won: G.won, shardsGiven: G.shardsGiven || 0, skills: G.skills, tech: G.tech, miles: G.miles, wallHp: G.wall.hp.map(Math.round),
@@ -3992,6 +4011,13 @@ function loadGame(){
   for (const k in d.b) if (G.buildings[k]){ const B = G.buildings[k]; B.level = d.b[k][0]; B.paid = Object.assign({}, d.b[k][1]); if (BDEFS[k].plot && d.fb && d.b[k][3] !== undefined){ B.x = BDEFS[k].x = d.b[k][3]; B.y = BDEFS[k].y = d.b[k][4]; }
     if (!BDEFS[k].plot && d.fb && d.b[k][2] !== undefined && PLACE_HOME[k]){ B.x = BDEFS[k].x = d.b[k][2]; B.y = BDEFS[k].y = d.b[k][3]; B.placed = true; }
     if (BDEFS[k].plot) B.kind = d.b[k][2] !== undefined ? d.b[k][2] : (B.level > 0 || Object.keys(B.paid).length ? 'tent' : ''); }
+  if (!d.qv) qMigrate();
+  if (!d.fb){ // alte Spielstände: feste Bauplätze werden frei setzbar, Gebautes bleibt, wo es steht
+    G.freeBuild = true;
+    for (const k in G.buildings){ const B = G.buildings[k], D = BDEFS[k];
+      if (!D.plot && PLACE_HOME[k] && (B.level > 0 || Object.keys(B.paid || {}).length)){ B.x = D.x; B.y = D.y; B.placed = true; }
+      if (D.plot && B.kind){ B.x = D.x; B.y = D.y; } }
+  }
   railPos();
   for (const k in d.bufs || {}) if (G.buildings[k]) G.buildings[k].buf = Object.assign({}, d.bufs[k]); G.carted = d.carted || 0;
   expandWorld();
@@ -4634,6 +4660,16 @@ function drawScrapFurnace(R, kh, Lv){
   ctx.fillStyle = '#d9534f'; ctx.fillRect(23, -kh - 34, 7, 6);
   ctx.fillStyle = '#1e1b1b'; ctx.beginPath(); ctx.ellipse(0, -8 - kh, 22, 7, 0, 0, TAU); ctx.fill();
 }
+// Fahne an der Futterstelle: fester Punkt für alle Ausbauten dort
+function drawFzFlag(){
+  const f = fzFlag(), w = Math.sin(G.t * 3.2) * 4; ctx.save(); ctx.translate(f.x, f.y);
+  shadow(0, 2, 12, 4, .3);
+  ctx.fillStyle = '#4a3220'; ctx.fillRect(-2.5, -78, 5, 78);
+  ctx.fillStyle = '#e8572e'; ctx.beginPath(); ctx.moveTo(2, -76); ctx.quadraticCurveTo(20, -78 + w, 38, -72 + w * .6); ctx.lineTo(36, -52 + w * .4); ctx.quadraticCurveTo(20, -56 + w, 2, -52); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = '15px system-ui'; ctx.textAlign = 'center'; ctx.fillText('🐟', 19, -58 + w * .6);
+  ctx.fillStyle = `rgba(255,${200 + Math.sin(G.t * 6) * 30 | 0},110,.95)`; ctx.beginPath(); ctx.arc(0, -82, 4.5, 0, TAU); ctx.fill();
+  ctx.restore();
+}
 // Straßenlaternen im Zeitalter des Stroms
 const LAMPS = []; for (const g of [0, 90, 180, 270]) for (const r of [210, 330, 450].map(v => v * LSR)){ const a = g * Math.PI / 180, o = 46; LAMPS.push({ x: Math.cos(a) * r - Math.sin(a) * o, y: Math.sin(a) * r + Math.cos(a) * o }); }
 function drawLamp(l){ ctx.fillStyle = '#3a3f48'; ctx.fillRect(l.x - 2, l.y - 46, 4, 46); ctx.fillRect(l.x - 2, l.y - 48, 12, 3); ctx.fillStyle = `rgba(235,245,255,${.5 + G.nightF * .5})`; ctx.beginPath(); ctx.arc(l.x + 9, l.y - 44, 4, 0, TAU); ctx.fill(); }
@@ -4954,6 +4990,7 @@ function render(){
   for (const c of G.camps) if (inV(c.x, c.y, 200)) list.push([c.y - 60, drawCamp, c]);
   if ((G.epoch || 0) >= 2) for (const l of LAMPS) if (inV(l.x, l.y)) list.push([l.y, drawLamp, l]);
   if (G.trader) list.push([TRADER_POS.y, drawTrader, null]);
+  if (lvl('fishzone')){ const f = fzFlag(); list.push([f.y, drawFzFlag, null]); }
   for (const id in G.buildings){ const b = G.buildings[id]; if (id === 'furnace') list.push([0, drawFurnace, null]); else if (b.level && !BDEFS[id].noCollide && id !== 'fishzone'){ list.push([b.y, drawBuilding, b]); if (b.x !== undefined) list.push([b.y + 7, drawProp, b]); } }
   if (G.wreck) list.push([G.wreck.y, drawWreck, null]);
   if (inV(FZ.counter.x, FZ.fenceY, 300)){
@@ -4995,6 +5032,7 @@ function render(){
     if (lvl('smelter')) light(BDEFS.smelter.x, BDEFS.smelter.y - 20, 200 + Math.sin(G.t * 7) * 6, .9);
     if (lvl('wonder')){ const wb = G.buildings.wonder; light(wb.x, wb.y - 60 - lvl('wonder') * 30, 160 + lvl('wonder') * 18, 1); }
     if (lvl('wall')) for (const gi of GATE_SEGS) for (const da of [-.5, .5]){ const a = (gi + da) * SEG_A; light(Math.cos(a) * WR, Math.sin(a) * WR - 40, 95 + Math.sin(G.t * 9 + gi) * 5, .8); }
+    if (lvl('fishzone')){ const f = fzFlag(); light(f.x, f.y - 60, 120 + Math.sin(G.t * 8) * 5, .9); }
     for (const f of G.flashes) light(f.x, f.y, 170, 1);
     if (!G.hero.dead) light(G.hero.x, G.hero.y - 20, 150, .85);
     if (G.hero2 && !G.hero2.dead) light(G.hero2.x, G.hero2.y - 20, 150, .85);
@@ -6024,7 +6062,7 @@ requestAnimationFrame(frame);
 // Als App installierbar und offline spielbar, wenn die Seite öffentlich über https läuft
 if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
 // Zugriff für automatische Tests
-window.LG = { handCraft, atWork, owns0, QL, endIntro: () => endIntro(), needsPlace, autoPlace, autoPlaceKind, tryUpgrade, upInfo, bldAt, openBld, isOutpost, placeCheck, findResSpot, resNear, worldTap, questNeedsPlace, relocate, get site(){ return site; }, set site(v){ site = v; }, applyMode, onHumanDown, spawnRaider, updateRaids, toggleGuard, showStory, openTrade, get modeSel(){ return modeSel; }, joinP2, leaveP2, resultTag, parseResult, resultText, encodeSave, decodeSave, saveData, viaGate, WR, get G(){ return G; }, update, start, completeBuilding, QUESTS, BDEFS, getCost, padPos, buySkill, buyTech, SKILLS, TECHS, FZ, saveGame, loadGame, openPanel, closePanel };
+window.LG = { saveGame, flagPos: () => fzFlag(), gates: () => GATE_POS(), handCraft, atWork, owns0, QL, endIntro: () => endIntro(), needsPlace, autoPlace, autoPlaceKind, tryUpgrade, upInfo, bldAt, openBld, isOutpost, placeCheck, findResSpot, resNear, worldTap, questNeedsPlace, relocate, get site(){ return site; }, set site(v){ site = v; }, applyMode, onHumanDown, spawnRaider, updateRaids, toggleGuard, showStory, openTrade, get modeSel(){ return modeSel; }, joinP2, leaveP2, resultTag, parseResult, resultText, encodeSave, decodeSave, saveData, viaGate, WR, get G(){ return G; }, update, start, completeBuilding, QUESTS, BDEFS, getCost, padPos, buySkill, buyTech, SKILLS, TECHS, FZ, saveGame, loadGame, openPanel, closePanel };
 window.__BDEFS = BDEFS;
 </script>
 </body>
